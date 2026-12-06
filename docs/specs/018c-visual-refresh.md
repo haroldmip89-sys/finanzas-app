@@ -1,6 +1,6 @@
 # Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
-Estado: borrador
+Estado: aprobada la parte 018c-1 (identidad y mascota); 018c-2, 018c-3 y 018c-4 siguen en borrador
 
 ## Objetivo
 
@@ -143,3 +143,10 @@ Tras revisar el icono actual (cerdito rosa con brillo suave, mejillas sonrosadas
 1. Estilo de la mascota: plano con degradados suaves (recomendado) frente a intentar acercarse al acabado 3D del icono.
 2. Permiso para descargar `vtracer` y vectorizar las letras.
 3. Si el icono actual del cerdito se conserva tal cual para el favicon y la PWA (recomendado) o se reemplaza por la nueva mascota.
+
+### Notas de implementación de 018c-1
+
+- Letras vectorizadas: `public/brand/yupi-letras.svg` (tres tintas, sin fondo; la sombra violeta se añade con CSS).
+- Mascota: `src/components/shared/mascot.tsx` con 5 poses; la lengua de las poses feliz y celebrando se recorta a la boca para que no sobresalga.
+- Marca: `docs/design/yupi-brand.md`. Artifact de aprobación: "Marca Yupi".
+- Falta para cerrar 018c-1: nada. Las letras y la mascota se usan en la app en 018c-2.
