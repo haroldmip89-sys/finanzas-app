@@ -110,7 +110,7 @@ describe("AvailableMoneyCard", () => {
     expect(screen.queryByText(/por día/)).not.toBeInTheDocument();
   });
 
-  it("with budgets shows what is pending and unassigned, and no per-day figure", async () => {
+  it("with budgets shows only the unassigned money, not the pending part, and no per-day figure", async () => {
     acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
     bud.listBudgetsAction.mockResolvedValue(
       overview([
@@ -120,10 +120,11 @@ describe("AvailableMoneyCard", () => {
     );
     renderCard();
 
-    expect(await screen.findByText(/Pendiente en presupuestos/)).toBeInTheDocument();
-    expect(screen.getByText("S/ 250.00")).toBeInTheDocument();
-    expect(screen.getByText(/Sin asignar a presupuestos/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sin asignar a presupuestos/)).toBeInTheDocument();
     expect(screen.getByText("S/ 750.00")).toBeInTheDocument();
+    // The pending part (S/ 250.00) is only in the breakdown, behind "¿Cómo se calculó?".
+    expect(screen.queryByText(/Pendiente en presupuestos/)).not.toBeInTheDocument();
+    expect(screen.queryByText("S/ 250.00")).not.toBeInTheDocument();
     expect(screen.queryByText(/por día/)).not.toBeInTheDocument();
     expect(screen.queryByText(/promedio diario/)).not.toBeInTheDocument();
   });
@@ -161,7 +162,7 @@ describe("AvailableMoneyCard", () => {
 
     await user.click(await screen.findByRole("button", { name: "¿Cómo se calculó?" }));
 
-    expect(screen.getAllByText("Pendiente en presupuestos").length).toBeGreaterThan(0);
+    expect(screen.getByText("Pendiente en presupuestos")).toBeInTheDocument();
     expect(screen.getByText("Sin asignar")).toBeInTheDocument();
   });
 
@@ -197,7 +198,7 @@ describe("AvailableMoneyCard", () => {
       bud.listBudgetsAction.mockResolvedValue(overview([{ amountCents: 30000, spentCents: 5000 }]));
       const user = userEvent.setup();
       const { container } = renderCard();
-      await screen.findByText(/Pendiente en presupuestos/);
+      await screen.findByText(/Sin asignar a presupuestos/);
       await user.click(screen.getByRole("button", { name: "¿Cómo se calculó?" }));
 
       await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));

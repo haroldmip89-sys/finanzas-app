@@ -100,23 +100,19 @@ export function AvailableMoneyCard() {
           Tu deuda de tarjetas supera tu dinero líquido.
         </p>
       ) : allocation?.hasBudgets ? (
-        <div className="mt-2 space-y-1 text-sm">
-          <p className="text-muted-foreground">
-            Pendiente en presupuestos{" "}
-            <span className="font-semibold text-foreground">{show(formatPen(allocation.pendingCents))}</span>
-          </p>
+        <p className="mt-2 text-sm text-muted-foreground">
           {overAllocated ? (
-            <p className="text-muted-foreground">
+            <>
               Tus presupuestos pendientes superan tu dinero disponible en{" "}
               <span className="font-semibold text-foreground">{show(formatPen(-allocation.unassignedCents))}</span>.
-            </p>
+            </>
           ) : (
-            <p className="text-muted-foreground">
+            <>
               Sin asignar a presupuestos{" "}
               <span className="font-semibold text-foreground">{show(formatPen(allocation.unassignedCents))}</span>
-            </p>
+            </>
           )}
-        </div>
+        </p>
       ) : allocation !== null && money.perDayCents !== null ? (
         <p className="mt-2 text-sm text-muted-foreground">
           Sin presupuestos este mes · promedio diario estimado hasta el {formatDate(money.periodEnd)}:{" "}

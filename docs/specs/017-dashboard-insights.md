@@ -101,3 +101,7 @@ Referencias: specs 008, 009a, 009 y 012; `docs/BRIEF.md §5.1, §5.6`.
 - Servicio `dailySpending` (una consulta, ceros en días sin gasto), acción y hook bajo la clave `transactions` (se refresca al guardar un movimiento).
 - Gráfica SVG propia (`TrendChart`): mes actual `chart-1` sólido, mes anterior `muted-foreground` punteado; deslizador "Consultar día" y tabla "Ver datos por día". Verificada con página temporal (borrada) a 360 px en oscuro y claro.
 - Los tests de la tarjeta y de la página del dashboard ganaron el mock de presupuestos y de gasto diario.
+
+## Ajuste posterior (diciembre 2026)
+
+La tarjeta de dinero disponible, con presupuestos, muestra **solo** "Sin asignar a presupuestos" (o el aviso calmado cuando lo pendiente supera lo disponible). La cifra "Pendiente en presupuestos" ya no va en la tarjeta: se ve únicamente en el desglose de "¿Cómo se calculó?". Pedido del usuario: no mostrar ambas a la vez.
