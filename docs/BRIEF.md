@@ -186,11 +186,13 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 8 | 010 | Endurecimiento y despliegue en Vercel + Neon | P0 | Hecha |
 | 9 | 010a | Compras impulsivas evitadas | P1 | Hecha |
 | 10 | 010c | Compra consciente | P1 | Hecha (falta aplicar la migración 0005) |
-| 11 | 010b | Resumen financiero semanal | P1 | Pendiente (nuevo) |
+| 11 | 010b | Resumen financiero semanal (página `/weekly`; en vez de la evolución del dinero disponible, que no se guarda, muestra el resultado neto) | P1 | Borrador (por aprobar) |
 | 12 | 011 | PWA | — | Pospuesta |
 | 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
 | 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (falta aplicar la migración 0006) |
-| 15 | 018c | Renovación visual de Movimientos y formularios (referencia: captura local de Zieflow) | P1 | Borrador, al final |
+| 14b | 018d | Globos de ayuda, ojo en Cuentas, destino "Ahorros" (antes Cuentas) y saludo en la cabecera | P1 | Hecha (falta tu revisión con sesión) |
+| 14c | 019 | Metas de ahorro simples (pestaña Metas en Ahorros: meta, aportes, avance y ritmo sugerido; sin mover dinero) | P1 | Borrador (por aprobar) |
+| 15 | 018c | Identidad de Yupi: mascota, inicio, efectos, confetti y renovación de Movimientos (referencia: captura local de Zieflow) | P1 | Borrador (por aprobar), al final |
 | — | refactor | Refactorizar el código existente según `docs/refactor-nextjs-neon.md` y limpiar `docs/pending-fixes.md` (spec por escribir) | P1 | Pendiente |
 
 Cambios respecto al v0.2: se añade 006b, que el v0.2 pide (navegación) pero no numera; las tarjetas pasan a una **versión ligera** (007a-1: sin fechas, límite ni cuotas, porque el usuario no quiere registrar ese detalle) y las cuotas (007a-2) quedan pospuestas; la spec 009a (dinero disponible) se construye **antes** que el dashboard, porque este lo muestra primero; y la compra consciente recibe el id 010c, porque el v0.2 no le asigna uno.

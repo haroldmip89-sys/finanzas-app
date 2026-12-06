@@ -1,32 +1,124 @@
-# Renovación visual de Movimientos y formularios
+# Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
 Estado: borrador
 
 ## Objetivo
 
-Aplicar **cambios visuales pequeños** a Movimientos y a los formularios de transacción tomando como referencia la captura de Zieflow Personal Finance UI App (Fauziah, Dribbble). Es solo una inspiración para composición, jerarquía y densidad: **no se copia**, y no cambia contenido, funciones ni lógica (parte de la spec 018, dividida en 018a, 018b y 018c).
+Dar a Yupi una identidad reconocible y una primera impresión cuidada, sin cambiar funciones ni lógica financiera:
 
-Se hace **al final**, después de 018a y 018b.
+1. Identidad de marca (paleta, voz, estilo de la mascota) con las skills `ui-ux-pro-max:brand` y `ui-ux-pro-max:design`.
+2. Mascota Yupi (cerdito rosa) en 5 poses SVG, integrada en algunas vistas.
+3. Página de inicio pública (hoy solo título, frase y dos botones) pensada como primera impresión.
+4. Efectos visuales sutiles en el botón "+", tarjetas de saldo y balance, filtros y los 4 destinos del menú.
+5. Celebraciones puntuales (confetti) y transición lateral al cambiar de destino del menú.
+6. Renovación pequeña de Movimientos y formularios, tomando como referencia la captura local de Zieflow (solo inspiración, no se copia; la captura está en `docs/design/`, ignorada por git, y nunca se sube).
 
-## Referencia
-
-La captura está en `docs/design/` y **no se sube al repositorio** (está ignorada en `.gitignore`). Antes de escribir los detalles de esta spec la reviso y la comparo con las pantallas reales.
+Se hace **al final** del roadmap actual. Si el alcance crece, se divide en 018c-1 (identidad y mascota), 018c-2 (inicio), 018c-3 (efectos y transiciones) y 018c-4 (Movimientos y formularios), cada una con su aprobación.
 
 ## Principios (acordados)
 
-1. Se conserva todo el contenido del producto, los **iconos actuales** y la lógica financiera.
-2. Tema oscuro por defecto, con tema claro y selección de tema intactos.
-3. Mobile-first, a 360, 768 y 1280 px, sin scroll horizontal.
-4. Se parte de los tokens y componentes de la spec 012; no se crea un sistema de diseño nuevo.
-5. Sin librerías nuevas.
+1. Se conserva todo el contenido del producto y la lógica financiera.
+2. Tema oscuro por defecto, con tema claro intacto; solo tokens semánticos (regla F1), sin colores fijos.
+3. Mobile-first a 360, 768 y 1280 px, sin scroll horizontal.
+4. Toda animación se apaga con `prefers-reduced-motion` (regla F4) y nunca bloquea la interacción.
+5. Poca animación y con sentido: celebrar logros, no decorar errores ni deuda.
+6. Dependencias nuevas solo si se justifican, en un commit aparte (regla G4). Prioridad: CSS puro, luego patrones copiados (sin dependencia), luego librería.
 
-## Alcance previsto
+## Alcance
 
-- Lista de Movimientos: más compacta y legible (jerarquía de descripción, categoría, cuenta, fecha e importe), importes con signo y distintos sin depender solo del color.
-- Cabecera de Movimientos con el resumen del periodo más fácil de interpretar.
-- Formularios de nueva transacción y transferencia: espaciado, jerarquía, foco y teclado numérico; mismos campos y flujo.
-- Ajustes finos de tarjetas y estados vacíos donde ayude, sin cambiar el contenido.
+### A. Identidad de marca
 
-## Pendiente de definir al empezar
+- Revisión del logo actual (`public/yupi-logo.png`) y definición de paleta de marca sobre los tokens existentes, tono de voz (calmado, sin culpa, cercano) y reglas de uso de la mascota.
+- Resultado: un documento corto `docs/design/yupi-brand.md` (sí se sube; contiene decisiones, no capturas).
 
-Criterios de aceptación, archivos y tests se escriben cuando se revise la captura y se decida qué detalles concretos se toman de ella. Esta spec no se implementa hasta que se apruebe completa.
+### B. Mascota
+
+- 5 poses en SVG con partes separadas (cuerpo, orejas, ojos, boca) para animar con CSS: feliz, pensando, celebrando, preocupada y durmiendo.
+- Se dibujan a mano a partir del logo (no hay una skill que vectorice automáticamente). Si el usuario descarga imágenes generadas con `ui-ux-pro-max:design`, se usan como referencia.
+- Se prueban en un Artifact y se aprueban antes de tocar la app.
+- Componente `Mascot` (prop `pose`, tamaño, `aria-label` o decorativa) en `src/components/shared`.
+- Dónde aparece: hero de inicio (feliz), estados vacíos (durmiendo o pensando), compra consciente (pensando), compra evitada o presupuesto cumplido (celebrando), mensajes de error (preocupada, tono calmado).
+
+### C. Página de inicio
+
+- Hero con mascota, titular "Yupi!", frase corta y los dos botones actuales (iniciar sesión y crear cuenta).
+- Fondo con degradado y luces suaves en ambos temas.
+- Maqueta estática de la tarjeta "Dinero disponible" con cifras de ejemplo (marcadas como ejemplo).
+- Tres bloques breves: saber cuánto puedes gastar, evitar compras impulsivas, controlar presupuestos.
+- Pie con enlaces a privacidad y términos si ya existen.
+- `metadata` con título y descripción (regla F6); sin datos reales del usuario.
+
+### D. Efectos
+
+- Botón "+": borde de luz giratorio (`conic-gradient` con `@property`) y brillo que barre cada pocos segundos.
+- Tarjetas de dinero disponible y de balance: borde degradado sutil y número que cuenta solo en la primera carga (no en cada render).
+- Filtros y los 4 botones de navegación: indicador activo que se desliza, rebote corto del icono y brillo en el estado activo.
+- Entrada escalonada de tarjetas (unos 50 ms entre cada una).
+- Implementación en CSS puro con patrones tipo Magic UI copiados al repositorio; sin dependencia nueva para esto.
+
+### E. Celebraciones y transiciones
+
+- Confetti corto (1 a 2 s) al crear un presupuesto y al cumplirlo al cierre del mes, con `canvas-confetti` (~3 KB, carga diferida, colores tomados de los tokens). Es la única dependencia nueva prevista.
+- Check animado discreto al guardar un movimiento (sin confetti).
+- Transición lateral al cambiar de destino del menú: la dirección sale del orden del menú. Primera opción: View Transitions API (nativa). Segunda, si interfiere con las sheets: `motion` con `AnimatePresence`. Se decide al probar en móvil.
+
+### F. Movimientos y formularios
+
+- Lista más compacta y legible (descripción, categoría, cuenta, fecha, importe con signo).
+- Cabecera con el resumen del periodo (ya hecha en 018a, solo ajustes finos).
+- Formularios de transacción y transferencia: espaciado, jerarquía, foco y teclado numérico; mismos campos y flujo.
+- Antes de esta parte se revisa la captura de Zieflow y se listan los detalles concretos que se toman.
+
+## No incluye
+
+- Cambios de lógica, datos, migraciones ni nuevas pantallas funcionales.
+- Animaciones en cifras de saldo en cada actualización, ni efectos festivos en errores o deuda.
+- Mascota con voz, chat o inteligencia artificial.
+- Copiar el diseño de Zieflow.
+
+## Reglas
+
+- Ningún efecto depende solo del color ni del movimiento para transmitir información; el estado también va en texto.
+- Sin `style={{}}` salvo valores dinámicos; efectos con clases y CSS en `globals.css`.
+- Constantes de duración y retardo en `constants/` (regla E6).
+- Componentes solo renderizan; la lógica de disparo (por ejemplo, cuándo lanzar el confetti) va en un hook.
+
+## Archivos (previstos)
+
+- `docs/design/yupi-brand.md` (decisiones de marca).
+- `src/components/shared/mascot.tsx` y SVG de las 5 poses.
+- `src/app/page.tsx` y componentes de inicio en `src/modules/landing/`.
+- `src/app/globals.css` (efectos y `@property`).
+- Botón "+", tarjetas de saldo y balance, filtros y navegación (ajustes de clases).
+- `src/modules/budgets/hooks/` (disparo del confetti).
+- `package.json` y `package-lock.json` (solo `canvas-confetti`, commit aparte).
+
+## Criterios de aceptación
+
+- AC1: las 5 poses existen, se ven bien en claro y oscuro y se aprobaron en el Artifact antes de integrarlas.
+- AC2: el inicio muestra mascota, titular, frase, los dos botones, maqueta de ejemplo y tres bloques, sin scroll horizontal a 360 px.
+- AC3: botón "+", tarjetas, filtros y menú tienen sus efectos; con `prefers-reduced-motion` no hay movimiento.
+- AC4: crear un presupuesto lanza confetti una sola vez; no se lanza al recargar ni al editar.
+- AC5: la transición lateral sigue el orden del menú y no rompe las sheets ni el botón atrás.
+- AC6: la lista de Movimientos y los formularios mejoran sin cambiar campos ni flujo.
+- AC7: contraste y objetivos táctiles de 44 px se mantienen; `aria-label` en la mascota cuando comunica algo.
+- AC8: `npm run lint`, `npm run test` y `npm run build` pasan; no se sube ninguna captura.
+
+## Tests requeridos
+
+- `Mascot`: cada pose renderiza, decorativa por defecto, con etiqueta cuando se indica.
+- Hook del confetti: se dispara una vez por presupuesto creado y no con `prefers-reduced-motion`.
+- Componentes con efectos: siguen exponiendo los mismos roles y nombres accesibles.
+- Verificación visual en 360, 768 y 1280 px, claro y oscuro (navegador).
+
+## Decisiones por resolver al empezar
+
+1. Estilo exacto de la mascota (plano, con contorno, con degradado suave).
+2. Si la transición lateral usa View Transitions o `motion`.
+3. Si se divide en 018c-1 a 018c-4.
+
+Esta spec no se implementa hasta que se apruebe.
+
+## Nota (spec 018d)
+
+La cabecera móvil con saludo "Hola, <nombre>" se hace en la spec 018d. Aquí solo se añade la imagen de Yupi en esa cabecera cuando la mascota esté aprobada.
