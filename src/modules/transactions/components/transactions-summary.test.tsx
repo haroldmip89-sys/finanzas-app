@@ -13,8 +13,9 @@ describe("TransactionsSummary", () => {
     const card = renderSummary(320000, 123640);
 
     expect(within(card).getByText("Balance del período").nextElementSibling).toHaveTextContent("S/ 1,963.60");
-    expect(within(card).getByText("Ingresos").nextElementSibling).toHaveTextContent("S/ 3,200.00");
-    expect(within(card).getByText("Gastos").nextElementSibling).toHaveTextContent("S/ 1,236.40");
+    // Each flow is "icon + label" followed by its amount.
+    expect(within(card).getByText("Ingresos").parentElement?.nextElementSibling).toHaveTextContent("S/ 3,200.00");
+    expect(within(card).getByText("Gastos").parentElement?.nextElementSibling).toHaveTextContent("S/ 1,236.40");
     expect(screen.getAllByRole("region")).toHaveLength(1);
   });
 
