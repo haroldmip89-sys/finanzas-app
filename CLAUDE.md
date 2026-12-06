@@ -57,6 +57,14 @@ When adding any of the above, prefer wiring minimal, idiomatic setup (e.g. a sin
 2. **Best practices** — SOLID, DRY, KISS, YAGNI. Before creating any component, hook, function or service, check that it doesn't already exist in `src/` (and, for UI, in the shadcn/ui registry).
 3. **Methodology** — Spec Driven Development (SDD) with unit tests (Vitest + RTL) where the spec requires them.
 
+## Coding rules: `docs/refactor-nextjs-neon.md`
+
+Rules chosen by the user, adapted from the IDS Latam backend/frontend checklists. They apply to **all new or modified code from now on**; existing code that does not comply is *not* refactored yet, it is listed in `docs/pending-fixes.md` (a refactoring spec will clear it later).
+
+@docs/refactor-nextjs-neon.md
+
+When the user writes **"revisa antes del push"**: apply that file to the pending changes (`git diff origin/main` plus uncommitted files), answer with its table (severity, file, line, rule ID, observation) and a verdict, and note the unfixed 🟡 items in `docs/pending-fixes.md`. There are no pull requests: only `push`.
+
 ## Workflow: lightweight SDD (no agents by default)
 
 Agreed with the user: the main session writes the spec, the user approves it, then the main session implements it directly. The 4 agents in `.claude/agents/` (`orchestrator`, `spec`, `developer`, `reviewer`) stay available but are **not launched unless the user asks** — they cost more tokens and time.

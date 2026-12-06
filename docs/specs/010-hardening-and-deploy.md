@@ -1,6 +1,6 @@
 # Endurecimiento y despliegue (Vercel + Neon)
 
-Estado: hecha (falta aplicar la configuración de Vercel y la prueba de humo)
+Estado: hecha
 
 ## Objetivo
 
