@@ -2,6 +2,7 @@ import { ReminderCard } from "@/modules/mindful-purchase/components/reminder-car
 import { AvoidedSummaryCard } from "@/modules/avoided-purchases/components/avoided-summary-card";
 import { AvailableMoneyCard } from "@/modules/available-money/components/available-money-card";
 import { QuickActions } from "@/modules/quick-add/components/quick-actions";
+import { WeeklyHomeCard } from "@/modules/weekly-summary/components/weekly-home-card";
 
 import { BudgetSummary } from "./budget-summary";
 import { DebtSummary } from "./debt-summary";
@@ -24,6 +25,7 @@ export function DashboardPage() {
         </div>
       </div>
       <SpendingTrend />
+      <WeeklyHomeCard />
       <AvoidedSummaryCard />
       <RecentMovements />
     </div>

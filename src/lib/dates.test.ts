@@ -4,6 +4,9 @@ import {
   addDays,
   addMonths,
   currentMonthKey,
+  daysBetween,
+  isMonday,
+  weekStartOf,
   formatMonth,
   isValidMonthKey,
   monthKeyRange,
@@ -164,5 +167,33 @@ describe("month keys", () => {
     for (const bad of ["2026-13", "2026-00", "2026-1", "26-11", "2026-11-01", "", "abc"]) {
       expect(isValidMonthKey(bad)).toBe(false);
     }
+  });
+});
+
+describe("weeks", () => {
+  it("weekStartOf gives the Monday of the week, Monday to Sunday", () => {
+    expect(weekStartOf("2026-12-06")).toBe("2026-11-30"); // Sunday
+    expect(weekStartOf("2026-11-30")).toBe("2026-11-30"); // Monday
+    expect(weekStartOf("2026-12-03")).toBe("2026-11-30"); // Thursday
+    expect(weekStartOf("2026-12-07")).toBe("2026-12-07"); // next Monday
+  });
+
+  it("weekStartOf crosses months and years", () => {
+    expect(weekStartOf("2027-01-01")).toBe("2026-12-28");
+    expect(weekStartOf("2028-03-01")).toBe("2028-02-28");
+  });
+
+  it("isMonday accepts only real Mondays", () => {
+    expect(isMonday("2026-11-30")).toBe(true);
+    expect(isMonday("2026-12-01")).toBe(false);
+    expect(isMonday("2026-02-30")).toBe(false);
+    expect(isMonday("nope")).toBe(false);
+  });
+
+  it("daysBetween counts whole days in both directions", () => {
+    expect(daysBetween("2026-12-06", "2026-12-06")).toBe(0);
+    expect(daysBetween("2026-12-06", "2026-12-10")).toBe(4);
+    expect(daysBetween("2026-12-10", "2026-12-06")).toBe(-4);
+    expect(daysBetween("2026-12-28", "2027-01-04")).toBe(7);
   });
 });

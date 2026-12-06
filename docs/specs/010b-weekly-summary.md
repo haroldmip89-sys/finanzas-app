@@ -1,6 +1,6 @@
 # Resumen financiero semanal
 
-Estado: borrador
+Estado: hecha (falta tu revisión con sesión)
 
 ## Objetivo
 
@@ -96,3 +96,14 @@ Referencias: `docs/BRIEF.md §5.7`, specs 009 y 017 (dashboard y evolución del 
 - Presupuestos dentro del resumen semanal.
 
 Esta spec no se implementa hasta que se apruebe.
+
+## Notas de implementación
+
+- Sin migración. Servicio `createWeeklySummaryService(db)` de solo lectura (cuatro consultas: gasto por día de ambas semanas, categorías, ingresos y compras evitadas) y acción `weeklySummaryAction`.
+- Semanas de lunes a domingo en Lima: `weekStartOf` e `isMonday` en `src/lib/dates.ts`; `weekComparisonRanges` en `weekly-math.ts`. Una semana futura se rechaza.
+- Las categorías usan `groupTopCategories` (se muestran las 3 mayores y "Otros"; con 4 o menos se muestran todas).
+- Gráfica de barras SVG propia (semana actual `chart-1`, anterior `muted-foreground`) con tabla alternativa "Ver datos por día".
+- El resultado neto lleva un globo de información con "No incluye ajustes de saldo ni transferencias." (spec 018d).
+- Consulta bajo `transactionsKey`: guardar o editar un movimiento la refresca. Las compras evitadas nuevas se ven al volver a abrir la página.
+- Tarjeta "Resumen de la semana" en Inicio y entrada "Resumen semanal" en Ajustes.
+- Probada en vivo en Neon con un usuario temporal (borrado).

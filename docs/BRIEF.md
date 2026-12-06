@@ -186,7 +186,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 8 | 010 | Endurecimiento y despliegue en Vercel + Neon | P0 | Hecha |
 | 9 | 010a | Compras impulsivas evitadas | P1 | Hecha |
 | 10 | 010c | Compra consciente | P1 | Hecha (falta aplicar la migración 0005) |
-| 11 | 010b | Resumen financiero semanal (página `/weekly`; en vez de la evolución del dinero disponible, que no se guarda, muestra el resultado neto) | P1 | Borrador (por aprobar) |
+| 11 | 010b | Resumen financiero semanal (página `/weekly`; en vez de la evolución del dinero disponible, que no se guarda, muestra el resultado neto) | P1 | Hecha (falta tu revisión con sesión) |
 | 12 | 011 | PWA | — | Pospuesta |
 | 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
 | 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (falta aplicar la migración 0006) |

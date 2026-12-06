@@ -28,7 +28,7 @@ export const settingsItem: NavItem = {
   href: "/settings",
   label: "Ajustes",
   icon: Settings,
-  matches: ["/categories", "/avoided", "/mindful"],
+  matches: ["/categories", "/avoided", "/mindful", "/weekly"],
 };
 
 // Barra inferior (móvil): Presupuestos se alcanza desde Inicio y el menú lateral.

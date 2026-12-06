@@ -115,3 +115,14 @@ export function daysBetween(from: string, to: string): number {
   const [ty, tm, td] = to.split("-").map(Number);
   return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
 }
+
+/** The Monday of the week (Monday to Sunday) that contains a "YYYY-MM-DD" day. */
+export function weekStartOf(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay(); // 0 = Sunday
+  return addDays(value, -((weekday + 6) % 7));
+}
+
+export function isMonday(value: string): boolean {
+  return isValidDateString(value) && weekStartOf(value) === value;
+}

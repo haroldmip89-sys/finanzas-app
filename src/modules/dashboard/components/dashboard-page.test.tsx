@@ -7,11 +7,13 @@ const dash = vi.hoisted(() => ({ spendingSummaryAction: vi.fn(), dailySpendingAc
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
 const bud = vi.hoisted(() => ({ listBudgetsAction: vi.fn() }));
 const tx = vi.hoisted(() => ({ listTransactionsAction: vi.fn() }));
+const weekly = vi.hoisted(() => ({ weeklySummaryAction: vi.fn() }));
 const quick = vi.hoisted(() => ({ open: vi.fn() }));
 const avoided = vi.hoisted(() => ({ listAvoidedAction: vi.fn(), listDueRemindersAction: vi.fn() }));
 const mind = vi.hoisted(() => ({ getMindfulSettingsAction: vi.fn(), saveMindfulSettingsAction: vi.fn() }));
 
 vi.mock("../actions/dashboard.actions", () => dash);
+vi.mock("@/modules/weekly-summary/actions/weekly.actions", () => weekly);
 vi.mock("@/modules/avoided-purchases/actions/avoided.actions", () => avoided);
 vi.mock("@/modules/mindful-purchase/actions/settings.actions", () => mind);
 vi.mock("@/modules/accounts/actions/accounts.actions", () => acc);
@@ -84,6 +86,24 @@ function setup(
         ],
       },
     ),
+  );
+  weekly.weeklySummaryAction.mockResolvedValue(
+    ok({
+      weekStart: "2026-11-09",
+      weekEnd: "2026-11-15",
+      isCurrentWeek: true,
+      days: 7,
+      currentDaily: [0, 0, 0, 0, 0, 0, 0],
+      previousDaily: [0, 0, 0, 0, 0, 0, 0],
+      currentCents: 4500,
+      previousCents: 10000,
+      diffCents: -5500,
+      pct: -55,
+      incomeCents: 0,
+      netCents: -4500,
+      categories: [],
+      avoided: { count: 0, cents: 0, postponedCount: 0, postponedCents: 0 },
+    }),
   );
   mind.getMindfulSettingsAction.mockResolvedValue(
     ok({ enabled: true, thresholdCents: 10000, pauseMinutes: 1440 }),
@@ -293,6 +313,15 @@ describe("DashboardPage", () => {
 
     expect(quick.open).toHaveBeenCalledWith("expense");
     expect(screen.getByText("Aún no registras gastos este mes.")).toBeInTheDocument();
+  });
+
+  it("shows the week so far with a link to the weekly summary", async () => {
+    setup();
+    renderPage();
+
+    expect(await screen.findByText(/Gastaste S\/\s55\.00 menos que la semana anterior/)).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: "Resumen de la semana" });
+    expect(within(card).getByRole("link", { name: "Ver resumen semanal" })).toHaveAttribute("href", "/weekly");
   });
 
   it("shows a retryable error in a section without breaking the others", async () => {
