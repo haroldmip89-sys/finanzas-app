@@ -23,6 +23,7 @@ export function useTransactionsManager() {
   const filters = useTransactionFilters(PAGE_SIZE);
   const [formState, setFormState] = useState<FormState>({ mode: "closed" });
   const [toDelete, setToDelete] = useState<TransactionListItem | null>(null);
+  const [detail, setDetail] = useState<TransactionListItem | null>(null);
 
   const query = useTransactions(filters.query);
   const remove = useDeleteTransaction();
@@ -58,6 +59,10 @@ export function useTransactionsManager() {
     isFetching: query.isFetching,
     loadError: query.isError ? errorMessage(query.error) : undefined,
     reload: () => query.refetch(),
+
+    detail,
+    openDetail: (transaction: TransactionListItem) => setDetail(transaction),
+    closeDetail: () => setDetail(null),
 
     formState,
     openCreate: () => setFormState({ mode: "create" }),

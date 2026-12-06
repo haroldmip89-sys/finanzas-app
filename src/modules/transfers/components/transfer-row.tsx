@@ -10,9 +10,11 @@ type TransferRowProps = {
   transfer: TransferListItem;
   onEdit: (transfer: TransferListItem) => void;
   onDelete: (transfer: TransferListItem) => void;
+  /** Opens the detail of the transfer. */
+  onSelect: (transfer: TransferListItem) => void;
 };
 
-export function TransferRow({ transfer, onEdit, onDelete }: TransferRowProps) {
+export function TransferRow({ transfer, onEdit, onDelete, onSelect }: TransferRowProps) {
   const title = `${transfer.fromAccountName} → ${transfer.toAccountName}`;
   const details = [formatDate(transfer.date), transfer.note].filter(Boolean);
 
@@ -27,6 +29,8 @@ export function TransferRow({ transfer, onEdit, onDelete }: TransferRowProps) {
         { label: "Editar", onSelect: () => onEdit(transfer) },
         { label: "Eliminar", onSelect: () => onDelete(transfer), destructive: true },
       ]}
+      onSelect={() => onSelect(transfer)}
+      selectLabel={`Ver detalle de la transferencia ${title} del ${formatDate(transfer.date)}`}
       menuLabel={`Acciones de la transferencia ${title} del ${formatDate(transfer.date)}`}
     />
   );

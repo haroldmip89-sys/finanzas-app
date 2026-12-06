@@ -2,7 +2,7 @@
 
 - **Fecha:** 6 de diciembre de 2026
 - **Autor:** ChatGPT (OpenAI), agente de IA
-- **Estado:** Propuesta pendiente de aprobación e implementación
+- **Estado:** Dividida y reemplazada por 018a, 018b y 018c
 - **Destino:** Claude Code (implementador)
 - **Referencia visual:** captura compartida por el usuario de *Zieflow Personal Finance UI App* (Fauziah, Dribbble).
 

@@ -22,6 +22,7 @@ export function useTransfersManager() {
   const filters = useTransferFilters(PAGE_SIZE);
   const [formState, setFormState] = useState<FormState>({ mode: "closed" });
   const [toDelete, setToDelete] = useState<TransferListItem | null>(null);
+  const [detail, setDetail] = useState<TransferListItem | null>(null);
 
   const query = useTransfers(filters.query);
   const remove = useDeleteTransfer();
@@ -50,6 +51,10 @@ export function useTransfersManager() {
     isFetching: query.isFetching,
     loadError: query.isError ? errorMessage(query.error) : undefined,
     reload: () => query.refetch(),
+
+    detail,
+    openDetail: (transfer: TransferListItem) => setDetail(transfer),
+    closeDetail: () => setDetail(null),
 
     formState,
     openCreate: () => setFormState({ mode: "create" }),

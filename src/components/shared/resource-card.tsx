@@ -19,6 +19,10 @@ type ResourceCardProps = {
   archived?: boolean;
   actions: ResourceAction[];
   menuLabel: string;
+  /** When given, the body of the card is a button that calls it (the menu keeps working). */
+  onSelect?: () => void;
+  /** Accessible name of that button, e.g. "Ver detalle de Comida del 10 nov 2026". */
+  selectLabel?: string;
 };
 
 export function ResourceCard({
@@ -30,27 +34,46 @@ export function ResourceCard({
   archived,
   actions,
   menuLabel,
+  onSelect,
+  selectLabel,
 }: ResourceCardProps) {
+  const body = (
+    <>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-primary/12 text-primary dark:bg-primary/15">
+        <Icon aria-hidden="true" className="size-5" />
+      </span>
+      <span className="block min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-semibold">{title}</span>
+        {subtitle && (
+          <span className="block truncate text-[13px] text-muted-foreground">{subtitle}</span>
+        )}
+      </span>
+      {value && <span className="shrink-0 text-[17px] font-bold tabular-nums">{value}</span>}
+      {badge}
+    </>
+  );
+
   return (
     <li
       className={cn(
         // min-w-0: as a grid item the card must be allowed to shrink below its text,
         // otherwise `truncate` never applies and the page overflows on mobile.
-        "flex min-w-0 select-none items-center gap-3 rounded-2xl border border-border bg-card p-4 pr-2 text-card-foreground",
+        "flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-card p-4 pr-2 text-card-foreground",
         archived && "opacity-60",
       )}
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-primary/12 text-primary dark:bg-primary/15">
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold">{title}</p>
-        {subtitle && (
-          <p className="truncate text-[13px] text-muted-foreground">{subtitle}</p>
-        )}
-      </div>
-      {value && <p className="shrink-0 text-[17px] font-bold tabular-nums">{value}</p>}
-      {badge}
+      {onSelect ? (
+        <button
+          type="button"
+          aria-label={selectLabel}
+          onClick={onSelect}
+          className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {body}
+        </button>
+      ) : (
+        <div className="flex min-w-0 flex-1 items-center gap-3">{body}</div>
+      )}
       <ActionsMenu actions={actions} label={menuLabel} />
     </li>
   );

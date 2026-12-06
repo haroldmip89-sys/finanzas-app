@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Visual references shared for design work: kept local, never committed
+docs/design/WhatsApp Image*
+docs/design/*zieflow*

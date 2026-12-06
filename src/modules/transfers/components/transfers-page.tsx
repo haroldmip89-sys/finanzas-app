@@ -14,6 +14,7 @@ import { formatPen } from "@/lib/money";
 
 import { useTransfersManager } from "../hooks/use-transfers-manager";
 import { TransferFilters } from "./transfer-filters";
+import { TransferDetailDialog } from "./transfer-detail-dialog";
 import { TransferFormDialog } from "./transfer-form-dialog";
 import { TransferRow } from "./transfer-row";
 
@@ -83,6 +84,7 @@ export function TransfersPage() {
                 transfer={transfer}
                 onEdit={m.openEdit}
                 onDelete={m.askDelete}
+                onSelect={m.openDetail}
               />
             ))}
           </ul>
@@ -94,6 +96,19 @@ export function TransfersPage() {
           />
         </div>
       )}
+
+      <TransferDetailDialog
+        transfer={m.detail}
+        onClose={m.closeDetail}
+        onEdit={(transfer) => {
+          m.closeDetail();
+          m.openEdit(transfer);
+        }}
+        onDelete={(transfer) => {
+          m.closeDetail();
+          m.askDelete(transfer);
+        }}
+      />
 
       <TransferFormDialog
         open={m.formState.mode !== "closed"}

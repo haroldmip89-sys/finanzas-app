@@ -14,6 +14,7 @@ import { formatPen } from "@/lib/money";
 
 import { useTransactionsManager } from "../hooks/use-transactions-manager";
 import { TransactionFilters } from "./transaction-filters";
+import { TransactionDetailDialog } from "./transaction-detail-dialog";
 import { TransactionFormDialog } from "./transaction-form-dialog";
 import { TransactionRow } from "./transaction-row";
 import { TransactionsSummary } from "./transactions-summary";
@@ -87,6 +88,7 @@ export function TransactionsPage() {
                 transaction={transaction}
                 onEdit={m.openEdit}
                 onDelete={m.askDelete}
+                onSelect={m.openDetail}
               />
             ))}
           </ul>
@@ -98,6 +100,19 @@ export function TransactionsPage() {
           />
         </div>
       )}
+
+      <TransactionDetailDialog
+        transaction={m.detail}
+        onClose={m.closeDetail}
+        onEdit={(transaction) => {
+          m.closeDetail();
+          m.openEdit(transaction);
+        }}
+        onDelete={(transaction) => {
+          m.closeDetail();
+          m.askDelete(transaction);
+        }}
+      />
 
       <TransactionFormDialog
         open={m.formState.mode !== "closed"}

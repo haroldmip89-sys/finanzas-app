@@ -10,9 +10,11 @@ type TransactionRowProps = {
   transaction: TransactionListItem;
   onEdit: (transaction: TransactionListItem) => void;
   onDelete: (transaction: TransactionListItem) => void;
+  /** Opens the detail of the transaction. */
+  onSelect: (transaction: TransactionListItem) => void;
 };
 
-export function TransactionRow({ transaction, onEdit, onDelete }: TransactionRowProps) {
+export function TransactionRow({ transaction, onEdit, onDelete, onSelect }: TransactionRowProps) {
   const isExpense = transaction.type === "expense";
   const details = [
     formatDate(transaction.date),
@@ -39,6 +41,8 @@ export function TransactionRow({ transaction, onEdit, onDelete }: TransactionRow
         </span>
       }
       actions={actions}
+      onSelect={() => onSelect(transaction)}
+      selectLabel={`Ver detalle de ${transaction.categoryName} del ${formatDate(transaction.date)}`}
       menuLabel={`Acciones de ${transaction.categoryName} del ${formatDate(transaction.date)}`}
     />
   );

@@ -188,7 +188,9 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 10 | 010c | Compra consciente | P1 | Hecha (falta aplicar la migración 0005) |
 | 11 | 010b | Resumen financiero semanal | P1 | Pendiente (nuevo) |
 | 12 | 011 | PWA | — | Pospuesta |
-| 13 | 018 | Renovación visual conservando contenido e iconos, privacidad del saldo, detalles de movimientos y registro resumido por cuenta | P1 | Spec escrita, por aprobar |
+| 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
+| 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Aprobada |
+| 15 | 018c | Renovación visual de Movimientos y formularios (referencia: captura local de Zieflow) | P1 | Borrador, al final |
 | — | refactor | Refactorizar el código existente según `docs/refactor-nextjs-neon.md` y limpiar `docs/pending-fixes.md` (spec por escribir) | P1 | Pendiente |
 
 Cambios respecto al v0.2: se añade 006b, que el v0.2 pide (navegación) pero no numera; las tarjetas pasan a una **versión ligera** (007a-1: sin fechas, límite ni cuotas, porque el usuario no quiere registrar ese detalle) y las cuotas (007a-2) quedan pospuestas; la spec 009a (dinero disponible) se construye **antes** que el dashboard, porque este lo muestra primero; y la compra consciente recibe el id 010c, porque el v0.2 no le asigna uno.

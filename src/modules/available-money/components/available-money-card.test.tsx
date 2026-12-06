@@ -53,6 +53,7 @@ describe("AvailableMoneyCard", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-15T15:00:00Z"));
     bud.listBudgetsAction.mockResolvedValue(overview([]));
+    window.localStorage.clear();
   });
 
   afterEach(() => {
@@ -178,5 +179,86 @@ describe("AvailableMoneyCard", () => {
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
     expect(await screen.findByText("Estimado")).toBeInTheDocument();
+  });
+  describe("hiding the balance", () => {
+    it("starts visible and offers to hide it", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 166070 })] });
+      renderCard();
+
+      expect(await screen.findByText(/S\/\s1,660\.70/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ocultar saldo" })).toBeInTheDocument();
+    });
+
+    it("masks the figure and every amount of the card, with and without budgets", async () => {
+      acc.listAccountsAction.mockResolvedValue({
+        ok: true,
+        data: [account({ balanceCents: 100000 }), account({ type: "card", balanceCents: -20000 })],
+      });
+      bud.listBudgetsAction.mockResolvedValue(overview([{ amountCents: 30000, spentCents: 5000 }]));
+      const user = userEvent.setup();
+      const { container } = renderCard();
+      await screen.findByText(/Pendiente en presupuestos/);
+      await user.click(screen.getByRole("button", { name: "¿Cómo se calculó?" }));
+
+      await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));
+
+      expect(screen.getByRole("button", { name: "Mostrar saldo" })).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/\d[\d,]*\.\d{2}/);
+      expect(container.textContent).toContain("S/ ****.**");
+      // The estimate label and the section titles stay.
+      expect(screen.getByText("Estimado")).toBeInTheDocument();
+      expect(screen.getByText("Disponible")).toBeInTheDocument();
+    });
+
+    it("masks the per-day figure when there are no budgets", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 166070 })] });
+      const user = userEvent.setup();
+      const { container } = renderCard();
+      await screen.findByText(/promedio diario estimado/);
+
+      await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));
+
+      expect(container.textContent).not.toMatch(/\d[\d,]*\.\d{2}/);
+    });
+
+    it("announces the balance as hidden instead of reading the asterisks", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 166070 })] });
+      const user = userEvent.setup();
+      renderCard();
+      await screen.findByText(/S\/\s1,660\.70/);
+
+      await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));
+
+      expect(screen.getByLabelText("Saldo oculto")).toBeInTheDocument();
+    });
+
+    it("shows everything again and remembers the choice for the next visit", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 166070 })] });
+      const user = userEvent.setup();
+      const first = renderCard();
+      await screen.findByText(/S\/\s1,660\.70/);
+
+      await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));
+      first.unmount();
+
+      renderCard();
+      expect(await screen.findByRole("button", { name: "Mostrar saldo" })).toBeInTheDocument();
+      expect(screen.queryByText(/S\/\s1,660\.70/)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Mostrar saldo" }));
+      expect(await screen.findByText(/S\/\s1,660\.70/)).toBeInTheDocument();
+    });
+
+    it("does not touch the real values: the same balance comes back when shown", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 123456 })] });
+      const user = userEvent.setup();
+      renderCard();
+      await screen.findByText(/S\/\s1,234\.56/);
+
+      await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));
+      await user.click(screen.getByRole("button", { name: "Mostrar saldo" }));
+
+      expect(screen.getByText(/S\/\s1,234\.56/)).toBeInTheDocument();
+    });
   });
 });

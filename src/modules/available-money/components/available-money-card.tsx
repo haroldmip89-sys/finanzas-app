@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Info } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Info } from "lucide-react";
 import { useState } from "react";
 
 import { ErrorMessage } from "@/components/shared/error-message";
@@ -12,6 +12,13 @@ import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
 
 import { computeAvailableMoney } from "../available-money";
+import {
+  HIDDEN_BALANCE_ANNOUNCEMENT,
+  HIDE_BALANCE_LABEL,
+  MASKED_AMOUNT,
+  SHOW_BALANCE_LABEL,
+} from "../constants/balance-privacy";
+import { useBalanceVisibility } from "../hooks/use-balance-visibility";
 import { computeBudgetAllocation } from "../budget-allocation";
 
 function signedPen(cents: number): string {
@@ -32,6 +39,9 @@ export function AvailableMoneyCard() {
   const accounts = useAccounts(false);
   const budgets = useBudgets(currentMonthKey());
   const [open, setOpen] = useState(false);
+  const { hidden, toggle } = useBalanceVisibility();
+  // Every amount of the card goes through here, so hiding the balance hides them all.
+  const show = (amount: string) => (hidden ? MASKED_AMOUNT : amount);
 
   if (accounts.isPending) {
     return (
@@ -63,16 +73,26 @@ export function AvailableMoneyCard() {
 
   return (
     <section aria-label="Dinero disponible" className="rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <h2 className="text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
-        <span className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info">
+      <div className="flex items-center gap-2.5">
+        <h2 className="min-w-0 truncate text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
+        <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info">
           <Info aria-hidden="true" className="size-3.5" />
           Estimado
         </span>
+        <button
+          type="button"
+          aria-label={hidden ? SHOW_BALANCE_LABEL : HIDE_BALANCE_LABEL}
+          onClick={toggle}
+          className="-my-2 ml-auto flex size-11 items-center justify-center rounded-xl text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {hidden ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+        </button>
       </div>
 
       <p className="mt-2 text-[40px] leading-[44px] font-extrabold tracking-tight md:text-5xl md:leading-[52px]">
-        {signedPen(money.availableCents)}
+        <span aria-label={hidden ? HIDDEN_BALANCE_ANNOUNCEMENT : undefined}>
+          {show(signedPen(money.availableCents))}
+        </span>
       </p>
 
       {negative ? (
@@ -83,24 +103,24 @@ export function AvailableMoneyCard() {
         <div className="mt-2 space-y-1 text-sm">
           <p className="text-muted-foreground">
             Pendiente en presupuestos{" "}
-            <span className="font-semibold text-foreground">{formatPen(allocation.pendingCents)}</span>
+            <span className="font-semibold text-foreground">{show(formatPen(allocation.pendingCents))}</span>
           </p>
           {overAllocated ? (
             <p className="text-muted-foreground">
               Tus presupuestos pendientes superan tu dinero disponible en{" "}
-              <span className="font-semibold text-foreground">{formatPen(-allocation.unassignedCents)}</span>.
+              <span className="font-semibold text-foreground">{show(formatPen(-allocation.unassignedCents))}</span>.
             </p>
           ) : (
             <p className="text-muted-foreground">
               Sin asignar a presupuestos{" "}
-              <span className="font-semibold text-foreground">{formatPen(allocation.unassignedCents)}</span>
+              <span className="font-semibold text-foreground">{show(formatPen(allocation.unassignedCents))}</span>
             </p>
           )}
         </div>
       ) : allocation !== null && money.perDayCents !== null ? (
         <p className="mt-2 text-sm text-muted-foreground">
           Sin presupuestos este mes · promedio diario estimado hasta el {formatDate(money.periodEnd)}:{" "}
-          <span className="font-semibold text-foreground">≈ {formatPen(money.perDayCents)}</span> (orientativo)
+          <span className="font-semibold text-foreground">≈ {show(formatPen(money.perDayCents))}</span> (orientativo)
         </p>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">Hasta el {formatDate(money.periodEnd)}</p>
@@ -125,20 +145,20 @@ export function AvailableMoneyCard() {
           id="available-money-detail"
           className="mt-1 space-y-2.5 rounded-2xl bg-background p-4 text-sm"
         >
-          <Row label="Saldo en cuentas" value={formatPen(money.liquidCents)} />
+          <Row label="Saldo en cuentas" value={show(formatPen(money.liquidCents))} />
           {money.reservedCents > 0 && (
-            <Row label="Reservado" value={`−${formatPen(money.reservedCents)}`} />
+            <Row label="Reservado" value={show(`−${formatPen(money.reservedCents)}`)} />
           )}
           {money.cardDebtCents > 0 && (
-            <Row label="Deuda de tarjetas" value={`−${formatPen(money.cardDebtCents)}`} />
+            <Row label="Deuda de tarjetas" value={show(`−${formatPen(money.cardDebtCents)}`)} />
           )}
           <div className="h-px bg-border" />
-          <Row label="Disponible" value={signedPen(money.availableCents)} strong />
+          <Row label="Disponible" value={show(signedPen(money.availableCents))} strong />
           {allocation?.hasBudgets && !negative && (
             <>
-              <Row label="Pendiente en presupuestos" value={`−${formatPen(allocation.pendingCents)}`} />
+              <Row label="Pendiente en presupuestos" value={show(`−${formatPen(allocation.pendingCents)}`)} />
               <div className="h-px bg-border" />
-              <Row label="Sin asignar" value={signedPen(allocation.unassignedCents)} strong />
+              <Row label="Sin asignar" value={show(signedPen(allocation.unassignedCents))} strong />
             </>
           )}
         </div>
