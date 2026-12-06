@@ -262,4 +262,44 @@ describe("AvailableMoneyCard", () => {
       expect(screen.getByText(/S\/\s1,234\.56/)).toBeInTheDocument();
     });
   });
+  describe("the Estimado label", () => {
+    it("explains itself when clicked and hides the explanation when clicked again", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
+      const user = userEvent.setup();
+      renderCard();
+      const label = await screen.findByRole("button", { name: "Estimado" });
+
+      expect(label).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+
+      await user.click(label);
+      expect(label).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("note")).toHaveTextContent(/Es una estimación/);
+
+      await user.click(label);
+      expect(label).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    });
+
+    it("does not open on hover", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
+      const user = userEvent.setup();
+      renderCard();
+
+      await user.hover(await screen.findByRole("button", { name: "Estimado" }));
+
+      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    });
+
+    it("works with the keyboard", async () => {
+      acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
+      const user = userEvent.setup();
+      renderCard();
+      (await screen.findByRole("button", { name: "Estimado" })).focus();
+
+      await user.keyboard("{Enter}");
+
+      expect(screen.getByRole("note")).toBeInTheDocument();
+    });
+  });
 });

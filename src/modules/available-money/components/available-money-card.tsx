@@ -12,6 +12,7 @@ import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
 
 import { computeAvailableMoney } from "../available-money";
+import { ESTIMATE_LABEL, ESTIMATE_NOTE } from "../constants/estimate-note";
 import {
   HIDDEN_BALANCE_ANNOUNCEMENT,
   HIDE_BALANCE_LABEL,
@@ -40,6 +41,7 @@ export function AvailableMoneyCard() {
   const budgets = useBudgets(currentMonthKey());
   const [open, setOpen] = useState(false);
   const { hidden, toggle } = useBalanceVisibility();
+  const [estimateOpen, setEstimateOpen] = useState(false);
   // Every amount of the card goes through here, so hiding the balance hides them all.
   const show = (amount: string) => (hidden ? MASKED_AMOUNT : amount);
 
@@ -75,10 +77,16 @@ export function AvailableMoneyCard() {
     <section aria-label="Dinero disponible" className="rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
       <div className="flex items-center gap-2.5">
         <h2 className="min-w-0 truncate text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
-        <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info">
+        <button
+          type="button"
+          aria-expanded={estimateOpen}
+          aria-controls="estimate-note"
+          onClick={() => setEstimateOpen((v) => !v)}
+          className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Info aria-hidden="true" className="size-3.5" />
-          Estimado
-        </span>
+          {ESTIMATE_LABEL}
+        </button>
         <button
           type="button"
           aria-label={hidden ? SHOW_BALANCE_LABEL : HIDE_BALANCE_LABEL}
@@ -88,6 +96,12 @@ export function AvailableMoneyCard() {
           {hidden ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
         </button>
       </div>
+
+      {estimateOpen && (
+        <p id="estimate-note" role="note" className="mt-2 rounded-xl bg-background p-3 text-[13px] text-muted-foreground">
+          {ESTIMATE_NOTE}
+        </p>
+      )}
 
       <p className="mt-2 text-[40px] leading-[44px] font-extrabold tracking-tight md:text-5xl md:leading-[52px]">
         <span aria-label={hidden ? HIDDEN_BALANCE_ANNOUNCEMENT : undefined}>

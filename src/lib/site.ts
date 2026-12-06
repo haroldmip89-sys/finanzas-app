@@ -1,4 +1,6 @@
 export const SITE_NAME = "Yupi";
+/** How the brand is written on screen (logo and sign-in titles). */
+export const BRAND_NAME = `${SITE_NAME}!`;
 export const SITE_DESCRIPTION =
   "Controla tus ingresos, gastos y presupuestos en soles (PEN) y sabe cuánto dinero puedes gastar de verdad.";
 export const SITE_URL = 
