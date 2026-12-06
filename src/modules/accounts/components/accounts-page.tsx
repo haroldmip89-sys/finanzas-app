@@ -19,6 +19,7 @@ import { useAccountsManager } from "../hooks/use-accounts-manager";
 import type { AccountWithBalance } from "../types/account.types";
 import { AccountCard } from "./account-card";
 import { AccountFormDialog } from "./account-form-dialog";
+import { AccountsHelp } from "./accounts-help";
 import { AccountsSummary } from "./accounts-summary";
 
 export function AccountsPage() {
@@ -49,7 +50,7 @@ export function AccountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Ahorros"
+        title="Cuentas"
         description="Dónde guardas tu dinero."
         action={createButton}
       />
@@ -116,6 +117,8 @@ export function AccountsPage() {
           )}
         </div>
       )}
+
+      {!m.isLoading && !m.loadError && <AccountsHelp />}
 
       <AccountFormDialog
         open={m.formState.mode !== "closed"}
