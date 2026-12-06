@@ -48,7 +48,7 @@ describe("isItemActive", () => {
 
 describe("navItems", () => {
   it("has the four main destinations", () => {
-    expect(navItems.map((i) => i.label)).toEqual(["Inicio", "Movimientos", "Cuentas", "Análisis"]);
+    expect(navItems.map((i) => i.label)).toEqual(["Inicio", "Movimientos", "Ahorros", "Análisis"]);
   });
 
   it("keeps transfers and categories out of the main navigation", () => {

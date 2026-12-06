@@ -1,4 +1,5 @@
 import { SummaryTile } from "@/components/shared/summary-tile";
+import { MASKED_AMOUNT } from "@/lib/balance-privacy";
 import { formatPen } from "@/lib/money";
 
 import { describeSpendingChange } from "../card-summary";
@@ -21,6 +22,8 @@ type AccountsSummaryProps = {
   liquidCents: number;
   debtCents: number;
   hasCards: boolean;
+  /** Replaces every amount with asterisks. */
+  hidden?: boolean;
   cardSpending?: { currentMonthCents: number; previousMonthCents: number };
 };
 
@@ -29,20 +32,23 @@ export function AccountsSummary({
   liquidCents,
   debtCents,
   hasCards,
+  hidden = false,
   cardSpending,
 }: AccountsSummaryProps) {
+  const show = (cents: number) => (hidden ? MASKED_AMOUNT : formatPen(cents));
+
   return (
     <section
       aria-label="Resumen de cuentas"
       className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]"
     >
-      <SummaryTile label="Dinero líquido" value={formatPen(liquidCents)} />
-      {hasCards && <SummaryTile label="Deuda de tarjetas" value={formatPen(debtCents)} />}
+      <SummaryTile label="Dinero líquido" value={show(liquidCents)} />
+      {hasCards && <SummaryTile label="Deuda de tarjetas" value={show(debtCents)} />}
       {hasCards && cardSpending && (
         <SummaryTile
           label="Compras con tarjeta este mes"
-          value={formatPen(cardSpending.currentMonthCents)}
-          note={changeNote(cardSpending.currentMonthCents, cardSpending.previousMonthCents)}
+          value={show(cardSpending.currentMonthCents)}
+          note={hidden ? undefined : changeNote(cardSpending.currentMonthCents, cardSpending.previousMonthCents)}
         />
       )}
     </section>

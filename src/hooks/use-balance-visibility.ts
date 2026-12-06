@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { BALANCE_VISIBILITY_STORAGE_KEY } from "../constants/balance-privacy";
+import { BALANCE_VISIBILITY_STORAGE_KEY } from "@/lib/balance-privacy";
 
 const listeners = new Set<() => void>();
 // Used only when localStorage is not available (private window, blocked site data).

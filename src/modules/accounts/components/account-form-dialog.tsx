@@ -4,6 +4,7 @@ import { Controller } from "react-hook-form";
 
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
+import { InfoTip } from "@/components/shared/info-tip";
 import { MoneyInput } from "@/components/shared/money-input";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
+import { ACCOUNT_FORM_TEXTS } from "../constants/account-form-texts";
 import { ACCOUNT_TYPE_OPTIONS } from "../constants/account-types";
 import { useAccountForm } from "../hooks/use-account-form";
 import type { Account } from "../types/account.types";
@@ -86,11 +88,7 @@ function AccountForm({ account, onClose }: AccountFormProps) {
         label={isCard ? "Deuda actual (S/)" : "Saldo inicial (S/)"}
         htmlFor="account-balance"
         error={errors.initialBalance?.message}
-        hint={
-          isCard
-            ? "Lo que debes hoy en la tarjeta, en positivo. Déjalo vacío si no debes nada. Usa - si tienes saldo a favor."
-            : "Lo que tienes hoy en esta cuenta. Déjalo vacío si es 0."
-        }
+        info={isCard ? ACCOUNT_FORM_TEXTS.cardBalanceInfo : ACCOUNT_FORM_TEXTS.balanceInfo}
       >
         <Controller
           control={form.control}
@@ -111,10 +109,13 @@ function AccountForm({ account, onClose }: AccountFormProps) {
       {!isCard && (
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-border p-4">
           <div className="min-w-0 space-y-1">
-            <Label htmlFor="account-include">Incluir en dinero disponible</Label>
-            <p className="text-[13px] text-muted-foreground">
-              Desactívalo para apartar este dinero: no se cuenta como disponible.
-            </p>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="account-include">{ACCOUNT_FORM_TEXTS.includeLabel}</Label>
+              <InfoTip
+                label={`Más información sobre ${ACCOUNT_FORM_TEXTS.includeLabel}`}
+                text={ACCOUNT_FORM_TEXTS.includeInfo}
+              />
+            </div>
           </div>
           <Controller
             control={form.control}

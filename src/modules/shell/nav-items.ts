@@ -1,9 +1,9 @@
 import {
   ChartNoAxesColumn,
   LayoutDashboard,
+  PiggyBank,
   Receipt,
   Settings,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -19,7 +19,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard },
   { href: "/transactions", label: "Movimientos", icon: Receipt, matches: ["/transfers"] },
-  { href: "/accounts", label: "Cuentas", icon: Wallet },
+  { href: "/accounts", label: "Ahorros", icon: PiggyBank },
   { href: "/analysis", label: "Análisis", icon: ChartNoAxesColumn },
 ];
 

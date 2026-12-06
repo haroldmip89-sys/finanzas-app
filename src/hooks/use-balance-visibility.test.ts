@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BALANCE_VISIBILITY_STORAGE_KEY } from "../constants/balance-privacy";
+import { BALANCE_VISIBILITY_STORAGE_KEY } from "@/lib/balance-privacy";
 import { useBalanceVisibility } from "./use-balance-visibility";
 
 describe("useBalanceVisibility", () => {

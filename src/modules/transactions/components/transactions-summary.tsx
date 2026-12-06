@@ -1,5 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
+import { InfoTip } from "@/components/shared/info-tip";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +44,10 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
       aria-label={SUMMARY_LABELS.section}
       className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted p-5 text-card-foreground"
     >
-      <p className="text-[13px] font-semibold text-muted-foreground">{SUMMARY_LABELS.balance}</p>
+      <div className="flex items-center gap-1">
+        <p className="text-[13px] font-semibold text-muted-foreground">{SUMMARY_LABELS.balance}</p>
+        <InfoTip label={SUMMARY_LABELS.adjustmentsInfoLabel} text={SUMMARY_LABELS.adjustmentsNote} />
+      </div>
       <p className="mt-1 truncate text-[32px] leading-9 font-extrabold tracking-tight">{signedPen(balance)}</p>
 
       <dl className="mt-4 grid grid-cols-2 divide-x divide-border rounded-2xl bg-background/70 py-3">
@@ -60,8 +64,6 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
           tint="bg-expense/12 text-expense dark:bg-expense/15"
         />
       </dl>
-
-      <p className="mt-3 text-xs text-muted-foreground">{SUMMARY_LABELS.adjustmentsNote}</p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { ResourceCard, type ResourceAction } from "@/components/shared/resource-card";
+import { MASKED_AMOUNT } from "@/lib/balance-privacy";
 import { formatPen } from "@/lib/money";
 
 import { isCreditAccount } from "../account-kind";
@@ -9,6 +10,8 @@ import type { AccountWithBalance } from "../types/account.types";
 
 type AccountCardProps = {
   account: AccountWithBalance;
+  /** Replaces every amount with asterisks. */
+  hidden?: boolean;
   onEdit: (account: AccountWithBalance) => void;
   onCalibrate: (account: AccountWithBalance) => void;
   /** Pays the card: only used for credit cards. */
@@ -17,15 +20,17 @@ type AccountCardProps = {
   onDelete: (account: AccountWithBalance) => void;
 };
 
-function DebtValue({ balanceCents }: { balanceCents: number }) {
+function DebtValue({ balanceCents, hidden }: { balanceCents: number; hidden: boolean }) {
   const debt = describeDebt(balanceCents);
+  const amount = (cents: number) => (hidden ? MASKED_AMOUNT : formatPen(cents));
   if (debt.kind === "none") return <span className="text-muted-foreground">Sin deuda</span>;
-  if (debt.kind === "credit") return <span className="text-income">A favor {formatPen(debt.cents)}</span>;
-  return <span className="text-debt">Deuda {formatPen(debt.cents)}</span>;
+  if (debt.kind === "credit") return <span className="text-income">A favor {amount(debt.cents)}</span>;
+  return <span className="text-debt">Deuda {amount(debt.cents)}</span>;
 }
 
 export function AccountCard({
   account,
+  hidden = false,
   onEdit,
   onCalibrate,
   onPay,
@@ -53,10 +58,16 @@ export function AccountCard({
       icon={meta.icon}
       title={account.name}
       subtitle={
-        isCard ? "Tarjeta de crédito" : `${meta.label} · Inicial ${formatPen(account.initialBalanceCents)}`
+        isCard ? "Tarjeta de crédito" : `${meta.label} · Inicial ${hidden ? MASKED_AMOUNT : formatPen(account.initialBalanceCents)}`
       }
       value={
-        isCard ? <DebtValue balanceCents={account.balanceCents} /> : formatPen(account.balanceCents)
+        isCard ? (
+          <DebtValue balanceCents={account.balanceCents} hidden={hidden} />
+        ) : hidden ? (
+          MASKED_AMOUNT
+        ) : (
+          formatPen(account.balanceCents)
+        )
       }
       badge={archived ? <Badge variant="secondary">Archivada</Badge> : undefined}
       archived={archived}

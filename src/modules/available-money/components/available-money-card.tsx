@@ -1,10 +1,14 @@
 "use client";
 
-import { ChevronDown, Eye, EyeOff, Info } from "lucide-react";
+import { ChevronDown, Info } from "lucide-react";
 import { useState } from "react";
 
+import { BalanceVisibilityToggle } from "@/components/shared/balance-visibility-toggle";
 import { ErrorMessage } from "@/components/shared/error-message";
+import { InfoTip } from "@/components/shared/info-tip";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useBalanceVisibility } from "@/hooks/use-balance-visibility";
+import { HIDDEN_BALANCE_ANNOUNCEMENT, MASKED_AMOUNT } from "@/lib/balance-privacy";
 import { currentMonthKey, formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -13,13 +17,6 @@ import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
 
 import { computeAvailableMoney } from "../available-money";
 import { ESTIMATE_LABEL, ESTIMATE_NOTE } from "../constants/estimate-note";
-import {
-  HIDDEN_BALANCE_ANNOUNCEMENT,
-  HIDE_BALANCE_LABEL,
-  MASKED_AMOUNT,
-  SHOW_BALANCE_LABEL,
-} from "../constants/balance-privacy";
-import { useBalanceVisibility } from "../hooks/use-balance-visibility";
 import { computeBudgetAllocation } from "../budget-allocation";
 
 function signedPen(cents: number): string {
@@ -41,7 +38,6 @@ export function AvailableMoneyCard() {
   const budgets = useBudgets(currentMonthKey());
   const [open, setOpen] = useState(false);
   const { hidden, toggle } = useBalanceVisibility();
-  const [estimateOpen, setEstimateOpen] = useState(false);
   // Every amount of the card goes through here, so hiding the balance hides them all.
   const show = (amount: string) => (hidden ? MASKED_AMOUNT : amount);
 
@@ -77,31 +73,16 @@ export function AvailableMoneyCard() {
     <section aria-label="Dinero disponible" className="rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
       <div className="flex items-center gap-2.5">
         <h2 className="min-w-0 truncate text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
-        <button
-          type="button"
-          aria-expanded={estimateOpen}
-          aria-controls="estimate-note"
-          onClick={() => setEstimateOpen((v) => !v)}
-          className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        <InfoTip
+          label={`Más información sobre ${ESTIMATE_LABEL}`}
+          text={ESTIMATE_NOTE}
+          className="h-6 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info hover:text-info"
         >
           <Info aria-hidden="true" className="size-3.5" />
           {ESTIMATE_LABEL}
-        </button>
-        <button
-          type="button"
-          aria-label={hidden ? SHOW_BALANCE_LABEL : HIDE_BALANCE_LABEL}
-          onClick={toggle}
-          className="-my-2 ml-auto flex size-11 items-center justify-center rounded-xl text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {hidden ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
-        </button>
+        </InfoTip>
+        <BalanceVisibilityToggle hidden={hidden} onToggle={toggle} className="-my-2 ml-auto" />
       </div>
-
-      {estimateOpen && (
-        <p id="estimate-note" role="note" className="mt-2 rounded-xl bg-background p-3 text-[13px] text-muted-foreground">
-          {ESTIMATE_NOTE}
-        </p>
-      )}
 
       <p className="mt-2 text-[40px] leading-[44px] font-extrabold tracking-tight md:text-5xl md:leading-[52px]">
         <span aria-label={hidden ? HIDDEN_BALANCE_ANNOUNCEMENT : undefined}>

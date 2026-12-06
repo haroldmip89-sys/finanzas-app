@@ -2,7 +2,7 @@ import { bottomNavItems, type NavItem } from "../nav-items";
 import { NavLink } from "./nav-link";
 
 /**
- * Five slots: Inicio, Movimientos, [+], Cuentas, Ajustes. The "+" button is
+ * Five slots: Inicio, Movimientos, [+], Ahorros, Ajustes. The "+" button is
  * the floating QuickAddFab, which sits over the empty centre slot.
  */
 export function BottomNav() {

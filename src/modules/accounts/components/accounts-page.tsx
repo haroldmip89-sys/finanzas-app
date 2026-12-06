@@ -2,6 +2,7 @@
 
 import { Plus, Wallet } from "lucide-react";
 
+import { BalanceVisibilityToggle } from "@/components/shared/balance-visibility-toggle";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorMessage } from "@/components/shared/error-message";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { useBalanceVisibility } from "@/hooks/use-balance-visibility";
 
 import { useQuickAdd } from "@/modules/quick-add/hooks/use-quick-add";
 
@@ -22,6 +24,7 @@ import { AccountsSummary } from "./accounts-summary";
 export function AccountsPage() {
   const m = useAccountsManager();
   const quickAdd = useQuickAdd();
+  const { hidden, toggle } = useBalanceVisibility();
 
   const createButton = (
     <Button onClick={m.openCreate} className="w-full sm:w-auto">
@@ -34,6 +37,7 @@ export function AccountsPage() {
     <AccountCard
       key={account.id}
       account={account}
+      hidden={hidden}
       onEdit={m.openEdit}
       onCalibrate={(a) => quickAdd.open("calibrate", { accountId: a.id })}
       onPay={(a) => quickAdd.open("pay-card", { accountId: a.id })}
@@ -45,18 +49,21 @@ export function AccountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Cuentas"
+        title="Ahorros"
         description="Dónde guardas tu dinero."
         action={createButton}
       />
 
-      <div className="flex items-center gap-2">
-        <Switch
-          id="show-archived-accounts"
-          checked={m.showArchived}
-          onCheckedChange={m.setShowArchived}
-        />
-        <Label htmlFor="show-archived-accounts">Mostrar archivadas</Label>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Switch
+            id="show-archived-accounts"
+            checked={m.showArchived}
+            onCheckedChange={m.setShowArchived}
+          />
+          <Label htmlFor="show-archived-accounts">Mostrar archivadas</Label>
+        </div>
+        <BalanceVisibilityToggle hidden={hidden} onToggle={toggle} className="-my-2" />
       </div>
 
       {m.archiveError && <ErrorMessage message={m.archiveError} />}
@@ -82,6 +89,7 @@ export function AccountsPage() {
             liquidCents={m.liquidCents}
             debtCents={m.debtCents}
             hasCards={m.hasActiveCards}
+            hidden={hidden}
             cardSpending={m.cardSpending}
           />
 

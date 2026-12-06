@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 
 import { AccountsPage } from "@/modules/accounts/components/accounts-page";
 
-export const metadata: Metadata = { title: "Cuentas" };
+export const metadata: Metadata = { title: "Ahorros" };
 
 export default async function Page() {
   await auth.protect();

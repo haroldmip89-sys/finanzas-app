@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -263,22 +263,23 @@ describe("AvailableMoneyCard", () => {
     });
   });
   describe("the Estimado label", () => {
-    it("explains itself when clicked and hides the explanation when clicked again", async () => {
+    const NOTE = /Es una estimación/;
+
+    it("opens a floating note when clicked and closes it when clicked again", async () => {
       acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
       const user = userEvent.setup();
       renderCard();
       const label = await screen.findByRole("button", { name: "Estimado" });
 
       expect(label).toHaveAttribute("aria-expanded", "false");
-      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+      expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
 
       await user.click(label);
+      expect(await screen.findByText(NOTE)).toBeInTheDocument();
       expect(label).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getByRole("note")).toHaveTextContent(/Es una estimación/);
 
       await user.click(label);
-      expect(label).toHaveAttribute("aria-expanded", "false");
-      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByText(NOTE)).not.toBeInTheDocument());
     });
 
     it("does not open on hover", async () => {
@@ -288,7 +289,7 @@ describe("AvailableMoneyCard", () => {
 
       await user.hover(await screen.findByRole("button", { name: "Estimado" }));
 
-      expect(screen.queryByRole("note")).not.toBeInTheDocument();
+      expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
     });
 
     it("works with the keyboard", async () => {
@@ -299,7 +300,7 @@ describe("AvailableMoneyCard", () => {
 
       await user.keyboard("{Enter}");
 
-      expect(screen.getByRole("note")).toBeInTheDocument();
+      expect(await screen.findByText(NOTE)).toBeInTheDocument();
     });
   });
 });
