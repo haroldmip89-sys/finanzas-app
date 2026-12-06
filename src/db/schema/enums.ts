@@ -18,5 +18,8 @@ export const avoidedReasonEnum = pgEnum("avoided_reason", [
 // "avoided" counts in the totals; "postponed" may still end in a purchase.
 export const avoidedStatusEnum = pgEnum("avoided_status", ["avoided", "postponed"]);
 
+// "active" and "achieved" follow the progress of a goal; "archived" is the user's choice.
+export const goalStatusEnum = pgEnum("goal_status", ["active", "achieved", "archived"]);
+
 // Also used by transactions.type: a composite FK needs identical column types.
 export const categoryKindEnum = pgEnum("category_kind", ["income", "expense"]);

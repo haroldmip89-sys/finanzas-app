@@ -27,6 +27,8 @@ describe("migrations", () => {
       "budgets",
       "categories",
       "entry_batches",
+      "goal_contributions",
+      "goals",
       "transactions",
       "transfers",
       "user_settings",
@@ -44,6 +46,7 @@ describe("migrations", () => {
       "avoided_reason",
       "avoided_status",
       "category_kind",
+      "goal_status",
     ]);
   });
 

@@ -34,6 +34,15 @@ describe("isItemActive", () => {
     expect(isItemActive("/transfers/anything", movements)).toBe(true);
   });
 
+  it("keeps Ahorros active on the goals page", () => {
+    const savings = navItems.find((i) => i.label === "Ahorros")!;
+
+    expect(isItemActive("/accounts", savings)).toBe(true);
+    expect(isItemActive("/goals", savings)).toBe(true);
+    expect(isItemActive("/goals/anything", savings)).toBe(true);
+    expect(isItemActive("/goalsx", savings)).toBe(false);
+  });
+
   it("is not active on other routes or partial prefixes", () => {
     expect(isItemActive("/accounts", movements)).toBe(false);
     expect(isItemActive("/transferencias-x", movements)).toBe(false);

@@ -1,9 +1,9 @@
 import { ClerkProvider } from "@clerk/nextjs";
-import { shadcn } from "@clerk/ui/themes";
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
+import { CLERK_APPEARANCE } from "@/lib/clerk-appearance";
 import { clerkLocalization } from "@/lib/clerk-localization";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -59,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <ClerkProvider appearance={{ theme: shadcn }} localization={clerkLocalization}>
+          <ClerkProvider appearance={CLERK_APPEARANCE} localization={clerkLocalization}>
             {children}
           </ClerkProvider>
           <Toaster position="top-center" />

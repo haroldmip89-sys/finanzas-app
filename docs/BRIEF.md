@@ -191,7 +191,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
 | 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (falta aplicar la migración 0006) |
 | 14b | 018d | Globos de ayuda, ojo en Cuentas, destino "Ahorros" (antes Cuentas) y saludo en la cabecera | P1 | Hecha (falta tu revisión con sesión) |
-| 14c | 019 | Metas de ahorro simples (pestaña Metas en Ahorros: meta, aportes, avance y ritmo sugerido; sin mover dinero) | P1 | Borrador (por aprobar) |
+| 14c | 019 | Metas de ahorro simples (pestaña Metas en Ahorros: meta, aportes, avance y ritmo sugerido; sin mover dinero) | P1 | Hecha (falta aplicar la migración 0007) |
 | 15 | 018c | Identidad de Yupi: mascota, inicio, efectos, confetti y renovación de Movimientos (referencia: captura local de Zieflow) | P1 | Borrador (por aprobar), al final |
 | — | refactor | Refactorizar el código existente según `docs/refactor-nextjs-neon.md` y limpiar `docs/pending-fixes.md` (spec por escribir) | P1 | Pendiente |
 
@@ -213,7 +213,7 @@ Se cierran al escribir cada spec, siempre con aprobación del usuario:
 
 ## 12. Fuera del MVP
 
-Multimoneda; integración bancaria automática y scraping de banca móvil; metas de ahorro complejas; préstamos y amortizaciones avanzadas; cuentas compartidas y organizaciones; inteligencia artificial para recomendaciones; notificaciones push constantes; aplicación móvil nativa; sincronización offline compleja; importación y exportación; adjuntos.
+Multimoneda; integración bancaria automática y scraping de banca móvil; metas de ahorro complejas (las metas simples sí están, spec 019); préstamos y amortizaciones avanzadas; cuentas compartidas y organizaciones; inteligencia artificial para recomendaciones; notificaciones push constantes; aplicación móvil nativa; sincronización offline compleja; importación y exportación; adjuntos.
 
 ## 13. Criterios de éxito
 

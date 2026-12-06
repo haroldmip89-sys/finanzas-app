@@ -24,6 +24,8 @@ type DetailDialogProps = {
   noteLabel?: string;
   /** Buttons of the footer (edit, delete...). */
   actions?: ReactNode;
+  /** Extra content below the note (e.g. a history list). */
+  children?: ReactNode;
 };
 
 /** Read-only sheet with the data of one record: bottom sheet on mobile, dialog from 640 px. */
@@ -36,6 +38,7 @@ export function DetailDialog({
   note,
   noteLabel = "Comentario",
   actions,
+  children,
 }: DetailDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -62,6 +65,8 @@ export function DetailDialog({
             <p className="text-[15px] whitespace-pre-wrap break-words">{note}</p>
           </div>
         )}
+
+        {children}
 
         {actions && <DialogFooter>{actions}</DialogFooter>}
       </DialogContent>

@@ -1,6 +1,6 @@
 # Metas de ahorro simples
 
-Estado: borrador
+Estado: hecha (falta aplicar la migración 0007 y tu revisión con sesión)
 
 ## Objetivo
 
@@ -86,10 +86,19 @@ Referencias: specs 018d (destino "Ahorros"), 010a (compras evitadas: mismo estil
 4. Franja Cuentas | Metas y ruta `/goals`.
 5. Tarjeta en Inicio (si se incluye), lint, tests, build y verificación visual.
 
-## Decisiones por resolver al aprobar
+## Decisiones tomadas al aprobar (recomendaciones aceptadas)
 
-1. Si un aporte debe ser solo un registro (recomendado) o una transferencia a una cuenta vinculada.
-2. Si la tarjeta de Metas va en Inicio ahora o después.
-3. Si hace falta un icono o color por meta (no incluido por defecto).
+1. El aporte es solo un registro (no mueve dinero).
+2. La tarjeta de Metas en Inicio queda para después.
+3. Sin icono ni color por meta.
 
 Esta spec no se implementa hasta que se apruebe.
+
+## Notas de implementación
+
+- Tablas `goals` y `goal_contributions` (migración `0007_tan_gargoyle.sql`, aditiva; propiedad por clave compuesta `(goal_id, user_id)`; `ON DELETE RESTRICT`). **Pendiente de aplicar a Neon con tu OK.**
+- El estado `activa` o `lograda` se recalcula en el servicio dentro de `db.transaction` tras cada aporte, retiro, edición o borrado; `archivada` es manual. Un retiro mayor que lo aportado se rechaza; también quitar o editar un movimiento que dejaría el avance por debajo de 0.
+- La fecha objetivo no puede ser pasada al crear; al editar se acepta la que ya tenía la meta aunque haya pasado.
+- `/accounts` y `/goals` están en el grupo de rutas `(savings)` con la franja Cuentas | Metas (`SectionTabs` compartido con Movimientos). El destino "Ahorros" queda activo en ambas.
+- Se añadió `children` a `DetailDialog` para el historial y `daysBetween` a `src/lib/dates.ts`.
+- La tarjeta de Metas en Inicio queda para después (decisión al aprobar).

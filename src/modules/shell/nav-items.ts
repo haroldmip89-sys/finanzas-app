@@ -19,7 +19,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard },
   { href: "/transactions", label: "Movimientos", icon: Receipt, matches: ["/transfers"] },
-  { href: "/accounts", label: "Ahorros", icon: PiggyBank },
+  { href: "/accounts", label: "Ahorros", icon: PiggyBank, matches: ["/goals"] },
   { href: "/analysis", label: "Análisis", icon: ChartNoAxesColumn },
 ];
 
