@@ -1,0 +1,50 @@
+import Image from "next/image";
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
+
+import { LANDING_TEXTS } from "../constants/landing";
+
+/** First impression: the 3D Yupi, what the app does and the two ways in. */
+export function LandingHero() {
+  return (
+    <section
+      aria-labelledby="landing-title"
+      className="relative overflow-hidden bg-gradient-to-b from-primary/15 via-primary/5 to-background"
+    >
+      <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 pt-14 pb-10 md:grid-cols-2 md:gap-12 md:pt-20 md:pb-16">
+        <div className="space-y-5 text-center md:text-left">
+          <h1
+            id="landing-title"
+            className="text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] text-balance sm:text-5xl"
+          >
+            {LANDING_TEXTS.heroTitle}
+          </h1>
+          <p className="mx-auto max-w-md text-base text-muted-foreground md:mx-0 md:text-lg">
+            {LANDING_TEXTS.heroDescription}
+          </p>
+          <div className="mx-auto flex w-full max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center md:justify-start">
+            <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
+              {LANDING_TEXTS.signUp}
+            </Link>
+            <Link href="/sign-in" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              {LANDING_TEXTS.signIn}
+            </Link>
+          </div>
+        </div>
+
+        <div className="order-first flex justify-center md:order-last">
+          <Image
+            src="/brand/yupi-hero.png"
+            alt={LANDING_TEXTS.heroImageAlt}
+            width={1024}
+            height={1024}
+            priority
+            sizes="(min-width: 768px) 420px, 220px"
+            className="h-auto w-[220px] drop-shadow-[0_18px_40px_color-mix(in_oklab,var(--primary)_55%,transparent)] md:w-[420px]"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

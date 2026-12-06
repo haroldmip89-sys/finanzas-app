@@ -1,6 +1,6 @@
 # Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
-Estado: aprobada la parte 018c-1 (identidad y mascota); 018c-2, 018c-3 y 018c-4 siguen en borrador
+Estado: aprobadas 018c-1 (hecha) y 018c-2 (página de inicio); 018c-3 y 018c-4 siguen en borrador
 
 ## Objetivo
 
@@ -150,3 +150,10 @@ Tras revisar el icono actual (cerdito rosa con brillo suave, mejillas sonrosadas
 - Mascota: `src/components/shared/mascot.tsx` con 5 poses; la lengua de las poses feliz y celebrando se recorta a la boca para que no sobresalga.
 - Marca: `docs/design/yupi-brand.md`. Artifact de aprobación: "Marca Yupi".
 - Falta para cerrar 018c-1: nada. Las letras y la mascota se usan en la app en 018c-2.
+
+### Notas de implementación de 018c-2
+
+- Página de inicio en `src/modules/landing/` (hero, maqueta de dinero disponible con cifras de ejemplo marcadas "Ejemplo", cuatro bloques y pie). `src/app/page.tsx` solo redirige a Inicio si hay sesión.
+- El hero usa el cerdito 3D del icono (`public/brand/yupi-hero.png`, copia de `docs/design/63692.png`) servido con `next/image`, en lugar de la mascota SVG, por decisión del usuario. En móvil el cerdito va arriba, a 220 px.
+- Sin enlaces a privacidad y términos: esas páginas no existen todavía.
+- Verificada a 360 px (sin scroll horizontal) y a 1280 px, en oscuro y claro.
