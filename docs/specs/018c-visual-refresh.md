@@ -122,3 +122,24 @@ Esta spec no se implementa hasta que se apruebe.
 ## Nota (spec 018d)
 
 La cabecera móvil con saludo "Hola, <nombre>" se hace en la spec 018d. Aquí solo se añade la imagen de Yupi en esa cabecera cuando la mascota esté aprobada.
+
+## División y orden (actualizado)
+
+Tras revisar el icono actual (cerdito rosa con brillo suave, mejillas sonrosadas, puño en alto, monedas y flecha verde sobre fondo morado) y las letras "Yupi!" (blancas, contorno morado oscuro, "!" y subrayado naranjas, sombra lila), se divide en cuatro partes, cada una con su aprobación:
+
+1. **018c-1 — Identidad y mascota:** documento de marca, letras en SVG y las 5 poses del cerdito. Se aprueban en un Artifact antes de tocar la app.
+2. **018c-2 — Página de inicio** con la mascota y las letras.
+3. **018c-3 — Efectos, confetti y transición del menú.**
+4. **018c-4 — Movimientos y formularios** (con la captura local de Zieflow como referencia).
+
+### Cómo se hace 018c-1
+
+- **Letras "Yupi!":** se vectorizan por colores a partir de `docs/design/Yupi! - Letras.png` (blanco, morado y naranja → SVG limpio, sin fondo). Se usa una herramienta de trazado (por ejemplo `vtracer`), que se descarga **solo con permiso explícito**. La sombra violeta se añade con CSS (`drop-shadow` con tokens), no en la imagen.
+- **Mascota:** se dibuja a mano en SVG con partes separadas (cuerpo, orejas, ojos, boca, brazo) para animarla con CSS. Estilo propuesto: plano con degradados suaves y mejillas sonrosadas, fiel a los colores del icono; **no** copia el acabado brillante 3D, que no se puede reproducir bien en SVG a mano. Poses: feliz, pensando, celebrando, preocupada y durmiendo.
+- **Marca:** `docs/design/yupi-brand.md` con paleta, voz y reglas de uso, apoyado en las skills `ui-ux-pro-max:brand` y `ui-ux-pro-max:design`.
+
+### Decisiones por aprobar para empezar 018c-1
+
+1. Estilo de la mascota: plano con degradados suaves (recomendado) frente a intentar acercarse al acabado 3D del icono.
+2. Permiso para descargar `vtracer` y vectorizar las letras.
+3. Si el icono actual del cerdito se conserva tal cual para el favicon y la PWA (recomendado) o se reemplaza por la nueva mascota.
