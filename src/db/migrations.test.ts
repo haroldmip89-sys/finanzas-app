@@ -26,6 +26,7 @@ describe("migrations", () => {
       "avoided_purchases",
       "budgets",
       "categories",
+      "entry_batches",
       "transactions",
       "transfers",
       "user_settings",

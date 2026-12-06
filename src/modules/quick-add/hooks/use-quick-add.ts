@@ -8,7 +8,8 @@ export type QuickAddKind =
   | "transfer"
   | "calibrate"
   | "pay-card"
-  | "evaluate";
+  | "evaluate"
+  | "daily-summary";
 
 /** Amount and category to fill in the expense form (from "Evaluar una compra"). */
 export type ExpensePrefill = { amountCents: number; categoryId: string | null };

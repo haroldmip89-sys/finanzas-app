@@ -189,7 +189,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 11 | 010b | Resumen financiero semanal | P1 | Pendiente (nuevo) |
 | 12 | 011 | PWA | — | Pospuesta |
 | 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
-| 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Aprobada |
+| 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (falta aplicar la migración 0006) |
 | 15 | 018c | Renovación visual de Movimientos y formularios (referencia: captura local de Zieflow) | P1 | Borrador, al final |
 | — | refactor | Refactorizar el código existente según `docs/refactor-nextjs-neon.md` y limpiar `docs/pending-fixes.md` (spec por escribir) | P1 | Pendiente |
 

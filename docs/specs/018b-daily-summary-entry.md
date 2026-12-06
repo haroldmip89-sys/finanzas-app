@@ -1,6 +1,6 @@
 # Registro resumido del día por cuenta
 
-Estado: aprobada
+Estado: hecha (falta aplicar la migración 0006 a Neon y la prueba en vivo)
 
 ## Objetivo
 
@@ -89,3 +89,13 @@ Referencias: spec 018 original (reemplazada), 004, 008, 010c; `docs/refactor-nex
 3. Acción, hook y mutación (con invalidaciones).
 4. Hoja con pestañas, filas y resumen; opción del menú "+".
 5. Lint, tests, build, prueba en vivo y verificación visual.
+
+## Notas de implementación
+
+- Migración `drizzle/0006_magenta_firelord.sql` (tabla `entry_batches`, clave primaria `user_id` + `idempotency_key`). **Pendiente de aplicar a Neon**: hasta entonces guardar un resumen falla (el resto de la app no se afecta). Los tests de migraciones y de restricciones ya cubren la tabla.
+- El servicio reclama la clave primero con `ON CONFLICT DO NOTHING` y, solo si es nueva, valida en bloque (cuentas y categorías en una consulta cada una) e inserta todas las transacciones, todo dentro de una única `db.transaction`. Si algo falla, también se deshace la clave y el mismo resumen se puede corregir y guardar.
+- En el cliente, la clave está atada al contenido: reintentar **el mismo contenido** reutiliza la clave (un reintento tras una respuesta perdida no duplica); si cambias algún importe o la fecha, se genera una clave nueva.
+- Las categorías destacadas salen del orden de `listFrequentCategoriesAction` (más usadas) y el resto va por nombre; las categorías de sistema no aparecen.
+- La hoja es un diálogo en rejilla: los hijos necesitan `min-w-0` o la lista de pestañas la ensancha (se vio en el navegador a 360 px y se corrigió). Pie fijo con totales y botón que respeta el área segura.
+- Textos fijos en `constants/` (reglas E6 y F5); invalidación de `transactions`, `accounts` y `budgets` al guardar.
+- Verificado en navegador con página temporal (borrada) a 360 px: pestañas desplazables, filas, totales y pie. La escritura de importes y el guardado los cubren los tests; no se probó contra Neon porque la migración no está aplicada.

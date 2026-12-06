@@ -252,6 +252,17 @@ describe("quick add", () => {
       expect(await screen.findByRole("heading", { name: "Evaluar una compra" })).toBeInTheDocument();
     });
 
+    it("offers 'Resumen del día' and opens the summary sheet", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<QuickAddFab />);
+
+      await user.click(screen.getByRole("button", { name: "Nuevo registro" }));
+      await user.click(await screen.findByRole("menuitem", { name: /Resumen del día/ }));
+
+      expect(await screen.findByRole("heading", { name: "Resumen del día" })).toBeInTheDocument();
+      expect(await screen.findByRole("tab", { name: "BBVA" })).toBeInTheDocument();
+    });
+
     it("does not offer 'Evaluar una compra' when the mindful purchase is off", async () => {
       mind.getMindfulSettingsAction.mockResolvedValue({
         ok: true,

@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 
 import { CalibrationDialog } from "@/modules/calibration/components/calibration-dialog";
+import { DailySummaryDialog } from "@/modules/daily-summary/components/daily-summary-dialog";
 import { EvaluatePurchaseDialog } from "@/modules/mindful-purchase/components/evaluate-purchase-dialog";
 import { TransactionFormDialog } from "@/modules/transactions/components/transaction-form-dialog";
 import { TransferFormDialog } from "@/modules/transfers/components/transfer-form-dialog";
@@ -36,6 +37,7 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
         payCardId={kind === "pay-card" ? accountId : undefined}
         onClose={close}
       />
+      <DailySummaryDialog open={kind === "daily-summary"} onClose={close} />
       <CalibrationDialog open={kind === "calibrate"} accountId={accountId} onClose={close} />
     </QuickAddContext.Provider>
   );

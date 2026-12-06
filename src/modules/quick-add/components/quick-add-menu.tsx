@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, CircleMinus, CirclePlus, Lightbulb } from "lucide-react";
+import { ArrowLeftRight, CircleMinus, CirclePlus, Lightbulb, ListChecks } from "lucide-react";
 import type { ReactElement } from "react";
 
 import {
@@ -36,6 +36,9 @@ export function QuickAddMenu({ trigger, align = "end" }: QuickAddMenuProps) {
         </DropdownMenuItem>
         <DropdownMenuItem className="min-h-11 md:min-h-10" onClick={() => open("transfer")}>
           <ArrowLeftRight /> Transferir
+        </DropdownMenuItem>
+        <DropdownMenuItem className="min-h-11 md:min-h-10" onClick={() => open("daily-summary")}>
+          <ListChecks /> Resumen del día
         </DropdownMenuItem>
         {mindful.enabled && (
           <DropdownMenuItem className="min-h-11 md:min-h-10" onClick={() => open("evaluate")}>

@@ -7,6 +7,7 @@ import {
   avoidedPurchases,
   budgets,
   categories,
+  entryBatches,
   transactions,
   transfers,
   userSettings,
@@ -46,7 +47,7 @@ describe("schema constraints", () => {
 
   beforeEach(async () => {
     await t.client.exec(
-      "TRUNCATE user_settings, avoided_purchases, budgets, transactions, categories, accounts RESTART IDENTITY CASCADE",
+      "TRUNCATE entry_batches, user_settings, avoided_purchases, budgets, transactions, categories, accounts RESTART IDENTITY CASCADE",
     );
   });
 
@@ -572,6 +573,25 @@ describe("schema constraints", () => {
     it.each([10, 1440])("accepts a pause of %d minutes", async (minutes) => {
       await expect(
         t.db.insert(userSettings).values({ userId: USER_A, mindfulPauseMinutes: minutes }),
+      ).resolves.toBeDefined();
+    });
+  });
+  describe("entry batches", () => {
+    const KEY = "11111111-1111-4111-8111-111111111111";
+
+    it("stores one row per user and key", async () => {
+      await t.db.insert(entryBatches).values({ userId: USER_A, idempotencyKey: KEY });
+
+      await expect(
+        t.db.insert(entryBatches).values({ userId: USER_A, idempotencyKey: KEY }),
+      ).rejects.toBeDefined();
+    });
+
+    it("lets two users use the same key", async () => {
+      await t.db.insert(entryBatches).values({ userId: USER_A, idempotencyKey: KEY });
+
+      await expect(
+        t.db.insert(entryBatches).values({ userId: USER_B, idempotencyKey: KEY }),
       ).resolves.toBeDefined();
     });
   });
