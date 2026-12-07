@@ -114,3 +114,7 @@ Nota (corregida al implementar): el corte inicial era 768 px, pero la tarjeta de
 ## Próximas fases
 
 - Spec 003: módulos `categories` y `accounts` (servicios con validación, hooks, errores controlados, UI y navegación).
+
+## Ajuste posterior (diciembre 2026)
+
+Bajo el formulario de ingreso y de registro hay un enlace visible "Volver al inicio" que lleva a la página de bienvenida (además del logo de la esquina).
