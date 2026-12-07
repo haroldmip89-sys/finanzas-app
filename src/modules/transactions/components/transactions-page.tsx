@@ -37,6 +37,8 @@ export function TransactionsPage() {
         action={createButton}
       />
 
+      <TransactionsSummary totals={m.totals} />
+
       <TransactionFilters
         filters={m.filters}
         onChange={m.setFilter}
@@ -45,8 +47,6 @@ export function TransactionsPage() {
         accountOptions={m.accountOptions}
         categoryOptions={m.categoryOptions}
       />
-
-      <TransactionsSummary totals={m.totals} />
 
       {m.isLoading ? (
         <div className="space-y-3">
