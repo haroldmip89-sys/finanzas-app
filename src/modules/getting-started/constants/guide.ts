@@ -1,0 +1,29 @@
+export const GUIDE_TEXTS = {
+  title: "Primeros pasos",
+  description: "El orden para empezar con Yupi!, sin prisa.",
+  groups: {
+    essential: "Para empezar",
+    daily: "Cada día",
+    optional: "Cuando quieras",
+  },
+  done: "Hecho",
+  showOptional: "Ver lo opcional",
+  hideOptional: "Ocultar lo opcional",
+  loadError: "No pudimos cargar tu avance. Tus datos están a salvo.",
+  allDoneTitle: "¡Listo para empezar!",
+  allDoneText: "Ya tienes lo esencial. Ahora anota tus gastos e ingresos cada día.",
+  mascotLabel: "Yupi celebrando",
+} as const;
+
+export const GET_STARTED_CARD_TEXTS = {
+  title: "Empieza aquí",
+  next: "Siguiente paso",
+  dismiss: "Ahora no",
+} as const;
+
+/** "1 de 2 pasos". */
+export function progressLabel(done: number, total: number): string {
+  return `${done} de ${total} ${total === 1 ? "paso" : "pasos"}`;
+}
+
+export const GET_STARTED_DISMISSED_KEY = "yupi:hide-getting-started";

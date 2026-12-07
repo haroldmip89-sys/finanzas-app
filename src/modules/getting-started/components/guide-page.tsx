@@ -1,0 +1,109 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { ErrorMessage } from "@/components/shared/error-message";
+import { Mascot } from "@/components/shared/mascot";
+import { PageHeader } from "@/components/shared/page-header";
+import { ProgressBar } from "@/components/shared/progress-bar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+import { GUIDE_TEXTS, progressLabel } from "../constants/guide";
+import type { GuideProgress } from "../get-started-progress";
+import { useGetStarted } from "../hooks/use-get-started";
+import { showGuideCardAgain } from "../hooks/use-guide-dismissed";
+import { stepsOf, type GuideGroup } from "../steps";
+import { GuideStepItem } from "./guide-step-item";
+
+function StepGroup({ group, progress }: { group: GuideGroup; progress: GuideProgress }) {
+  return (
+    <section aria-labelledby={`guide-${group}`} className="space-y-3">
+      <h2 id={`guide-${group}`} className="text-[17px] font-semibold">
+        {GUIDE_TEXTS.groups[group]}
+      </h2>
+      <ol className="space-y-3">
+        {stepsOf(group).map((step) => (
+          <GuideStepItem key={step.id} step={step} status={progress.statuses[step.id]} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** The order to start with Yupi!, a few lines at a time. */
+export function GuidePage() {
+  const guide = useGetStarted();
+  const [showOptional, setShowOptional] = useState(false);
+
+  // Opening the guide brings back the "Empieza aquí" card of Inicio if it was hidden.
+  useEffect(() => {
+    showGuideCardAgain();
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title={GUIDE_TEXTS.title} description={GUIDE_TEXTS.description} />
+
+      {guide.isLoading ? (
+        <div className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-[72px] rounded-2xl" />
+          ))}
+        </div>
+      ) : guide.loadError || !guide.progress ? (
+        <ErrorMessage message={guide.loadError ?? GUIDE_TEXTS.loadError} onRetry={guide.reload} />
+      ) : (
+        <>
+          {guide.progress.complete ? (
+            <section
+              aria-label={GUIDE_TEXTS.allDoneTitle}
+              className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4 text-card-foreground"
+            >
+              <Mascot pose="celebrating" size={72} label={GUIDE_TEXTS.mascotLabel} />
+              <div className="min-w-0 space-y-1">
+                <h2 className="text-[17px] font-semibold">{GUIDE_TEXTS.allDoneTitle}</h2>
+                <p className="text-sm text-muted-foreground">{GUIDE_TEXTS.allDoneText}</p>
+              </div>
+            </section>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-muted-foreground">
+                {progressLabel(guide.progress.doneCount, guide.progress.total)}
+              </p>
+              <ProgressBar
+                value={(guide.progress.doneCount / guide.progress.total) * 100}
+                label={progressLabel(guide.progress.doneCount, guide.progress.total)}
+              />
+            </div>
+          )}
+
+          <StepGroup group="essential" progress={guide.progress} />
+          <StepGroup group="daily" progress={guide.progress} />
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              aria-expanded={showOptional}
+              aria-controls="guide-optional-steps"
+              onClick={() => setShowOptional((v) => !v)}
+              className="flex min-h-11 items-center gap-1.5 rounded-xl text-[15px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showOptional ? GUIDE_TEXTS.hideOptional : GUIDE_TEXTS.showOptional}
+              <ChevronDown
+                aria-hidden="true"
+                className={cn("size-4 transition-transform motion-reduce:transition-none", showOptional && "rotate-180")}
+              />
+            </button>
+            {showOptional && (
+              <div id="guide-optional-steps">
+                <StepGroup group="optional" progress={guide.progress} />
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

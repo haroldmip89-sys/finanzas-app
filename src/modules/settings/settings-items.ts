@@ -1,4 +1,4 @@
-import { CalendarDays, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { CalendarDays, Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -14,6 +14,12 @@ export const settingsItems: SettingsItem[] = [
     title: "Resumen semanal",
     description: "Cómo te fue esta semana.",
     icon: CalendarDays,
+  },
+  {
+    href: "/guide",
+    title: "Primeros pasos",
+    description: "El orden para empezar con Yupi!.",
+    icon: Compass,
   },
   {
     href: "/categories",

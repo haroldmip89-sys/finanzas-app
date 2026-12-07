@@ -1,6 +1,6 @@
 # Guía de primeros pasos
 
-Estado: aprobada
+Estado: hecha (falta tu revisión con sesión)
 
 ## Objetivo
 
@@ -75,3 +75,10 @@ Referencias: `docs/BRIEF.md`, specs 018d (Ajustes), 008 (presupuestos), 019 (met
 3. Categorías como paso de lectura que no bloquea (recomendado).
 
 Esta spec no se implementa hasta que se apruebe.
+
+## Notas de implementación
+
+- Módulo `src/modules/getting-started/`: pasos (`steps.ts`), progreso puro (`get-started-progress.ts`), hook `useGetStarted` (reutiliza cuentas, presupuestos del mes y el total de movimientos: sin consultas ni datos nuevos), página `/guide`, tarjeta "Empieza aquí" en Inicio y entrada "Primeros pasos" en Ajustes (segunda, tras "Resumen semanal").
+- **Qué cuenta para el avance:** solo las cuentas con saldo y el presupuesto del mes (por eso se muestra "x de 2 pasos"). Las categorías son un paso de lectura y el registro diario se marca "Hecho" si ya hay movimientos, pero ninguno bloquea.
+- La tarjeta no se muestra mientras carga ni si hay un error, para no estorbar a las cifras reales. "Ahora no" se recuerda en el dispositivo (`localStorage`) y la tarjeta vuelve al abrir la guía.
+- Al completar lo esencial, la guía muestra a Yupi celebrando (sin confetti).
