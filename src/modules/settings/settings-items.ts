@@ -10,16 +10,16 @@ export type SettingsItem = {
 // Future settings (reserves, planning period, mindful purchase) are added here.
 export const settingsItems: SettingsItem[] = [
   {
-    href: "/categories",
-    title: "Categorías",
-    description: "Organiza tus ingresos y gastos.",
-    icon: Tags,
-  },
-  {
     href: "/weekly",
     title: "Resumen semanal",
     description: "Cómo te fue esta semana.",
     icon: CalendarDays,
+  },
+  {
+    href: "/categories",
+    title: "Categorías",
+    description: "Organiza tus ingresos y gastos.",
+    icon: Tags,
   },
   {
     href: "/avoided",
