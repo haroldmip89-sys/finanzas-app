@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./install-app-card", () => ({ InstallAppCard: () => null }));
@@ -16,12 +16,32 @@ describe("SettingsPage", () => {
       </QueryClientProvider>,
     );
 
-    const links = screen.getAllByRole("link").map((l) => l.getAttribute("href"));
+    const links = screen
+      .getAllByRole("link")
+      .map((l) => l.getAttribute("href"))
+      .filter((href) => href?.startsWith("/"));
     expect(links.at(-1)).toBe("/faq");
 
     const zone = screen.getByRole("region", { name: "Zona de peligro" });
     const lastLink = screen.getAllByRole("link").at(-1)!;
     expect(Boolean(lastLink.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     expect(screen.getByRole("button", { name: "Eliminar mi cuenta" })).toBeInTheDocument();
+  });
+
+  it("shows the Contacto section with email, phone, LinkedIn and GitHub", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SettingsPage />
+      </QueryClientProvider>,
+    );
+
+    const contact = screen.getByRole("region", { name: "Contacto" });
+    const hrefOf = (name: RegExp) => within(contact).getByRole("link", { name }).getAttribute("href");
+
+    expect(hrefOf(/Correo/)).toBe("mailto:haroldmip89@gmail.com");
+    expect(hrefOf(/Teléfono/)).toBe("tel:+51949034651");
+    expect(hrefOf(/LinkedIn/)).toBe("https://www.linkedin.com/in/harold-inga");
+    expect(hrefOf(/GitHub/)).toBe("https://github.com/haroldmip89-sys");
+    expect(within(contact).getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("rel", "noopener noreferrer");
   });
 });

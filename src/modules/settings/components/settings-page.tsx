@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { DeleteAccountSection } from "@/modules/account-deletion/components/delete-account-section";
 
 import { settingsItems } from "../settings-items";
+import { ContactSection } from "./contact-section";
 import { InstallAppCard } from "./install-app-card";
 
 export function SettingsPage() {
@@ -33,6 +34,7 @@ export function SettingsPage() {
           </li>
         ))}
       </ul>
+      <ContactSection />
       <DeleteAccountSection />
     </div>
   );
