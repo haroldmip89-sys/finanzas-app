@@ -118,3 +118,5 @@ Nota (corregida al implementar): el corte inicial era 768 px, pero la tarjeta de
 ## Ajuste posterior (diciembre 2026)
 
 Bajo el formulario de ingreso y de registro hay un enlace visible "Volver al inicio" que lleva a la página de bienvenida (además del logo de la esquina).
+
+- El enlace "Volver al inicio" (`AuthBackLink`) espera a que Clerk haya cargado (`ClerkLoaded`) y se oculta cuando ya hay sesión, para que aparezca y desaparezca junto con el formulario y no quede suelto en una pantalla vacía.

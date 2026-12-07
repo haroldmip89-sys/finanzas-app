@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/shared/theme-toggle", () => ({ ThemeToggle: () => <button type="button">Tema</button> }));
 vi.mock("@/components/shared/image-carousel", () => ({ ImageCarousel: () => <div /> }));
+vi.mock("@clerk/nextjs", () => ({
+  useAuth: () => ({ isSignedIn: false }),
+  ClerkLoaded: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 import { AuthSplitLayout } from "./auth-split-layout";
 

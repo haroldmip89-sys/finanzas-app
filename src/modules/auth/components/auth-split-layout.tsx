@@ -1,11 +1,10 @@
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { YupiWordmark } from "@/components/shared/yupi-wordmark";
 import { ImageCarousel } from "@/components/shared/image-carousel";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { AUTH_BACK_LABEL } from "@/modules/auth/constants/auth-texts";
+import { AuthBackLink } from "@/modules/auth/components/auth-back-link";
 import { authSlides } from "@/modules/auth/content/auth-slides";
 
 export function AuthSplitLayout({ children }: { children: ReactNode }) {
@@ -32,13 +31,7 @@ export function AuthSplitLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="flex w-full flex-col items-center gap-4">
           {children}
-          <Link
-            href="/"
-            className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {AUTH_BACK_LABEL}
-          </Link>
+          <AuthBackLink />
         </div>
       </div>
     </main>
