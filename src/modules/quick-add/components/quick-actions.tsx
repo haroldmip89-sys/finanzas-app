@@ -1,30 +1,33 @@
 "use client";
 
-import { ArrowLeftRight, CircleMinus, CirclePlus, Scale } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useMindfulSettings } from "@/modules/mindful-purchase/hooks/use-mindful-settings";
 
-import { useQuickAdd, type QuickAddKind } from "../hooks/use-quick-add";
+import { QUICK_ACTIONS } from "../constants/quick-actions";
+import { useQuickAdd } from "../hooks/use-quick-add";
 
-const ACTIONS = [
-  { kind: "expense", label: "Nuevo gasto", icon: CircleMinus, tint: "bg-expense/12 text-expense dark:bg-expense/15" },
-  { kind: "income", label: "Nuevo ingreso", icon: CirclePlus, tint: "bg-income/12 text-income dark:bg-income/15" },
-  { kind: "transfer", label: "Transferir", icon: ArrowLeftRight, tint: "bg-primary/12 text-primary dark:bg-primary/15" },
-  { kind: "calibrate", label: "Calibrar saldos", icon: Scale, tint: "bg-info/12 text-info dark:bg-info/15" },
-] satisfies { kind: QuickAddKind; label: string; icon: typeof CircleMinus; tint: string }[];
-
-/** Big one-tap buttons for the home screen. */
+/** Big one-tap buttons for the home screen, the same ones as the "+" menu. */
 export function QuickActions() {
   const { open } = useQuickAdd();
+  const mindful = useMindfulSettings();
+  // "Evaluar compra" only exists while the person keeps the mindful purchase feature on.
+  const actions = QUICK_ACTIONS.filter((action) => action.kind !== "evaluate" || mindful.enabled);
 
   return (
-    <section aria-label="Acciones rápidas" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {ACTIONS.map(({ kind, label, icon: Icon, tint }) => (
+    <section
+      aria-label="Acciones rápidas"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:[grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))]"
+    >
+      {actions.map(({ kind, label, icon: Icon, border, text, tint }) => (
         <Button
           key={kind}
           variant="outline"
-          className="h-auto min-h-22 min-w-0 flex-col items-start justify-between gap-2.5 rounded-[18px] border-border bg-card p-3.5 text-left text-[15px] font-semibold whitespace-normal hover:bg-muted"
+          className={cn(
+            "h-auto min-h-22 min-w-0 flex-col items-start justify-between gap-2.5 rounded-[18px] bg-card p-3.5 text-left text-[15px] font-semibold whitespace-normal hover:bg-muted",
+            border,
+            text,
+          )}
           onClick={() => open(kind)}
         >
           <span className={cn("flex size-9 items-center justify-center rounded-[11px]", tint)}>

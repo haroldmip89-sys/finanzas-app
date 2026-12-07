@@ -1,10 +1,11 @@
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 import { InfoTip } from "@/components/shared/info-tip";
+import { Mascot } from "@/components/shared/mascot";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-import { SUMMARY_LABELS } from "../constants/transactions-summary";
+import { SUMMARY_LABELS, SUMMARY_MASCOT_SIZE } from "../constants/transactions-summary";
 import type { TransactionTotals } from "../types/transaction.types";
 
 function signedPen(cents: number): string {
@@ -16,11 +17,14 @@ function Flow({
   value,
   icon: Icon,
   tint,
+  valueClassName,
 }: {
   label: string;
   value: string;
   icon: typeof ArrowDownLeft;
   tint: string;
+  /** Colour of the amount, matching the meaning of the flow. */
+  valueClassName: string;
 }) {
   return (
     <div className="min-w-0 px-4">
@@ -30,7 +34,7 @@ function Flow({
         </span>
         <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
       </div>
-      <dd className="mt-1.5 text-base font-bold break-words">{value}</dd>
+      <dd className={cn("mt-1.5 text-base font-bold break-words", valueClassName)}>{value}</dd>
     </div>
   );
 }
@@ -42,13 +46,18 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
   return (
     <section
       aria-label={SUMMARY_LABELS.section}
-      className="fx-card rounded-3xl border border-border bg-gradient-to-br from-card to-muted p-5 text-card-foreground"
+      className="fx-card rounded-3xl border border-border bg-gradient-to-br from-surface-pink-from to-surface-pink-to p-5 text-card-foreground"
     >
-      <div className="flex items-center gap-1">
-        <p className="text-[13px] font-semibold text-muted-foreground">{SUMMARY_LABELS.balance}</p>
-        <InfoTip label={SUMMARY_LABELS.adjustmentsInfoLabel} text={SUMMARY_LABELS.adjustmentsNote} />
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1">
+            <p className="text-[13px] font-semibold text-muted-foreground">{SUMMARY_LABELS.balance}</p>
+            <InfoTip label={SUMMARY_LABELS.adjustmentsInfoLabel} text={SUMMARY_LABELS.adjustmentsNote} />
+          </div>
+          <p className="mt-1 truncate text-[32px] leading-9 font-extrabold tracking-tight">{signedPen(balance)}</p>
+        </div>
+        <Mascot pose="rich" size={SUMMARY_MASCOT_SIZE} />
       </div>
-      <p className="mt-1 truncate text-[32px] leading-9 font-extrabold tracking-tight">{signedPen(balance)}</p>
 
       <dl className="mt-4 grid grid-cols-2 divide-x divide-border rounded-2xl bg-background/70 py-3">
         <Flow
@@ -56,12 +65,14 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
           value={formatPen(totals.incomeCents)}
           icon={ArrowDownLeft}
           tint="bg-income/12 text-income dark:bg-income/15"
+          valueClassName="text-income"
         />
         <Flow
           label={SUMMARY_LABELS.expenses}
           value={formatPen(totals.expenseCents)}
           icon={ArrowUpRight}
-          tint="bg-expense/12 text-expense dark:bg-expense/15"
+          tint="bg-destructive/12 text-destructive dark:bg-destructive/15"
+          valueClassName="text-destructive"
         />
       </dl>
     </section>

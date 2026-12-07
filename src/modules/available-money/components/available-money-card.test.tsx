@@ -303,4 +303,15 @@ describe("AvailableMoneyCard", () => {
       expect(await screen.findByText(NOTE)).toBeInTheDocument();
     });
   });
+
+  it("shows the pig with sunglasses and cap on a coloured gradient", async () => {
+    acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
+    bud.listBudgetsAction.mockResolvedValue(overview([]));
+    renderCard();
+
+    await screen.findByText(/S\/\s?1,000\.00/);
+    const card = screen.getByRole("region", { name: "Dinero disponible" });
+    expect(card.querySelector('svg[data-pose="cool"]')).toBeInTheDocument();
+    expect(card).toHaveClass("from-surface-money-from", "to-surface-money-to");
+  });
 });

@@ -52,6 +52,10 @@
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-surface-pink-from: var(--surface-pink-from);
+  --color-surface-pink-to: var(--surface-pink-to);
+  --color-surface-money-from: var(--surface-money-from);
+  --color-surface-money-to: var(--surface-money-to);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -95,6 +99,11 @@
   --success-foreground: oklch(0.985 0.008 150);
   --info: oklch(0.515 0.12 240);                 /* #006fa5 · 5.53:1 (marca «Estimado») */
   --info-foreground: oklch(0.985 0.008 240);
+  /* Fondos con degradado de las tarjetas de Inicio (texto oscuro encima, contraste > 7:1) */
+  --surface-pink-from: oklch(0.955 0.04 355);
+  --surface-pink-to: oklch(0.905 0.07 350);
+  --surface-money-from: oklch(0.95 0.04 285);
+  --surface-money-to: oklch(0.91 0.06 235);
 
   --chart-1: oklch(0.50 0.175 285);              /* 6.42:1 sobre card */
   --chart-2: oklch(0.62 0.13 162);               /* 3.42:1 */
@@ -144,6 +153,10 @@
   --success-foreground: oklch(0.19 0.04 150);
   --info: oklch(0.78 0.095 235);                 /* #78c1ec · 9.05:1 */
   --info-foreground: oklch(0.19 0.04 235);
+  --surface-pink-from: oklch(0.36 0.11 355);
+  --surface-pink-to: oklch(0.28 0.085 345);
+  --surface-money-from: oklch(0.30 0.085 285);
+  --surface-money-to: oklch(0.27 0.075 235);
 
   --chart-1: oklch(0.745 0.135 285);             /* 7.61:1 */
   --chart-2: oklch(0.80 0.135 162);              /* 10.08:1 */

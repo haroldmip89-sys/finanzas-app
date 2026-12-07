@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { BalanceVisibilityToggle } from "@/components/shared/balance-visibility-toggle";
 import { InfoTip } from "@/components/shared/info-tip";
+import { Mascot } from "@/components/shared/mascot";
 import { HIDDEN_BALANCE_ANNOUNCEMENT, MASKED_AMOUNT } from "@/lib/balance-privacy";
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
@@ -14,6 +15,7 @@ import type { AvailableMoney } from "../available-money";
 import type { BudgetAllocation } from "../budget-allocation";
 import { BUDGET_LINE_LABEL, UNASSIGNED_LINE_LABEL } from "../constants/budget-line";
 import { ESTIMATE_LABEL, ESTIMATE_NOTE } from "../constants/estimate-note";
+import { MONEY_MASCOT_SIZE } from "../constants/money-mascot";
 
 function signedPen(cents: number): string {
   return cents < 0 ? `−${formatPen(-cents)}` : formatPen(cents);
@@ -48,7 +50,7 @@ export function AvailableMoneyPanel({ money, allocation, hidden, onToggleHidden 
   const show = (amount: string) => (hidden ? MASKED_AMOUNT : amount);
 
   return (
-    <section aria-label="Dinero disponible" className="fx-card rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
+    <section aria-label="Dinero disponible" className="fx-card rounded-3xl border border-border bg-gradient-to-br from-surface-money-from to-surface-money-to p-5 text-card-foreground select-none">
       <div className="flex items-center gap-2.5">
         <h2 className="min-w-0 truncate text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
         <InfoTip
@@ -62,11 +64,14 @@ export function AvailableMoneyPanel({ money, allocation, hidden, onToggleHidden 
         <BalanceVisibilityToggle hidden={hidden} onToggle={onToggleHidden} className="-my-2 ml-auto" />
       </div>
 
-      <p className="mt-2 text-[40px] leading-[44px] font-extrabold tracking-tight md:text-5xl md:leading-[52px]">
-        <span aria-label={hidden ? HIDDEN_BALANCE_ANNOUNCEMENT : undefined}>
-          {show(signedPen(money.availableCents))}
-        </span>
-      </p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="min-w-0 text-[34px] leading-10 font-extrabold tracking-tight break-words md:text-5xl md:leading-[52px]">
+          <span aria-label={hidden ? HIDDEN_BALANCE_ANNOUNCEMENT : undefined}>
+            {show(signedPen(money.availableCents))}
+          </span>
+        </p>
+        <Mascot pose="cool" size={MONEY_MASCOT_SIZE} />
+      </div>
 
       {negative ? (
         <p className="mt-2 text-sm text-muted-foreground">

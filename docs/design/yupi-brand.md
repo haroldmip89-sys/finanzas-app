@@ -28,6 +28,21 @@ Cada pregunta frecuente lleva la pose que dice su columna `pose` en la tabla `fa
 
 Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px a la derecha de los títulos de diálogo (el único tamaño pequeño que se anima, con `animated`; así el título no se mueve y la X de cerrar queda donde está). El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
 
+## Tarjetas de Inicio y colores de los botones
+
+- **Dinero disponible:** fondo con degradado violeta a celeste (`surface-money-from` a `surface-money-to`) y el cerdito con gafas y gorra (`cool`, 64 px) a la derecha del importe.
+- **Balance del mes** (Movimientos y página de bienvenida): fondo rosa con degradado (`surface-pink-from` a `surface-pink-to`), el cerdito con dinero (`rich`, 56 px) a la derecha, Ingresos en verde (`income`) y Gastos en rojo (`destructive`). Ambos fondos son tokens con valores para tema claro y oscuro.
+- **Botones grandes de Inicio** (los mismos del menú "+"): borde y letra del color de su función.
+
+| Botón | Color (token) |
+|---|---|
+| Nuevo gasto | Rojo (`destructive`) |
+| Nuevo ingreso | Verde (`income`) |
+| Transferir | Violeta (`primary`) |
+| Calibrar saldos | Azul (`info`) |
+| Evaluar compra | Ámbar (`warning`); solo si la compra consciente está activa |
+| Resumen diario | Rosa (`debt`) |
+
 ## Animaciones y efectos
 
 Todo se apaga con `prefers-reduced-motion` (regla global en `globals.css`) y usa solo tokens.

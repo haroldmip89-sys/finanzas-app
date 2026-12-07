@@ -88,7 +88,7 @@ describe("LandingPage", () => {
       const card = within(section()).getByRole("region", { name: "Resumen del período" });
 
       expect(card).toHaveClass("fx-card");
-      expect(within(card).getByText("Balance del período")).toBeInTheDocument();
+      expect(within(card).getByText("Balance del mes")).toBeInTheDocument();
       expect(within(card).getByText("Ingresos")).toBeInTheDocument();
       expect(within(card).getByText("Gastos")).toBeInTheDocument();
     });
