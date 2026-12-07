@@ -4,6 +4,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
+import { Mascot, type MascotPose } from "@/components/shared/mascot"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
@@ -130,16 +131,28 @@ function DialogFooter({
   )
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+/** Size (px) of the small decorative mascot next to a title. */
+const TITLE_MASCOT_SIZE = 28
+
+function DialogTitle({
+  className,
+  pose,
+  children,
+  ...props
+}: DialogPrimitive.Title.Props & { pose?: MascotPose }) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
         "font-heading pr-10 text-[17px] leading-6 font-semibold",
+        pose && "flex items-center gap-2",
         className
       )}
       {...props}
-    />
+    >
+      {pose && <Mascot pose={pose} size={TITLE_MASCOT_SIZE} />}
+      {pose ? <span className="min-w-0">{children}</span> : children}
+    </DialogPrimitive.Title>
   )
 }
 

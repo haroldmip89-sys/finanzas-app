@@ -118,6 +118,37 @@ describe("AvoidedPage", () => {
     await waitFor(() => expect(av.setAvoidedStatusAction).toHaveBeenCalledWith(expect.any(String), "avoided"));
   });
 
+  it("opens the detail of a purchase with all its data, and the edit form from it", async () => {
+    av.listAvoidedAction.mockResolvedValue(overview([item()]));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Ver detalle de Zapatillas/ }));
+
+    expect(await screen.findByRole("heading", { name: "Detalle de la compra evitada" })).toBeInTheDocument();
+    const detail = screen.getByRole("dialog");
+    expect(detail).toHaveTextContent("Evitada");
+    expect(detail).toHaveTextContent("S/ 89.90");
+    expect(detail).toHaveTextContent("Ropa");
+    expect(detail).toHaveTextContent("Puedo esperar");
+    expect(screen.queryByRole("button", { name: "Marcar como evitada" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+    expect(await screen.findByRole("heading", { name: /Editar/ })).toBeInTheDocument();
+  });
+
+  it("offers 'Marcar como evitada' in the detail of a postponed purchase", async () => {
+    av.listAvoidedAction.mockResolvedValue(overview([item({ note: "Laptop", status: "postponed" })]));
+    av.setAvoidedStatusAction.mockResolvedValue({ ok: true, data: {} });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Ver detalle de Laptop/ }));
+    await user.click(await screen.findByRole("button", { name: "Marcar como evitada" }));
+
+    await waitFor(() => expect(av.setAvoidedStatusAction).toHaveBeenCalledWith(expect.any(String), "avoided"));
+  });
+
   it("only offers 'Marcar como evitada' for postponed purchases", async () => {
     av.listAvoidedAction.mockResolvedValue(overview([item()]));
     const user = userEvent.setup();

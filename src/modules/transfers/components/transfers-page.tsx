@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -54,7 +54,6 @@ export function TransfersPage() {
         <ErrorMessage message={m.loadError} onRetry={m.reload} />
       ) : m.items.length === 0 ? (
         <EmptyState
-          icon={ArrowLeftRight}
           title={
             m.isFiltered
               ? "No hay transferencias con estos filtros"

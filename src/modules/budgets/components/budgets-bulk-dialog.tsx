@@ -1,6 +1,5 @@
 "use client";
 
-import { Tags } from "lucide-react";
 import Link from "next/link";
 
 import { CategoryAmountRow } from "@/components/shared/category-amount-row";
@@ -29,7 +28,7 @@ function BudgetsBulkForm({ month, onClose }: BulkFormProps) {
 
   const header = (
     <DialogHeader>
-      <DialogTitle>
+      <DialogTitle pose="happy">
         {BUDGETS_BULK_TEXTS.title} · <span className="capitalize">{formatMonth(month)}</span>
       </DialogTitle>
       <DialogDescription>{BUDGETS_BULK_TEXTS.description}</DialogDescription>
@@ -59,7 +58,6 @@ function BudgetsBulkForm({ month, onClose }: BulkFormProps) {
       <div className="min-w-0 space-y-4">
         {header}
         <EmptyState
-          icon={Tags}
           title={BUDGETS_BULK_TEXTS.noCategoriesTitle}
           description={BUDGETS_BULK_TEXTS.noCategoriesDescription}
           action={

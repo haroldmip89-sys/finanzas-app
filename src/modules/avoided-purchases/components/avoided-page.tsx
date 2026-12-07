@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, ShieldCheck } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -14,6 +14,7 @@ import { formatPen } from "@/lib/money";
 import { MonthSwitcher } from "@/components/shared/month-switcher";
 
 import { useAvoidedManager } from "../hooks/use-avoided-manager";
+import { AvoidedDetailDialog } from "./avoided-detail-dialog";
 import { AvoidedFormDialog } from "./avoided-form-dialog";
 import { AvoidedRow } from "./avoided-row";
 
@@ -34,6 +35,7 @@ export function AvoidedPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        pose="celebrating"
         title="Compras evitadas"
         description="Lo que decidiste no gastar. Es lo que habrías gastado, no dinero ahorrado."
         action={createButton}
@@ -60,7 +62,6 @@ export function AvoidedPage() {
         <ErrorMessage message={m.loadError} onRetry={m.reload} />
       ) : m.items.length === 0 ? (
         <EmptyState
-          icon={ShieldCheck}
           title={`Aún no registras compras evitadas en ${formatMonth(m.month)}`}
           description="Cuando decidas no comprar algo, anótalo aquí para ver cuánto llevas."
           action={createButton}
@@ -102,6 +103,7 @@ export function AvoidedPage() {
                 <AvoidedRow
                   key={item.id}
                   item={item}
+                  onSelect={m.openDetail}
                   onEdit={m.openEdit}
                   onMarkAvoided={m.markAvoided}
                   onDelete={m.askDelete}
@@ -111,6 +113,23 @@ export function AvoidedPage() {
           </section>
         </div>
       )}
+
+      <AvoidedDetailDialog
+        item={m.detail}
+        onClose={m.closeDetail}
+        onEdit={(item) => {
+          m.closeDetail();
+          m.openEdit(item);
+        }}
+        onMarkAvoided={(item) => {
+          m.closeDetail();
+          m.markAvoided(item);
+        }}
+        onDelete={(item) => {
+          m.closeDetail();
+          m.askDelete(item);
+        }}
+      />
 
       <AvoidedFormDialog
         open={m.formState.mode !== "closed"}

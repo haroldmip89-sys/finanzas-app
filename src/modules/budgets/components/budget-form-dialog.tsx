@@ -1,6 +1,5 @@
 "use client";
 
-import { PiggyBank } from "lucide-react";
 import { Controller } from "react-hook-form";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -43,7 +42,6 @@ function BudgetForm({ month, budget, presetCategoryId, budgetedCategoryIds, onCl
           <DialogDescription>Para {formatMonth(month)}.</DialogDescription>
         </DialogHeader>
         <EmptyState
-          icon={PiggyBank}
           title="Todas tus categorías ya tienen presupuesto"
           description="Edita uno existente o crea una categoría de gasto nueva."
         />

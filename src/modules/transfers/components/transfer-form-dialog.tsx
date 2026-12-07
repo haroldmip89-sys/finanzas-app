@@ -1,6 +1,5 @@
 "use client";
 
-import { Wallet } from "lucide-react";
 import Link from "next/link";
 import { Controller } from "react-hook-form";
 
@@ -54,7 +53,6 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
           <DialogDescription>Necesitas una cuenta desde donde pagar.</DialogDescription>
         </DialogHeader>
         <EmptyState
-          icon={Wallet}
           title="No tienes una cuenta para pagar"
           description="Crea una cuenta de efectivo, banco o billetera para pagar la tarjeta."
           action={
@@ -75,7 +73,6 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
           <DialogDescription>Necesitas al menos dos cuentas.</DialogDescription>
         </DialogHeader>
         <EmptyState
-          icon={Wallet}
           title="Necesitas dos cuentas"
           description="Crea otra cuenta para poder mover dinero entre ellas."
           action={
@@ -91,7 +88,7 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
   return (
     <form onSubmit={t.onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>
+        <DialogTitle pose="happy">
           {t.isPayingCard
             ? "Pagar tarjeta"
             : t.isEditing

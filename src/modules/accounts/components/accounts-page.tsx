@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Wallet } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { BalanceVisibilityToggle } from "@/components/shared/balance-visibility-toggle";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -79,7 +79,6 @@ export function AccountsPage() {
         <ErrorMessage message={m.loadError} onRetry={m.reload} />
       ) : m.accounts.length === 0 ? (
         <EmptyState
-          icon={Wallet}
           title="Aún no tienes cuentas"
           description="Crea tu primera cuenta para empezar a registrar movimientos."
           action={createButton}

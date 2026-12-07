@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { MASCOT_POSES, Mascot } from "./mascot";
+import { MASCOT_ANIMATION_MIN_SIZE, MASCOT_POSES, Mascot } from "./mascot";
 
 describe("Mascot", () => {
   it("has five poses", () => {
@@ -66,5 +66,23 @@ describe("Mascot open mouth", () => {
 
     expect(clip.id).not.toBe("");
     expect(tongue).toHaveAttribute("clip-path", `url(#${clip.id})`);
+  });
+});
+
+describe("Mascot animation", () => {
+  it("animates from the minimum size up and stays still below it", () => {
+    const { container, rerender } = render(<Mascot pose="happy" size={MASCOT_ANIMATION_MIN_SIZE} />);
+    expect(container.querySelector("svg")).toHaveClass("mascot-animated");
+
+    rerender(<Mascot pose="happy" size={MASCOT_ANIMATION_MIN_SIZE - 1} />);
+    expect(container.querySelector("svg")).not.toHaveClass("mascot-animated");
+  });
+
+  it.each(["sleeping", "celebrating", "worried", "thinking"] as const)("has the parts the %s animation moves", (pose) => {
+    const { container } = render(<Mascot pose={pose} />);
+
+    for (const part of ["body", "shadow", "extras"]) {
+      expect(container.querySelector(`[data-part="${part}"]`), part).not.toBeNull();
+    }
   });
 });

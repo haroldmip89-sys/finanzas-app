@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Receipt } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
-
 
 import { useTransactionsManager } from "../hooks/use-transactions-manager";
 import { TransactionFilters } from "./transaction-filters";
@@ -59,7 +58,6 @@ export function TransactionsPage() {
         <ErrorMessage message={m.loadError} onRetry={m.reload} />
       ) : m.items.length === 0 ? (
         <EmptyState
-          icon={Receipt}
           title={
             m.isFiltered
               ? "No hay transacciones con estos filtros"

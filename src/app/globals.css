@@ -427,3 +427,155 @@
   filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--primary) 62%, transparent));
   animation: fx-pulse 3.2s ease-in-out infinite, fx-glow 10s ease-in-out infinite;
 }
+
+/* ---------------------------------------------------------------------------
+   Mascot animations (spec 023). Each part of the drawing has a `data-part`;
+   they are moved with CSS only. The global reduced-motion rule above stops them.
+   ------------------------------------------------------------------------- */
+.mascot-animated [data-part] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes mascot-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03, 1.05);
+  }
+}
+@keyframes mascot-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(1.06);
+  }
+}
+@keyframes mascot-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes mascot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes mascot-ear {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0deg);
+  }
+  92% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes mascot-cheer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes mascot-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes mascot-drip {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes mascot-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.7);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -10px) scale(1.1);
+  }
+}
+.mascot-animated [data-part="body"] {
+  transform-origin: center bottom;
+  animation: mascot-breathe 3.6s ease-in-out infinite;
+}
+.mascot-animated [data-part="shadow"] {
+  animation: mascot-shadow 3.6s ease-in-out infinite;
+}
+.mascot-animated[data-pose="happy"] [data-part="arms"] {
+  animation: mascot-wave 1.6s ease-in-out infinite;
+}
+.mascot-animated[data-pose="happy"] [data-part="ears"] {
+  animation: mascot-ear 5s ease-in-out infinite;
+}
+.mascot-animated[data-pose="thinking"] [data-part="eye"],
+.mascot-animated[data-pose="worried"] [data-part="eye"] {
+  animation: mascot-blink 5s ease-in-out infinite;
+}
+.mascot-animated[data-pose="celebrating"] [data-part="arms"] {
+  animation: mascot-cheer 0.9s ease-in-out infinite;
+}
+.mascot-animated[data-pose="celebrating"] [data-part="extras"] > * {
+  animation: mascot-twinkle 1.4s ease-in-out infinite;
+}
+.mascot-animated[data-pose="celebrating"] [data-part="extras"] > :nth-child(2n) {
+  animation-delay: 0.35s;
+}
+.mascot-animated[data-pose="celebrating"] [data-part="extras"] > :nth-child(3n) {
+  animation-delay: 0.7s;
+}
+.mascot-animated[data-pose="thinking"] [data-part="extras"] {
+  animation: mascot-bob 2.4s ease-in-out infinite;
+}
+.mascot-animated[data-pose="worried"] [data-part="extras"] {
+  animation: mascot-drip 2.6s ease-in infinite;
+}
+.mascot-animated[data-pose="sleeping"] [data-part="extras"] > * {
+  animation: mascot-zzz 3s ease-in-out infinite;
+}
+.mascot-animated[data-pose="sleeping"] [data-part="extras"] > :nth-child(2) {
+  animation-delay: 1.2s;
+}

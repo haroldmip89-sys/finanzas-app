@@ -1,6 +1,5 @@
 "use client";
 
-import { Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { CategoryAmountRow } from "@/components/shared/category-amount-row";
@@ -23,7 +22,6 @@ import { formatPen } from "@/lib/money";
 import { SUMMARY_TEXT } from "../constants/daily-summary";
 import { useDailySummaryForm } from "../hooks/use-daily-summary-form";
 
-
 type SummaryFormProps = { onClose: () => void };
 
 function signedPen(cents: number): string {
@@ -35,7 +33,7 @@ function DailySummaryForm({ onClose }: SummaryFormProps) {
 
   const header = (
     <DialogHeader>
-      <DialogTitle>{SUMMARY_TEXT.title}</DialogTitle>
+      <DialogTitle pose="celebrating">{SUMMARY_TEXT.title}</DialogTitle>
       <DialogDescription>{SUMMARY_TEXT.description}</DialogDescription>
     </DialogHeader>
   );
@@ -64,7 +62,6 @@ function DailySummaryForm({ onClose }: SummaryFormProps) {
       <div className="min-w-0 space-y-4">
         {header}
         <EmptyState
-          icon={Wallet}
           title={SUMMARY_TEXT.noAccountsTitle}
           description={SUMMARY_TEXT.noAccountsDescription}
           action={

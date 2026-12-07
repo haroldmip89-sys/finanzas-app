@@ -1,6 +1,5 @@
 "use client";
 
-import { Wallet } from "lucide-react";
 import Link from "next/link";
 import { Controller } from "react-hook-form";
 
@@ -72,7 +71,6 @@ function CalibrationForm({ accountId, onClose }: CalibrationFormProps) {
           <DialogDescription>Primero necesitas una cuenta.</DialogDescription>
         </DialogHeader>
         <EmptyState
-          icon={Wallet}
           title="Aún no tienes cuentas"
           description="Crea una cuenta para poder calibrar su saldo."
           action={
@@ -88,7 +86,7 @@ function CalibrationForm({ accountId, onClose }: CalibrationFormProps) {
   return (
     <form onSubmit={c.onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>Calibrar saldo</DialogTitle>
+        <DialogTitle pose="happy">Calibrar saldo</DialogTitle>
         <DialogDescription>
           Escribe el saldo real y la app registra un solo ajuste por la diferencia. No cuenta como
           ingreso ni gasto.

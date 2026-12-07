@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, ListChecks, PiggyBank } from "lucide-react";
+import { Copy, ListChecks } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -45,6 +45,7 @@ export function BudgetsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        pose="happy"
         title="Análisis"
         description="Tus presupuestos del mes."
         action={createButton}
@@ -88,7 +89,6 @@ export function BudgetsPage() {
             </>
           ) : (
             <EmptyState
-              icon={PiggyBank}
               title={`Aún no tienes presupuestos en ${formatMonth(m.month)}`}
               description={
                 m.previousMonthHasBudgets

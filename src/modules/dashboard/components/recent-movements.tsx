@@ -1,6 +1,5 @@
 "use client";
 
-import { Receipt } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -54,7 +53,6 @@ export function RecentMovements() {
     return (
       <DashboardSection title="Últimos movimientos">
         <EmptyState
-          icon={Receipt}
           title="Aún no hay movimientos"
           description="Registra tu primer gasto para empezar."
           action={<Button onClick={() => open("expense")}>Nuevo gasto</Button>}

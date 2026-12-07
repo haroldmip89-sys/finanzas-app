@@ -4,6 +4,11 @@ import type { ReactNode } from "react";
 import { Popover, PopoverContent, PopoverDescription, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
+import { Mascot } from "./mascot";
+
+/** Size (px) of the thinking mascot inside the bubble. */
+const TIP_MASCOT_SIZE = 40;
+
 type InfoTipProps = {
   /** Accessible name of the trigger, e.g. "Más información sobre Estimado". */
   label: string;
@@ -33,7 +38,10 @@ export function InfoTip({ label, text, children, className }: InfoTipProps) {
         {children ?? <Info aria-hidden="true" className="size-4" />}
       </PopoverTrigger>
       <PopoverContent side="bottom" align="start" className="w-64 max-w-[calc(100vw-2rem)] p-3">
-        <PopoverDescription className="text-xs leading-relaxed">{text}</PopoverDescription>
+        <div className="flex items-start gap-2">
+          <Mascot pose="thinking" size={TIP_MASCOT_SIZE} />
+          <PopoverDescription className="text-xs leading-relaxed">{text}</PopoverDescription>
+        </div>
       </PopoverContent>
     </Popover>
   );

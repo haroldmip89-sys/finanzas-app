@@ -33,7 +33,7 @@ function AvoidedForm({ item, onClose }: AvoidedFormProps) {
   return (
     <form onSubmit={a.onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>{a.isEditing ? "Editar compra evitada" : "Compra evitada"}</DialogTitle>
+        <DialogTitle pose="celebrating">{a.isEditing ? "Editar compra evitada" : "Compra evitada"}</DialogTitle>
         <DialogDescription>
           Una compra que decidiste no hacer. No cambia tus saldos: es lo que habrías gastado, no dinero
           ahorrado.

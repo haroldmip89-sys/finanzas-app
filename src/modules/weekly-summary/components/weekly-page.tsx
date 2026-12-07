@@ -1,7 +1,5 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
-
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { PageHeader } from "@/components/shared/page-header";
@@ -34,7 +32,7 @@ export function WeeklyPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={WEEKLY_TEXTS.title} description={WEEKLY_TEXTS.description} />
+      <PageHeader pose="happy" title={WEEKLY_TEXTS.title} description={WEEKLY_TEXTS.description} />
 
       <WeekSwitcher
         rangeLabel={week.rangeLabel}
@@ -51,7 +49,7 @@ export function WeeklyPage() {
       ) : query.isError ? (
         <ErrorMessage message={errorMessage(query.error) || WEEKLY_TEXTS.loadError} onRetry={() => query.refetch()} />
       ) : isEmptyWeek(query.data) ? (
-        <EmptyState icon={CalendarDays} title={WEEKLY_TEXTS.emptyTitle} description={WEEKLY_TEXTS.emptyDescription} />
+        <EmptyState title={WEEKLY_TEXTS.emptyTitle} description={WEEKLY_TEXTS.emptyDescription} />
       ) : (
         <div className="space-y-4" aria-busy={query.isFetching}>
           <WeeklySpendingCard

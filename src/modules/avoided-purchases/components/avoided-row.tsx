@@ -8,12 +8,14 @@ import type { AvoidedItem } from "../types/avoided.types";
 
 type AvoidedRowProps = {
   item: AvoidedItem;
+  /** Opens the detail of the purchase. */
+  onSelect: (item: AvoidedItem) => void;
   onEdit: (item: AvoidedItem) => void;
   onMarkAvoided: (item: AvoidedItem) => void;
   onDelete: (item: AvoidedItem) => void;
 };
 
-export function AvoidedRow({ item, onEdit, onMarkAvoided, onDelete }: AvoidedRowProps) {
+export function AvoidedRow({ item, onSelect, onEdit, onMarkAvoided, onDelete }: AvoidedRowProps) {
   const title = item.note ?? item.categoryName ?? "Compra evitada";
   const details = [formatDate(item.date), item.note ? item.categoryName : null, reasonLabel(item.reason)].filter(
     Boolean,
@@ -38,6 +40,8 @@ export function AvoidedRow({ item, onEdit, onMarkAvoided, onDelete }: AvoidedRow
       }
       value={formatPen(item.amountCents)}
       actions={actions}
+      onSelect={() => onSelect(item)}
+      selectLabel={`Ver detalle de ${title} del ${formatDate(item.date)}`}
       menuLabel={`Acciones de ${title} del ${formatDate(item.date)}`}
     />
   );

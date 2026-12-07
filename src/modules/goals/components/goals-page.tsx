@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Target } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { BalanceVisibilityToggle } from "@/components/shared/balance-visibility-toggle";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -39,6 +39,7 @@ export function GoalsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        pose="celebrating"
         title={GOALS_TEXTS.title}
         description={`${GOALS_TEXTS.description} ${GOALS_DISCLAIMER}`}
         action={createButton}
@@ -68,7 +69,6 @@ export function GoalsPage() {
         <ErrorMessage message={m.loadError} onRetry={m.reload} />
       ) : !m.hasGoals ? (
         <EmptyState
-          icon={Target}
           title={GOALS_TEXTS.emptyTitle}
           description={GOALS_TEXTS.emptyDescription}
           action={createButton}

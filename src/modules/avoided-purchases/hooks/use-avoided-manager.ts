@@ -18,6 +18,7 @@ export function useAvoidedManager() {
   const [month, setMonth] = useState(() => currentMonthKey());
   const [formState, setFormState] = useState<FormState>({ mode: "closed" });
   const [toDelete, setToDelete] = useState<AvoidedItem | null>(null);
+  const [detail, setDetail] = useState<AvoidedItem | null>(null);
 
   const query = useAvoided(month);
   const remove = useDeleteAvoided();
@@ -40,6 +41,10 @@ export function useAvoidedManager() {
     isFetching: query.isFetching,
     loadError: query.isError ? errorMessage(query.error) : undefined,
     reload: () => query.refetch(),
+
+    detail,
+    openDetail: (item: AvoidedItem) => setDetail(item),
+    closeDetail: () => setDetail(null),
 
     formState,
     openCreate: () => setFormState({ mode: "create" }),

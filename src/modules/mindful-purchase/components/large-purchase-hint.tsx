@@ -1,9 +1,10 @@
 "use client";
 
-import { Hourglass, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Mascot } from "@/components/shared/mascot";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/action-result";
 import { todayInLima } from "@/lib/dates";
@@ -13,6 +14,9 @@ import { AVOIDED_NOTE_MAX } from "@/modules/avoided-purchases/schemas/avoided.sc
 
 import { useMindfulSettings } from "../hooks/use-mindful-settings";
 import { SAVING_LABEL } from "@/lib/ui-texts";
+
+/** Size (px) of the worried mascot of the large purchase notice. */
+const HINT_MASCOT_SIZE = 40;
 
 type LargePurchaseHintProps = {
   /** The amount as typed in the expense form ("89.90"). */
@@ -63,7 +67,7 @@ export function LargePurchaseHint({ amount, categoryId, note, onDone }: LargePur
       role="note"
       className="flex items-start gap-3 rounded-2xl border border-border bg-background p-3 text-sm"
     >
-      <Hourglass aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <Mascot pose="worried" size={HINT_MASCOT_SIZE} />
       <div className="min-w-0 flex-1 space-y-2">
         <p>Es una compra grande para ti. ¿Quieres pensarla?</p>
         {save.isError && <p className="text-destructive">{errorMessage(save.error)}</p>}

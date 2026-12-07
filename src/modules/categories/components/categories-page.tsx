@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Tags } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -67,7 +67,6 @@ export function CategoriesPage() {
         <ErrorMessage message={m.loadError} onRetry={m.reload} />
       ) : m.categories.length === 0 ? (
         <EmptyState
-          icon={Tags}
           title={
             m.kind === "expense"
               ? "No tienes categorías de gasto"

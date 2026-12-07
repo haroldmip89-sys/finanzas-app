@@ -11,7 +11,7 @@ export default async function Page() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Inicio" description="Cuánto puedes gastar y cómo vas este mes." />
+      <PageHeader pose="happy" title="Inicio" description="Cuánto puedes gastar y cómo vas este mes." />
       <DashboardPage />
     </div>
   );

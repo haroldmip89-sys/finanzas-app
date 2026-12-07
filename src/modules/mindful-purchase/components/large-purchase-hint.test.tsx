@@ -52,6 +52,13 @@ describe("LargePurchaseHint", () => {
     expect(await screen.findByText("Es una compra grande para ti. ¿Quieres pensarla?")).toBeInTheDocument();
   });
 
+  it("shows Yupi worried in the hint", async () => {
+    renderHint({ amount: "150" });
+
+    const note = await screen.findByRole("note");
+    expect(note.querySelector('svg[data-pose="worried"]')).toBeInTheDocument();
+  });
+
   it("shows it at exactly the threshold and not below it", async () => {
     const exact = renderHint({ amount: "100" });
     expect(await screen.findByRole("note")).toBeInTheDocument();

@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Wallet } from "lucide-react";
 
 import type { ExpensePrefill } from "@/modules/quick-add/hooks/use-quick-add";
 import { LargePurchaseHint } from "@/modules/mindful-purchase/components/large-purchase-hint";
@@ -48,7 +47,6 @@ function TransactionForm({ transaction, defaultType, prefill, onClose }: Transac
           <DialogDescription>Primero necesitas una cuenta.</DialogDescription>
         </DialogHeader>
         <EmptyState
-          icon={Wallet}
           title="Aún no tienes cuentas"
           description="Crea una cuenta (BBVA, Yape, efectivo...) para registrar tus movimientos."
           action={
@@ -64,7 +62,7 @@ function TransactionForm({ transaction, defaultType, prefill, onClose }: Transac
   return (
     <form onSubmit={t.onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>{t.isEditing ? "Editar transacción" : "Nueva transacción"}</DialogTitle>
+        <DialogTitle pose="happy">{t.isEditing ? "Editar transacción" : "Nueva transacción"}</DialogTitle>
         <DialogDescription>Registra un ingreso o un gasto en una de tus cuentas.</DialogDescription>
       </DialogHeader>
 

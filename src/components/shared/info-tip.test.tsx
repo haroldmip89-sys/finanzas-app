@@ -54,6 +54,16 @@ describe("InfoTip", () => {
 
     expect(await screen.findByText("Es una estimación.")).toBeInTheDocument();
   });
+
+  it("puts Yupi thinking inside the bubble when it opens", async () => {
+    const user = userEvent.setup();
+    render(<InfoTip label="Más información" text="Es una explicación." />);
+
+    await user.click(screen.getByRole("button", { name: "Más información" }));
+
+    expect(await screen.findByText("Es una explicación.")).toBeInTheDocument();
+    expect(document.querySelector('svg[data-pose="thinking"]')).toBeInTheDocument();
+  });
 });
 
 async function waitForGone(text: string) {

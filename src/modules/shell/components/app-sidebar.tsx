@@ -1,24 +1,32 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 
-import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { YupiWordmark } from "@/components/shared/yupi-wordmark";
+import { HOME_PATH } from "@/lib/routes";
 import { QuickAddNewButton } from "@/modules/quick-add/components/quick-add-new-button";
 
 import { navItems, settingsItem } from "../nav-items";
+import { Greeting } from "./greeting";
 import { NavLink } from "./nav-link";
+
+/** Height (px) of the lettering: 72 px wide, so it fits the rail. */
+const SIDEBAR_WORDMARK_HEIGHT = 32;
 
 /** Rail (88 px, icons over labels) from 768 px; full menu (232 px) from 1024 px. */
 export function AppSidebar() {
   return (
     <aside id="menu-lateral" className="fixed inset-y-0 left-0 z-30 hidden w-22 flex-col border-r border-sidebar-border bg-sidebar px-2 py-5 text-sidebar-foreground md:flex lg:w-58 lg:px-3">
-      <Link
-        href="/dashboard"
-        aria-label="Yupi! · Inicio"
-        className="mb-5 flex justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring lg:justify-start lg:px-2"
-      >
-        <BrandLogo nameClassName="hidden lg:inline" />
-      </Link>
+      <div className="mb-5 flex min-w-0 flex-col items-center gap-1 lg:items-start lg:px-2">
+        <Link
+          href={HOME_PATH}
+          aria-label="Yupi! · Inicio"
+          className="flex rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <YupiWordmark height={SIDEBAR_WORDMARK_HEIGHT} />
+        </Link>
+        <Greeting className="max-w-full text-center lg:text-left" />
+      </div>
       <div className="mb-3">
         <QuickAddNewButton />
       </div>

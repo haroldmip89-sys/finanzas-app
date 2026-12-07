@@ -6,6 +6,9 @@ export type MascotPose = "happy" | "celebrating" | "thinking" | "worried" | "sle
 
 export const MASCOT_POSES: readonly MascotPose[] = ["happy", "celebrating", "thinking", "worried", "sleeping"];
 
+/** Below this size (in px) the mascot stays still: a small decoration must not draw attention. */
+export const MASCOT_ANIMATION_MIN_SIZE = 40;
+
 // Brand colours of the mascot (the pink comes from the app icon, the ink from the logo outline).
 const INK = "#331660";
 const NOSTRIL = "#B83D68";
@@ -207,7 +210,7 @@ function Extras({ pose }: { pose: MascotPose }) {
 
 /**
  * Yupi, the pink pig of the app, in five poses. Pure SVG made of separate parts
- * (`data-part`) so they can be animated with CSS later. Decorative unless it has a label.
+ * (`data-part`) so `globals.css` animates them (`.mascot-animated`, only from 40 px up). Decorative unless it has a label.
  */
 export function Mascot({ pose = "happy", size = 120, label, className }: MascotProps) {
   const id = useId();
@@ -224,7 +227,7 @@ export function Mascot({ pose = "happy", size = 120, label, className }: MascotP
       aria-label={label}
       aria-hidden={label ? undefined : true}
       data-pose={pose}
-      className={cn("shrink-0", className)}
+      className={cn("shrink-0", size >= MASCOT_ANIMATION_MIN_SIZE && "mascot-animated", className)}
     >
       <defs>
         <linearGradient id={headFill} x1="0" y1="0" x2="0" y2="1">

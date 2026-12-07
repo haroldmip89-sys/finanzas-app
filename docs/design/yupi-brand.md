@@ -11,16 +11,50 @@ Decisiones de identidad de la spec 018c-1. El Artifact "Marca Yupi" muestra las 
 ## Mascota
 
 - Componente `src/components/shared/mascot.tsx`, prop `pose`: `happy`, `celebrating`, `thinking`, `worried`, `sleeping`.
-- Dibujo plano con degradados suaves; rosa del icono actual y tinta `#331660` en ojos y boca. Cada parte lleva `data-part` (head, ears, eyes, mouth, arms...) para animarla con CSS más adelante.
+- Dibujo plano con degradados suaves; rosa del icono actual y tinta `#331660` en ojos y boca. Cada parte lleva `data-part` (head, ears, eyes, mouth, arms...) que `globals.css` anima con CSS (ver "Animaciones y efectos").
 - Decorativa por defecto (oculta a lectores de pantalla); con `label` es una imagen con nombre.
 
 | Pose | Dónde se usa |
 |---|---|
-| Feliz | Inicio y bienvenida |
-| Celebrando | Presupuesto cumplido, meta lograda, compra evitada |
-| Pensando | Compra consciente |
-| Preocupada | Errores y avisos, en tono calmado |
-| Durmiendo | Estados vacíos |
+| Feliz | Cabecera de Inicio, Presupuestos y Resumen semanal; títulos de nueva transacción, transferencia, calibrar saldo y presupuesto del mes |
+| Celebrando | Cabecera de Metas y Compras evitadas; títulos del resumen del día y de compra evitada; guía de primeros pasos; confeti al crear un presupuesto |
+| Pensando | Dentro de los globos de información (`InfoTip`) |
+| Preocupada | Aviso de compra grande (cuando el gasto supera el límite de Compra consciente) |
+| Durmiendo | Todos los estados vacíos (`EmptyState`) |
+
+Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px en títulos de diálogo. El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
+
+## Animaciones y efectos
+
+Todo se apaga con `prefers-reduced-motion` (regla global en `globals.css`) y usa solo tokens.
+
+### El cerdito (`.mascot-animated`)
+
+Se anima solo desde 40 px (`MASCOT_ANIMATION_MIN_SIZE`); por debajo queda quieto. Es CSS puro sobre las partes `data-part`.
+
+| Pose | Qué se mueve |
+|---|---|
+| Todas | Cuerpo (`body`) respira; sombra (`shadow`) se ensancha con él |
+| Feliz | Brazos (`arms`) saludan; una oreja (`ears`) se mueve de vez en cuando |
+| Celebrando | Brazos suben y bajan; confeti (`extras`) titila |
+| Pensando | Parpadeo (`eye`); el "?" (`extras`) sube y baja |
+| Preocupada | Parpadeo; la gota (`extras`) resbala y se desvanece |
+| Durmiendo | Las "z" (`extras`) suben y se desvanecen |
+
+### Efectos de la interfaz (`fx-*`)
+
+| Efecto | Qué hace | Dónde |
+|---|---|---|
+| `fx-page-right` / `fx-page-left` / `fx-page-fade` | Transición entre páginas (adelante, atrás, misma) | `PageTransition`, todas las pantallas de la app |
+| `fx-stagger` | Los hijos aparecen escalonados | Panel de Inicio |
+| `fx-card` | Borde con degradado que gira | Dinero disponible, resumen de Transacciones |
+| `fx-ring` | Aro que gira | Botón flotante "+" |
+| `fx-shine` | Destello que cruza el botón | Botón principal de cada lista, "Nuevo", guía, hero |
+| `fx-pop` | Rebote al activarse | Ítem activo del menú |
+| `fx-pulse` / `fx-glow` | Latido y sombra que cambia de color | Imagen del hero de la landing |
+| `fx-scroll-reveal` | Aparece al hacer scroll (si el navegador lo soporta) | Secciones de la landing |
+
+Además: `celebrate()` (`src/lib/confetti.ts`) lanza confeti al crear un presupuesto (no al editar); los diálogos, menús y selectores usan `tw-animate-css` (`animate-in/out`); los skeletons usan `animate-pulse`.
 
 ## Paleta de marca
 
