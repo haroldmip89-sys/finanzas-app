@@ -10,7 +10,7 @@ Corregir dos cosas del Inicio y añadir una lectura visual:
 2. **Selección accidental de texto** al deslizar en móvil sobre las tarjetas del Inicio.
 3. **Evolución del gasto:** gráfica del gasto acumulado del mes frente al mes anterior, hasta el mismo día.
 
-Reúne y reemplaza las propuestas `017-dashboard-improvements-proposal.md` y `017-dashboard-spending-insights.md` (escritas por otro agente), verificadas contra el código real. Sin migraciones ni cambios en datos. La retención de datos antiguos **no** se implementa (ver "Pendiente").
+Reúne y reemplaza dos propuestas anteriores (escritas por otro agente y ya retiradas del repositorio), verificadas contra el código real. Sin migraciones ni cambios en datos. La retención de datos antiguos **no** se implementa (ver "Pendiente").
 
 Referencias: specs 008, 009a, 009 y 012; `docs/BRIEF.md §5.1, §5.6`.
 

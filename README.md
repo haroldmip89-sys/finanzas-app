@@ -1,32 +1,36 @@
-# next-js-template
+# Yupi!
 
-Template base para iniciar proyectos con **Next.js 16** y trabajar con Claude Code mediante **Spec Driven Development (SDD)**. No está atado a ningún sector de negocio. Trae el stack ya instalado, reglas de arquitectura definidas y un flujo de agentes listo para usar.
+Aplicación web de finanzas personales en **soles (PEN)**: controla tus ingresos, gastos y presupuestos, evita las compras impulsivas y sabe cuánto puedes gastar de verdad. Se instala como app desde el navegador (PWA). Repositorio: `finanzas-app`.
+
+El producto, el alcance y el estado de cada parte están en **[`docs/BRIEF.md`](docs/BRIEF.md)**. Las reglas de código, en **[`docs/SETUP.md`](docs/SETUP.md)** y **[`docs/refactor-nextjs-neon.md`](docs/refactor-nextjs-neon.md)**.
+
+## Qué hace
+
+- Cuentas y tarjetas con saldo calculado, calibración, transferencias y resumen del día.
+- Transacciones por categoría, presupuestos mensuales y **dinero disponible** (estimado).
+- Compras evitadas, compra consciente (pausa opcional), resumen semanal y metas de ahorro.
+- Guía de primeros pasos, tema oscuro y claro, y app instalable.
 
 ## Stack
 
 | Área | Tecnología |
 |---|---|
-| Framework | Next.js 16 (App Router, Turbopack) + React 19 |
-| Lenguaje | TypeScript (strict) |
-| Estilos | Tailwind CSS v4 |
-| Componentes UI | shadcn/ui (estilo `base-nova`, sobre Base UI) + lucide-react |
-| Data fetching | TanStack Query v5 + axios |
-| Tablas | TanStack Table v9 |
-| Estado global | Zustand v5 |
-| Validación | Zod v4 |
-| Testing | Vitest + React Testing Library (jsdom) |
-| Linting | ESLint (`eslint-config-next`) |
-
-> React Query, axios, Zustand y Zod vienen instalados pero **sin configurar** (no hay `QueryClientProvider`, cliente axios ni stores). Se integran cuando el primer feature los necesite, siguiendo el flujo SDD.
+| Framework | Next.js 16 (App Router, Turbopack) + React 19 + TypeScript estricto |
+| Estilos y UI | Tailwind CSS v4 + shadcn/ui (`base-nova`, sobre Base UI) + lucide-react |
+| Auth | Clerk (`@clerk/nextjs`), pantallas en español |
+| Base de datos | Neon (Postgres serverless) + Drizzle ORM |
+| Datos en cliente | TanStack Query v5 y Server Actions |
+| Validación y formularios | Zod v4 + react-hook-form |
+| Pruebas | Vitest + React Testing Library (PGlite para la base, con las migraciones reales) |
+| Despliegue | Vercel (solo `main`), CI en GitHub Actions |
 
 ## Inicio rápido
 
-Requisitos: Node.js 20.9 o superior.
+Requisitos: Node.js 24 y un archivo `.env.local` con las variables de `.env.example` (claves de Clerk y `DATABASE_URL` de Neon).
 
 ```bash
-git clone https://github.com/haroldmip89-sys/next-js-template.git mi-proyecto
-cd mi-proyecto
 npm install
+npm run db:migrate
 npm run dev
 ```
 
@@ -37,101 +41,30 @@ Abre [http://localhost:3000](http://localhost:3000).
 | Comando | Descripción |
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Build de producción (incluye chequeo de TypeScript) |
-| `npm run start` | Sirve el build de producción |
+| `npm run build` | Build de producción (incluye el chequeo de TypeScript) |
 | `npm run lint` | ESLint |
-| `npm run test` | Tests con Vitest (una pasada) |
-| `npm run test:watch` | Tests en modo watch |
+| `npm run test` | Pruebas con Vitest (una pasada) |
+| `npm run db:generate` | Genera una migración a partir del esquema de `src/db/schema` |
+| `npm run db:migrate` | Aplica las migraciones a la base de `DATABASE_URL` (**la de producción es la misma**: solo con confirmación) |
 | `npx shadcn@latest add <componente>` | Agrega un componente de shadcn/ui |
 
-## Estructura y reglas
+Antes de cada `push`: `npm run lint`, `npm run test` y `npm run build` en verde.
 
-Las reglas completas están en **[`docs/SETUP.md`](docs/SETUP.md)**: estructura de carpetas, buenas prácticas y metodología. En resumen:
-
-- **Modular por dominio:** la lógica vive en `src/modules/<domain>` (`components/`, `hooks/`, `services/`, `schemas/`, `types/`, `store/`, solo las carpetas que se necesiten).
-- **`src/app` es solo routing:** las páginas importan y componen lo que exponen los módulos.
-- **Naming:** nombres en inglés, archivos en `kebab-case`, sufijos `.service.ts`, `.schema.ts`, `.types.ts`, `.store.ts`.
-- **Buenas prácticas:** SOLID, DRY, KISS y YAGNI. Antes de crear un componente, hook o función, se verifica que no exista ya en el proyecto o en shadcn/ui.
+## Estructura
 
 ```
 src/
-  app/            -> rutas (page, layout, route handlers)
-  modules/        -> módulos de dominio
-  components/
-    ui/           -> primitivos de shadcn/ui
-    shared/       -> componentes propios reutilizables
-  lib/            -> utilidades transversales
-docs/
-  SETUP.md        -> reglas del proyecto
-  specs/          -> specs generadas por el flujo SDD
-.claude/agents/   -> agentes del flujo SDD
+  app/              -> rutas (solo routing)
+  modules/<dominio> -> componentes, hooks, services, schemas y constantes de cada dominio
+  components/       -> ui/ (shadcn) y shared/ (piezas usadas por varios módulos)
+  db/               -> cliente, esquema (una tabla por archivo) y datos de prueba
+  hooks/ lib/       -> utilidades transversales (dinero, fechas, errores, rutas)
+drizzle/            -> migraciones versionadas
+docs/               -> BRIEF, specs, arquitectura, despliegue y diseño
 ```
 
-## Flujo de trabajo con agentes (SDD)
+## Cómo se trabaja
 
-El proyecto incluye 4 subagentes de Claude Code en `.claude/agents/`:
+Desarrollo guiado por specs ligero: cada cambio con una spec en `docs/specs/` (borrador → aprobación → implementación → lint, pruebas y build → "hecha"). Las migraciones son aditivas y se aplican a Neon solo con confirmación. Detalles en `CLAUDE.md` (guía para Claude Code) y en `docs/DEPLOY.md` (despliegue, Clerk, CI y pruebas de humo).
 
-| Agente | Rol |
-|---|---|
-| `orchestrator` | Punto de entrada. Decide si la tarea va por SDD o por modo build directo, la divide en fases alcanzables y define qué tareas pueden correr en paralelo sin conflictos. |
-| `spec` | Escribe la spec en `docs/specs/<NNN>-<slug>.md`: alcance, inventario de lo existente, contratos, tareas, criterios de aceptación y tests obligatorios. |
-| `developer` | Implementa una tarea de una spec aprobada, solo dentro de sus archivos asignados, con sus tests. |
-| `reviewer` | Valida contra la spec y `docs/SETUP.md`, corre lint, test y build. Si encuentra problemas, vuelve al developer (máximo 3 rondas). |
-
-```
-orchestrator -> spec (draft) -> APROBACIÓN HUMANA -> developer(s) -> reviewer -> (loop de corrección) -> done
-```
-
-**La aprobación humana de la spec es obligatoria:** ningún agente empieza a implementar hasta que apruebes la spec explícitamente.
-
-Para usarlos, pídelo en el chat de Claude Code:
-
-```
-usa el agente orchestrator para crear un módulo de productos con listado y detalle
-```
-
-Cuando Claude te presente la spec, revísala en `docs/specs/` y responde `apruebo la spec 001` o pide cambios.
-
-## Skills recomendadas para Claude Code
-
-Estas skills complementan el template. Se instalan por usuario (no forman parte del repo), así que cada persona del equipo debe instalarlas en su Claude Code.
-
-| Skill | Para qué sirve en este template |
-|---|---|
-| [frontend-design](https://github.com/anthropics/claude-code/tree/main/plugins/frontend-design) | Plugin oficial de Anthropic. Hace que las interfaces tengan una dirección visual definida en vez de una estética genérica. |
-| [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Base de datos de estilos, paletas, tipografías y guías de UX para elegir una dirección de diseño coherente. |
-| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Skills de Vercel. Las más útiles aquí: `react-best-practices` (rendimiento en React/Next.js), `composition-patterns` (componentes reutilizables) y `web-design-guidelines` (revisión de accesibilidad y UX). |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | Hace que el agente escriba menos código: antes de crear algo, revisa si hace falta, si ya existe o si se resuelve con lo instalado. Refuerza KISS y YAGNI. |
-| [caveman](https://github.com/JuliusBrussee/caveman) | Respuestas del agente mucho más cortas para ahorrar tokens. Se activa y desactiva a demanda. |
-| [superpowers](https://github.com/obra/superpowers) | Metodología de desarrollo con skills de brainstorming, planificación por tareas pequeñas, TDD y revisión. |
-
-### Instalación
-
-Dentro de Claude Code (cada `/plugin` va como un mensaje separado):
-
-```
-/plugin install frontend-design@claude-plugins-official
-/plugin install superpowers@claude-plugins-official
-
-/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
-/plugin install ui-ux-pro-max@ui-ux-pro-max-skill
-
-/plugin marketplace add DietrichGebert/ponytail
-/plugin install ponytail@ponytail
-
-/plugin marketplace add JuliusBrussee/caveman
-/plugin install caveman@caveman
-```
-
-Desde la terminal, para las skills de Vercel (permite elegir cuáles instalar):
-
-```bash
-npx skills add vercel-labs/agent-skills
-```
-
-### Cómo conviven con el flujo del template
-
-- **Las reglas del proyecto mandan.** Si una skill sugiere algo distinto a `docs/SETUP.md` o al flujo de agentes, prevalece lo del proyecto.
-- **superpowers** tiene su propio flujo de planificación y ejecución. Para features, usa el flujo de agentes del template (con aprobación humana de la spec). Usa superpowers para lo que el template no cubre, como brainstorming previo o debugging.
-- **caveman** conviene para sesiones de código. Desactívalo (`/caveman off`) cuando el agente spec redacte una spec, porque la vas a leer y aprobar.
-- **frontend-design** y **ui-ux-pro-max** definen el aspecto visual, pero los componentes se siguen construyendo sobre shadcn/ui y los tokens de `src/app/globals.css`.
+La marca (letras, mascota, paleta y voz) está en `docs/design/yupi-brand.md`.

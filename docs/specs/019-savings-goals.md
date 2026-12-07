@@ -1,6 +1,6 @@
 # Metas de ahorro simples
 
-Estado: hecha (falta aplicar la migración 0007 y tu revisión con sesión)
+Estado: hecha (migración 0007 aplicada; falta tu revisión con sesión)
 
 ## Objetivo
 

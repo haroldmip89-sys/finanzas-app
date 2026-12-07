@@ -1,8 +1,8 @@
 # Finanzas App — Product Brief
 
 **Estado:** Vigente  
-**Versión:** 0.2 (integra la propuesta `docs/BRIEF-v0.2.md` con el estado real del repositorio)  
-**Producto:** Finanzas App  
+**Versión:** 0.3 (2026-12-06; parte de la propuesta `docs/BRIEF-v0.2.md` y refleja lo construido)  
+**Producto:** Yupi! (repositorio `finanzas-app`)  
 **Tipo:** Aplicación web responsive de finanzas personales  
 **Moneda:** Sol peruano (PEN)  
 **Enfoque:** control de gastos, prevención de compras impulsivas y disponibilidad real de dinero.
@@ -39,23 +39,27 @@ Sin mensajes culpabilizadores, sin restricciones excesivas y sin procesos compli
 6. **Motivación:** mostrar avances y gastos impulsivos evitados sin inventar ahorros.
 7. **Consistencia:** experiencia coherente en móvil y escritorio.
 
-## 4. Estado de implementación (2026-11-15)
+## 4. Estado de implementación (2026-12-06)
 
-Hechas y verificadas (specs 001 a 006), no se reimplementan:
+Todas las specs de la hoja de ruta (§10) están **construidas y verificadas con pruebas automáticas** (`npm run lint`, `npm run test` y `npm run build` en verde). Lo que existe:
 
-- Autenticación con Clerk y aislamiento de datos por `user_id`.
-- Tema oscuro por defecto con alternancia oscuro / claro / sistema; shell responsive; login a pantalla dividida con carrusel.
-- Cuentas (efectivo, banco, tarjeta, billetera digital) con saldo inicial y **saldo actual calculado**.
-- Categorías de ingreso y gasto con set por defecto.
-- Transacciones: ingresos y gastos con filtros, paginación y resumen del período.
-- Transferencias entre cuentas propias (no cuentan como ingreso ni gasto).
-- Registro rápido: botón "+" global, acciones rápidas en el inicio, categorías más usadas como botones, última cuenta recordada, "Guardar y agregar otro" y confirmación con toast.
+- **Base:** autenticación con Clerk (pantallas en español, nombre "Yupi!") y aislamiento por `user_id`; tema oscuro por defecto con claro y sistema; shell responsive con barra inferior en móvil y menú lateral en escritorio.
+- **Cuentas y tarjetas** (efectivo, banco, billetera y tarjeta de crédito) con saldo actual calculado, archivar, **calibrar** el saldo, **pagar tarjeta** y ocultar los saldos con el ojo (por dispositivo).
+- **Categorías**, **transacciones** (filtros, paginación, lista agrupada por día, detalle) y **transferencias**; registro rápido con el botón "+" y **resumen del día** guardado de una vez e idempotente.
+- **Presupuestos mensuales** por categoría y **dinero disponible** (líquido menos deuda de tarjetas menos reservas), con "Estimado", cómo se calculó y lo pendiente en presupuestos.
+- **Inicio** orientado a decisiones: dinero disponible, gastos, deuda, presupuestos, evolución del gasto contra el mes anterior, compras evitadas, resumen de la semana y movimientos recientes.
+- **Compras evitadas** y **compra consciente** (pausa opcional, recordatorios).
+- **Resumen semanal**, **metas de ahorro** simples (en Ahorros) y **guía de primeros pasos**.
+- **Identidad:** letras y mascota de Yupi!, página de bienvenida, efectos suaves y confetti al crear un presupuesto, globos de ayuda, cabecera móvil con saludo.
+- **PWA instalable** (sin uso sin conexión) y despliegue en Vercel con Neon; migraciones 0000 a 0007 aplicadas.
 
-Pendiente (el v0.2 lo lista como "existente", pero aún no está construido): calibración de saldos, presupuestos mensuales, dashboard completo, y todo lo marcado como nuevo en la sección 5.
+**Pendiente de tu lado (no es código):** revisar con tu sesión las pantallas nuevas, probar la PWA en un Android y un iPhone reales y, si quieres que Google diga "Yupi", crear las credenciales propias (ver `docs/DEPLOY.md` §10). **Pospuesto:** compras en cuotas con vencimientos e intereses (007a-2).
 
 ## 5. Alcance funcional
 
-### 5.1. Dinero disponible — P0 (nuevo)
+### 5.1. Dinero disponible — P0 (hecho)
+
+**Como quedó:** dinero líquido − deuda de tarjetas − reservas, siempre marcado como estimado, con el desglose "¿Cómo se calculó?". Con presupuestos muestra lo pendiente en ellos; sin presupuestos, el promedio diario orientativo hasta fin de mes. Lo de abajo es el planteamiento original, más amplio (obligaciones con fechas), que se simplificó (§10).
 
 Será el indicador principal del dashboard. El saldo total de las cuentas no es el dinero que se puede gastar libremente.
 
@@ -74,26 +78,26 @@ Reglas:
 - Mostrar la fecha de última actualización de los saldos.
 - Si falta información, indicar que el resultado es **estimado**; nunca presentarlo como un saldo bancario confirmado.
 
-### 5.2. Compras impulsivas evitadas — P1 (nuevo)
+### 5.2. Compras impulsivas evitadas — P1 (hecho)
 
 Registrar una compra que el usuario decidió no hacer o posponer: importe estimado, categoría opcional, fecha, motivo opcional (no necesario, fuera de presupuesto, puedo esperar, otro). **No crea una transacción financiera.**
 
 Dashboard: número e importe de compras evitadas, comparación por períodos y categorías donde más se evitan. El importe **no es dinero ahorrado real**: no incrementa saldos ni el dinero disponible. El usuario puede marcar una compra como evitada definitivamente o solo pospuesta.
 
-### 5.3. Compra consciente — P1 (nuevo)
+### 5.3. Compra consciente — P1 (hecho)
 
 Antes de registrar una compra, una experiencia breve y opcional: ¿es necesaria?, ¿está dentro del presupuesto?, ¿puedo pagarla sin comprometer mis obligaciones? Para compras no esenciales que superen un umbral configurable, ofrecer una pausa de reflexión de 10 minutos o 24 horas.
 
 Reglas: nunca bloquear una compra; no exigir respuestas para registrar un gasto; no mostrar advertencias constantemente; sin mensajes culpabilizadores; configurable y desactivable.
 
-### 5.4. Registro rápido — P0 (parcialmente hecho)
+### 5.4. Registro rápido — P0 (hecho)
 
 Botón global "+" accesible desde cualquier sección autenticada con Nuevo gasto, Nuevo ingreso y Transferencia. **Hecho:** botón flotante, menú, acciones del inicio, categorías más usadas, última cuenta, "Guardar y agregar otro", toast. **Pendiente:**
 
 - En móvil, el formulario como **bottom sheet** (hoy es un diálogo centrado); en escritorio sigue siendo diálogo o panel. Se implementa con el diálogo actual, sin dependencia nueva, salvo que se justifique.
 - Mantener controles táctiles de al menos 44 px, teclado numérico para el importe y validaciones de integridad en servidor.
 
-### 5.5. Tarjetas de crédito (versión ligera) — P1 (nuevo)
+### 5.5. Tarjetas de crédito (versión ligera) — P1 (hecho)
 
 Objetivo del usuario: **depender menos de las tarjetas**, sin registrar fechas ni cuotas. Una tarjeta es una cuenta de crédito: **deuda, no dinero disponible**. Todo se deduce de lo que ya se registra: las compras con tarjeta son gastos de la cuenta-tarjeta y el pago es una **transferencia** (nunca un segundo gasto).
 
@@ -101,25 +105,39 @@ Incluye: separar cuentas y tarjetas, mostrar la deuda, escribir la deuda en posi
 
 No incluye (se retomaría solo si hace falta): día de cierre y de pago, límite de crédito, compras en cuotas con vencimientos, intereses calculados, pago mínimo y devoluciones asociadas a la compra. No se construye un módulo de préstamos.
 
-### 5.6. Dashboard orientado a decisiones — P0
+### 5.6. Dashboard orientado a decisiones — P0 (hecho)
 
 Orden visual: dinero disponible; próximas obligaciones; gastos del mes; deuda de tarjetas; presupuesto restante; comportamiento de consumo; compras evitadas; últimos movimientos. Los gráficos y reportes detallados van en una sección secundaria. Debe responder rápido: cuánto puedo gastar, cuánto he gastado, si excedo mis límites, qué obligaciones vienen y cómo mejoran mis hábitos.
 
-### 5.7. Resumen financiero semanal — P1 (nuevo)
+### 5.7. Resumen financiero semanal — P1 (hecho)
+
+**Como quedó:** página `/weekly` (lunes a domingo, hora de Lima) con el gasto contra la semana anterior hasta el mismo día, ingresos y resultado neto, gasto por día, categorías y compras evitadas. En vez de la evolución del dinero disponible, que no se guarda, muestra el resultado neto.
 
 Total gastado en la semana, comparación con la anterior, categorías con más gasto, compras evitadas y evolución del dinero disponible. Sin notificaciones constantes ni mensajes culpabilizadores.
 
+### 5.8. Metas de ahorro simples — P1 (hecho)
+
+Una meta tiene nombre, monto objetivo, fecha opcional y nota; se le anotan aportes y retiros y se ve el avance. Es **solo un registro**: no mueve saldos ni cambia el dinero disponible. Con fecha sugiere un aporte mensual; sin fecha no proyecta, porque el ingreso puede variar. Las metas complejas siguen fuera del MVP.
+
+### 5.9. Primeros pasos — P1 (hecho)
+
+Guía corta en Ajustes y tarjeta "Empieza aquí" en Inicio: cuentas con saldo, categorías, presupuesto del mes, registro diario y, plegado, lo opcional (metas, tarjetas, calibrar o transferir). El avance se calcula con los datos existentes y no se guarda nada.
+
+### 5.10. Identidad, página de bienvenida y PWA — P1 (hecho)
+
+Letras y mascota de Yupi! en SVG, página de bienvenida con ejemplos reales de las tarjetas, cabecera con las letras, efectos con animaciones que respetan "menos movimiento", confetti al crear un presupuesto y app instalable. Detalle en `docs/design/yupi-brand.md` y en las specs 011, 018c y 018d.
+
 ## 6. Navegación principal
 
-Propuesta del v0.2: **cuatro destinos** — Inicio, Movimientos, Cuentas, Análisis — y el botón "+" siempre disponible. Presupuestos, categorías, tarjetas, calibración y configuración viven dentro de las secciones correspondientes. Móvil: barra inferior de 4 o 5 destinos; escritorio: sidebar.
+Cuatro destinos más Ajustes, y el botón "+" siempre disponible (móvil: barra inferior; escritorio: menú lateral):
 
-Hoy hay cinco destinos (Dashboard, Transacciones, Transferencias, Cuentas, Categorías). La reorganización propuesta, a precisar en la spec 006b:
-
-- **Inicio:** panel con dinero disponible y acciones rápidas.
+- **Inicio:** dinero disponible, resumen de la semana y lo demás del panel.
 - **Movimientos:** pestañas Transacciones y Transferencias.
-- **Cuentas:** cuentas y tarjetas, con calibración de saldos por cuenta.
-- **Análisis:** presupuestos, resumen mensual y semanal, compras evitadas.
-- **Categorías y ajustes:** fuera de la barra principal, accesibles desde el menú de usuario o desde donde se usan.
+- **Ahorros:** pestañas Cuentas (cuentas y tarjetas, con calibración) y Metas.
+- **Análisis:** presupuestos del mes.
+- **Ajustes:** Resumen semanal, Primeros pasos, Categorías, Compras evitadas, Compra consciente e Instalar la app.
+
+La cabecera móvil lleva el saludo a la izquierda, las letras "Yupi!" al centro y los botones de tema y cuenta a la derecha.
 
 ## 7. Stack
 
@@ -200,17 +218,21 @@ Cambios respecto al v0.2: se añade 006b, que el v0.2 pide (navegación) pero no
 
 Dinero disponible simplificado (009a): **dinero líquido − deuda total de tarjetas − reservas**, sin fechas de vencimiento ni cuotas, siempre marcado como estimado. Las reservas se resuelven con un interruptor por cuenta ("incluir en dinero disponible"), por ejemplo para la cuenta de emergencia.
 
-## 11. Decisiones por resolver
+## 11. Decisiones tomadas y abiertas
 
-Se cierran al escribir cada spec, siempre con aprobación del usuario:
+**Tomadas** (con aprobación del usuario, en cada spec):
 
-1. **Representación de los ajustes de saldo (007).** Opciones: transacciones marcadas como ajuste con categorías de sistema (no entran en totales ni presupuestos), o un nuevo tipo de transacción. Hoy el tipo de la transacción debe coincidir con el tipo de la categoría por una clave compuesta.
-2. **Liquidez de las cuentas.** Se deriva del tipo: efectivo, banco y billetera son líquidos; tarjeta es crédito. Decidido: las tarjetas no tienen campos propios (sin cierre, vencimiento ni límite).
-3. **Obligaciones pendientes.** El v0.2 menciona obligaciones en general; se propone que el dinero disponible reste solo la **deuda total de tarjetas** y las reservas, sin fechas ni cuotas.
-4. **Período de planificación.** Fecha de próximo ingreso conocida o fecha elegida por el usuario: ¿se configura en ajustes o se pregunta al usuario?
-5. **Umbral de la compra consciente** y duración por defecto de la pausa (10 minutos o 24 horas).
-6. **Bottom sheet.** Estilizar el diálogo actual (sin dependencia) frente a agregar una librería de drawer.
-7. **Dónde viven Categorías y ajustes** al pasar a cuatro destinos.
+1. **Ajustes de saldo (007):** transacciones con categorías de sistema; no entran en ingresos, gastos ni presupuestos y no se editan.
+2. **Liquidez de las cuentas:** se deriva del tipo; las tarjetas no tienen campos propios (sin cierre, vencimiento ni límite).
+3. **Obligaciones pendientes:** el dinero disponible resta solo la deuda total de tarjetas y las reservas, sin fechas ni cuotas.
+5. **Compra consciente:** umbral y pausa (10 minutos o 24 horas) configurables por usuario, en `user_settings`.
+6. **Bottom sheet:** el diálogo propio, sin librería de drawer.
+7. **Categorías y ajustes:** viven en Ajustes.
+
+**Abiertas:**
+
+4. **Período de planificación:** hoy es el mes calendario. Falta decidir si el usuario puede elegir el día de inicio (por ejemplo el día de cobro) o una fecha de próximo ingreso.
+8. **Configuraciones de usuario nuevas:** primer día de la semana, ocultar saldo por defecto en la cuenta, cuenta predeterminada, colchón mínimo y exportar o borrar datos (ideas, sin spec).
 
 ## 12. Fuera del MVP
 
@@ -226,7 +248,7 @@ El objetivo no es aumentar el tiempo de uso, sino mejorar la situación financie
 
 Sin fecha; primero se termina el MVP web.
 
-1. **PWA (recomendada, spec 011):** instalable desde el navegador con icono y pantalla completa, en Android y iPhone; poco trabajo y compatible con Vercel.
+1. **PWA (hecha, spec 011):** instalable desde el navegador con icono y pantalla completa, en Android y iPhone, sin uso sin conexión. Falta la prueba en teléfonos reales.
 2. **Envoltura nativa (Capacitor):** permite publicar en tiendas, pero Apple suele rechazar webs envueltas.
 3. **App nativa con Expo:** mejor experiencia, pero exige reescribir la interfaz y exponer una API (hoy se usan server actions, que sirven solo a la web). Los servicios ya están separados de la interfaz, así que se podrían exponer como route handlers. Solo si hacen falta widgets, notificaciones o uso sin conexión.
 

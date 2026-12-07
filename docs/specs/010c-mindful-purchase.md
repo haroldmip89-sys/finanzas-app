@@ -1,6 +1,6 @@
 # Compra consciente
 
-Estado: hecha (falta aplicar la migración 0005 a Neon)
+Estado: hecha (migración 0005 aplicada)
 
 ## Objetivo
 

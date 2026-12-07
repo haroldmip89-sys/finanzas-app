@@ -24,7 +24,7 @@ Reglas de estructura de carpetas, buenas prácticas y metodología de trabajo pa
    - `src/components/ui` — primitivos de shadcn/ui, sin lógica de negocio.
    - `src/components/shared` — componentes propios reutilizables entre módulos, sin lógica de dominio.
    - `src/modules/<domain>/components` — componentes específicos de ese dominio.
-   - `src/lib` — utilidades transversales (ej. `cn`, cliente de axios).
+   - `src/lib` — utilidades transversales (ej. `cn`, `money`, `dates`).
 
 ### Ejemplo de uso
 
@@ -57,7 +57,6 @@ src/
       empty-state.tsx         -> export function EmptyState()
   lib/
     utils.ts                  -> cn()
-    axios.ts                  -> cliente axios configurado
 ```
 
 Una página de `src/app` solo compone:
@@ -85,11 +84,11 @@ Aplicar **SOLID, DRY, KISS y YAGNI** en todo momento: al crear un componente de 
 
 ### SOLID
 
-- **S — Single Responsibility:** un componente renderiza, un hook gestiona estado/datos, un service hace llamadas externas, un schema valida. No mezclar responsabilidades (ej. un componente no debe hacer fetch directo con axios; eso vive en un service, consumido por un hook).
+- **S — Single Responsibility:** un componente renderiza, un hook gestiona estado/datos, un service hace llamadas externas, un schema valida. No mezclar responsabilidades (ej. un componente no debe llamar a una server action directamente; eso lo hace un hook).
 - **O — Open/Closed:** extender comportamiento mediante props, composición o nuevas variantes, no modificando el comportamiento interno de un componente/hook ya en uso por otras partes.
 - **L — Liskov Substitution:** si un componente o función reemplaza a otra en una misma interfaz/props, debe poder sustituirla sin romper a quien la consume.
 - **I — Interface Segregation:** props e interfaces de TypeScript específicas y mínimas; no forzar a un componente a recibir props que no usa.
-- **D — Dependency Inversion:** los componentes dependen de hooks/abstracciones (`useUsers()`), no directamente de `axios` o `fetch`. Los hooks dependen de services, no al revés.
+- **D — Dependency Inversion:** los componentes dependen de hooks/abstracciones (`useUsers()`), no directamente de las server actions o de `fetch`. Los hooks dependen de services, no al revés.
 
 ### DRY
 

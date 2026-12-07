@@ -48,6 +48,32 @@ Todas las tablas llevan `id` (uuid, default `gen_random_uuid()`), `user_id` (tex
 
 Único: (`user_id`, `category_id`, `month`).
 
+### avoided_purchases
+Compras que el usuario decidió no hacer o posponer (spec 010a). **No** son movimientos financieros: no tocan saldos, presupuestos ni dinero disponible.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `amount_cents` | bigint | `CHECK (amount_cents > 0)`; lo que habría costado |
+| `date` | date | día local en `America/Lima` |
+| `category_id` | uuid null | solo categorías de gasto propias (FK compuesta) |
+| `reason` | enum null | `not_needed`, `out_of_budget`, `can_wait`, `other` |
+| `status` | enum | `avoided` (suma en los totales) o `postponed` |
+| `remind_at` | timestamptz null | solo para pospuestas (compra consciente) |
+
+### goals y goal_contributions
+Metas de ahorro simples (spec 019). Solo un registro: sus aportes no mueven saldos.
+
+| Tabla | Campos principales | Notas |
+|---|---|---|
+| `goals` | `name` (1 a 60), `target_cents` (> 0), `target_date` null, `note` null, `status` | `status`: `active`, `achieved` (se recalcula con el avance) o `archived` (manual); único (`id`, `user_id`) |
+| `goal_contributions` | `goal_id`, `amount_cents` (≠ 0, negativo = retiro), `date`, `note` null | FK compuesta (`goal_id`, `user_id`) con `ON DELETE RESTRICT`: una meta con aportes se archiva, no se borra |
+
+### user_settings
+Una fila por usuario, creada al guardar por primera vez: umbral y pausa de la compra consciente (spec 010c). Sin fila se usan los valores por defecto.
+
+### entry_batches
+Claves de idempotencia del "resumen del día" (spec 018b): (`user_id`, `idempotency_key`) se inserta en la misma transacción que los movimientos, así un reintento no los duplica.
+
 ### transfers
 Mueve dinero entre dos cuentas del mismo usuario. No es ingreso ni gasto: no tiene categoría y no entra en los totales de ingresos, gastos ni presupuestos.
 
@@ -80,7 +106,8 @@ Gastado de un presupuesto: suma de los gastos de su categoría durante el mes, e
 | Dato | Dueño |
 |---|---|
 | Identidad, sesión, email, perfil | Clerk (la app solo guarda `user_id`) |
-| Cuentas, categorías, transacciones, presupuestos | Neon Postgres |
+| Cuentas, categorías, transacciones, transferencias, presupuestos, compras evitadas, metas, preferencias | Neon Postgres |
+| Preferencia de ocultar el saldo, tarjeta "Empieza aquí" oculta | El dispositivo (`localStorage`); no va a la base |
 
 No hay tabla `users` en el MVP; no se requieren webhooks de Clerk.
 
@@ -88,14 +115,24 @@ No hay tabla `users` en el MVP; no se requieren webhooks de Clerk.
 
 ```
 src/modules/
-  accounts/      -> depende de: db
-  categories/    -> depende de: db
-  transactions/  -> depende de: accounts, categories, db
-  budgets/       -> depende de: categories, transactions (lectura), db
-  dashboard/     -> depende de: transactions, budgets, accounts (solo lectura)
-  calibration/   -> depende de: accounts (saldo), categories (categoría de sistema), transactions (ajuste), db
-  settings/      -> depende de: (solo enlaces a otras páginas; sin datos propios)
-  quick-add/     -> depende de: transactions, transfers, accounts, categories (solo composición de UI)
+  accounts/          -> db
+  categories/        -> db
+  transactions/      -> accounts, categories, db
+  transfers/         -> accounts, db
+  budgets/           -> categories (guardia de categorías), db
+  calibration/       -> accounts, categories (categoría de sistema), transactions (ajuste), db
+  available-money/   -> accounts, budgets (solo lectura)
+  dashboard/         -> transactions, budgets, accounts (solo lectura)
+  avoided-purchases/ -> categories, db
+  mindful-purchase/  -> user_settings, avoided-purchases
+  daily-summary/     -> accounts, categories, transactions (guardado atómico), db
+  weekly-summary/    -> transactions, avoided-purchases (solo lectura), dashboard (funciones de cálculo)
+  goals/             -> db (sin relación con saldos)
+  getting-started/   -> accounts, budgets, transactions (solo lectura)
+  quick-add/         -> transactions, transfers, accounts, categories (composición de UI)
+  settings/          -> enlaces y la instalación de la app (sin datos propios)
+  shell/ landing/ auth/ -> composición de la interfaz (navegación, bienvenida, ingreso)
+src/components/shared/ -> piezas de interfaz usadas por más de un módulo (tarjetas, globos de ayuda, mascota, letras)
 src/db/          -> `client.ts` (Neon + Drizzle), `schema/*.table.ts` (una tabla por archivo) y `schema/enums.ts`; migraciones en `drizzle/`
 src/lib/         -> utilidades (`money.ts` para formato PEN, `dates.ts`, `auth.ts` con `requireUserId()`)
 ```

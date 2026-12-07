@@ -92,6 +92,8 @@ Si hace falta quitar o renombrar algo, se hace en dos despliegues: primero el c�
 - CSP (Content-Security-Policy): requiere la política específica de Clerk; se hará con dominio propio.
 - Exportación o borrado de datos de un usuario.
 - Retención de datos antiguos: no se borra nada automáticamente.
+- Páginas de privacidad y términos (la página de bienvenida aún no las enlaza).
+- Instancia de producción de Clerk: pide un dominio propio y migrar los `user_id`.
 
 ## 11. Instalar la app (PWA)
 

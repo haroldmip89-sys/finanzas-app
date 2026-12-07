@@ -20,7 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal finance app (single currency: **PEN**, soles) focused on spending control, avoiding impulse purchases and knowing how much money is really available to spend. Personal use first, multi-user by design (Clerk auth, every row scoped by `user_id`). Stack on top of this template: **Clerk** (auth) + **Neon Postgres** with **Drizzle ORM** (no Supabase) + Zod. Package manager: **npm**.
 
-The product guide is `docs/BRIEF.md` (v0.2): priorities, roadmap and execution order are there. Done so far: specs 001 to 006 (auth, theme/layout, DB, accounts/categories, transactions, transfers, quick actions). Next in order: 006b (navigation to 4 destinations + bottom sheet), 007 (balance calibration), 007a (credit cards), 008 (budgets), 009a (available-to-spend), 009 (dashboard), 010 (hardening/deploy), then the P1 specs. UI must be fully responsive (mobile-first, 360 px up) and use a **dark theme by default**, switchable dark ↔ light (`next-themes`; nothing in Neon/Clerk). Semantic tokens only, no hardcoded colors. In grids, items with long text need `min-w-0` so `truncate` works. Out of scope: multi-currency, bank integrations, native app, shared accounts.
+The product guide is `docs/BRIEF.md` (v0.3): what exists (§4), the roadmap (§10) and the open decisions (§11). All the specs of the roadmap are built; what is left is the user's review with a session, tests of the installed PWA on real phones, and the ideas listed as open in §11. The app is called **Yupi!** (repository `finanzas-app`). UI must be fully responsive (mobile-first, 360 px up) and use a **dark theme by default**, switchable dark ↔ light (`next-themes`; nothing in Neon/Clerk). Semantic tokens only, no hardcoded colors. In grids, items with long text need `min-w-0` so `truncate` works. Out of scope: multi-currency, bank integrations, native app, shared accounts.
 
 Key rules (details in `docs/architecture/system-design.md`):
 
@@ -31,23 +31,17 @@ Key rules (details in `docs/architecture/system-design.md`):
 
 Docs: `docs/BRIEF.md` (vision, scope, priorities, roadmap) · `docs/architecture/system-design.md` (entities, modules, data ownership) · `docs/SETUP.md` (code rules). Previous prototype `../app-finanzas` is a UI source to migrate from, not a code base.
 
-Status: specs 001 to 006 are implemented and verified; see `docs/BRIEF.md §4` for what exists and `§10` for the roadmap and execution order.
+Status: every spec of the roadmap is implemented and verified (lint, tests and build pass); see `docs/BRIEF.md §4` for what exists and `§10` for the roadmap. Brand, mascot and design decisions: `docs/design/yupi-brand.md`.
 
 ## Architecture
 
-App Router, TypeScript, Tailwind v4, `src/` layout. Several libraries are installed but not yet wired up.
+App Router, TypeScript, Tailwind v4, `src/` layout.
 
 - **Routing**: App Router under `src/app`. Path alias `@/*` → `./src/*` (see `tsconfig.json`).
 - **Styling**: Tailwind CSS v4 — there is no `tailwind.config.ts`; theme tokens (colors, radii, fonts) are defined in `src/app/globals.css` via `@theme inline` and CSS custom properties, with light/dark values under `:root` and `.dark`.
 - **UI components (shadcn)**: configured via `components.json` with style `base-nova`, which builds on **Base UI** (`@base-ui/react`), not Radix — keep that in mind when extending generated components or looking up primitive APIs. Generated components land in `src/components/ui`, shared helpers in `src/lib` (`cn` from the `cn` package is re-exported via `src/lib/utils.ts`). Aliases: `@/components`, `@/components/ui`, `@/lib`, `@/hooks`.
-- **Data/state libraries present but not yet integrated**:
-  - `axios` — no shared instance/client configured yet.
-  - `@tanstack/react-query` — no `QueryClientProvider` is set up in `src/app/layout.tsx` yet; add one before using query hooks.
-  - `@tanstack/react-table` — v9 (current major), headless table logic only; pair with shadcn `table`/`input` components for UI.
-  - `zustand` — no stores exist yet.
-  - `zod` — no schemas exist yet.
-
-When adding any of the above, prefer wiring minimal, idiomatic setup (e.g. a single `QueryClientProvider` in the root layout, one `src/lib/axios.ts` client) rather than scaffolding abstractions ahead of actual usage.
+- **Data and state**: server data goes through **TanStack Query** (one `QueryProvider` in `src/components/shared`, keys in `src/lib/query-keys.ts` and in each module's hooks); the server is reached with Server Actions, not an HTTP client. Input is validated with **Zod** at the server boundary and in forms (`react-hook-form`). Per-device preferences (hide balance, hidden hint cards) use `localStorage` through `useSyncExternalStore`; nothing else is kept on the client.
+- Dependencies are added only when justified and in their own commit; `package.json` and `package-lock.json` always change together.
 
 ## Project rules: `docs/SETUP.md`
 

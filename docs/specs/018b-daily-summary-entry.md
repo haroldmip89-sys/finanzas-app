@@ -1,6 +1,6 @@
 # Registro resumido del día por cuenta
 
-Estado: hecha (falta aplicar la migración 0006 a Neon y la prueba en vivo)
+Estado: hecha (migración 0006 aplicada; falta tu prueba con sesión)
 
 ## Objetivo
 
