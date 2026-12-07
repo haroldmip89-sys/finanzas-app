@@ -1,5 +1,9 @@
 export const LANDING_TEXTS = {
   brandName: "Yupi!",
+  consentBefore: "Al crear una cuenta aceptas la",
+  consentPrivacy: "política de privacidad",
+  consentJoin: "y las",
+  consentTerms: "condiciones del servicio",
   heroTitleHighlight: "Sabe cuánto",
   heroTitleRest: "puedes gastar de verdad",
   heroDescription:

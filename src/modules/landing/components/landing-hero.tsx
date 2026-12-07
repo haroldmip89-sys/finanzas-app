@@ -17,7 +17,7 @@ export function LandingHero() {
         <div className="space-y-5 text-center md:text-left">
           <h1
             id="landing-title"
-            className="text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] text-balance sm:text-5xl"
+            className="font-display text-4xl leading-[1.1] font-bold tracking-[-0.01em] text-balance sm:text-5xl"
           >
             <span className="text-success">{LANDING_TEXTS.heroTitleHighlight}</span>{" "}
             {LANDING_TEXTS.heroTitleRest}
@@ -33,6 +33,17 @@ export function LandingHero() {
               {LANDING_TEXTS.signIn}
             </Link>
           </div>
+          <p className="mx-auto max-w-xs text-xs text-muted-foreground sm:max-w-none md:mx-0">
+            {LANDING_TEXTS.consentBefore}{" "}
+            <Link href="/privacy" className="font-semibold underline underline-offset-2 hover:text-foreground">
+              {LANDING_TEXTS.consentPrivacy}
+            </Link>{" "}
+            {LANDING_TEXTS.consentJoin}{" "}
+            <Link href="/terms" className="font-semibold underline underline-offset-2 hover:text-foreground">
+              {LANDING_TEXTS.consentTerms}
+            </Link>
+            .
+          </p>
         </div>
 
         <div className="order-first flex justify-center md:order-last">

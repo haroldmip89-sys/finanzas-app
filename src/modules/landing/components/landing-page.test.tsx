@@ -151,4 +151,21 @@ describe("LandingPage", () => {
     expect(within(legal).getByRole("link", { name: "Política de privacidad" })).toHaveAttribute("href", "/privacy");
     expect(within(legal).getByRole("link", { name: "Condiciones del servicio" })).toHaveAttribute("href", "/terms");
   });
+
+  it("tells the person that creating an account accepts the policy and the terms, with links, in the hero", () => {
+    render(<LandingPage />);
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;
+
+    expect(within(hero).getByText(/Al crear una cuenta aceptas la/)).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: "política de privacidad" })).toHaveAttribute("href", "/privacy");
+    expect(within(hero).getByRole("link", { name: "condiciones del servicio" })).toHaveAttribute("href", "/terms");
+  });
+
+  it("shows the account deleted notice only when asked to", () => {
+    const { rerender } = render(<LandingPage />);
+    expect(screen.queryByText(/Tu cuenta fue eliminada/)).not.toBeInTheDocument();
+
+    rerender(<LandingPage accountDeleted />);
+    expect(screen.getByRole("status")).toHaveTextContent("Tu cuenta fue eliminada");
+  });
 });

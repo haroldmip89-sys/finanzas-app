@@ -101,7 +101,13 @@ Si hace falta quitar o renombrar algo, se hace en dos despliegues: primero el c�
 - Google (pantalla de consentimiento → Branding): página principal `https://yupi-app-eight.vercel.app`, política `https://yupi-app-eight.vercel.app/privacy` y condiciones `https://yupi-app-eight.vercel.app/terms`; en dominios autorizados, `yupi-app-eight.vercel.app` (si lo rechaza, `vercel.app`). Con eso se habilita "Publicar aplicación".
 - El texto es una base, no asesoría legal; conviene que lo revise alguien antes de abrir la app al público. La fecha de actualización está en `src/modules/legal/constants/legal.ts`.
 
-## 12. Instalar la app (PWA)
+## 12. Eliminar cuenta (spec 026)
+
+- Ajustes → "Eliminar mi cuenta" (zona de peligro) borra, en una transacción, todos los datos de la persona en Neon y después su usuario en Clerk (`users.deleteUser`, con la `CLERK_SECRET_KEY` del servidor). Pide escribir `ELIMINAR`.
+- Si Clerk falla, los datos ya no existen y la persona puede reintentar. Quien se registre de nuevo con el mismo correo o con Google recibe otro `userId` y empieza vacío.
+- Al añadir una tabla con `user_id` hay que sumarla a `USER_DATA_TABLES` (`account-deletion.service.ts`); un test lo comprueba.
+
+## 13. Instalar la app (PWA)
 
 Yupi! se puede instalar desde el navegador (spec 011). No usa service worker: no guarda datos en el teléfono y se actualiza sola con cada despliegue, como abrir la web.
 

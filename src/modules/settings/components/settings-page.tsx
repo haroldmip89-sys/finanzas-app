@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/shared/page-header";
+import { DeleteAccountSection } from "@/modules/account-deletion/components/delete-account-section";
 
 import { settingsItems } from "../settings-items";
 import { InstallAppCard } from "./install-app-card";
@@ -32,6 +33,7 @@ export function SettingsPage() {
           </li>
         ))}
       </ul>
+      <DeleteAccountSection />
     </div>
   );
 }

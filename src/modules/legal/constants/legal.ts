@@ -68,9 +68,9 @@ export const PRIVACY: LegalDocument = {
     },
     {
       id: "derechos",
-      title: "Tus derechos y cómo borrar tus datos",
+      title: "Tus derechos y cómo borrar tu cuenta",
       paragraphs: [
-        "Puedes pedir ver, corregir o borrar tus datos cuando quieras. Si pides borrarlos, eliminamos tu cuenta y todo lo que registraste.",
+        "Puedes borrar tu cuenta tú mismo desde Ajustes → Eliminar mi cuenta: se borra todo lo que registraste y tu acceso, y no se puede deshacer. Después puedes crear una cuenta nueva con el mismo correo o con Google. También puedes pedir ver o corregir tus datos. Copias técnicas internas de nuestros proveedores pueden conservarse durante un tiempo limitado.",
       ],
       withContact: true,
     },
