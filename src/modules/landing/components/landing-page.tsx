@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { LANDING_TEXTS } from "../constants/landing";
 import { LandingFeatures } from "./landing-features";
 import { LandingHero } from "./landing-hero";
-import { LandingPreview } from "./landing-preview";
+import { LandingExamples } from "./landing-examples";
 
 /** Public page for someone who is not signed in: what Yupi! is and how to start. */
 export function LandingPage() {
@@ -16,7 +16,7 @@ export function LandingPage() {
       </div>
       <main>
         <LandingHero />
-        <LandingPreview />
+        <LandingExamples />
         <LandingFeatures />
       </main>
       <footer className="flex items-center justify-center gap-1.5 px-4 pt-6 pb-10 text-[13px] text-muted-foreground">

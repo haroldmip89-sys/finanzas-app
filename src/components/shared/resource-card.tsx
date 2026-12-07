@@ -82,7 +82,7 @@ export function ResourceCard({
       ) : (
         <div className="flex min-w-0 flex-1 items-center gap-3">{body}</div>
       )}
-      <ActionsMenu actions={actions} label={menuLabel} />
+      {actions.length > 0 && <ActionsMenu actions={actions} label={menuLabel} />}
     </li>
   );
 }

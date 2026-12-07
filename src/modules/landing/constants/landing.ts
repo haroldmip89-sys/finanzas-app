@@ -1,26 +1,19 @@
 export const LANDING_TEXTS = {
   brandName: "Yupi!",
-  heroTitle: "Sabe cuánto puedes gastar de verdad",
+  heroTitleHighlight: "Sabe cuánto",
+  heroTitleRest: "puedes gastar de verdad",
   heroDescription:
     "Yupi! te ayuda a controlar tus ingresos, gastos y presupuestos en soles, y a evitar las compras impulsivas, sin complicarte.",
   signIn: "Iniciar sesión",
   signUp: "Crear cuenta",
   heroImageAlt:
     "Yupi, el cerdito de la app, celebrando junto a una pila de monedas y un teléfono con tus finanzas.",
-  previewTitle: "Así se ve tu dinero disponible",
-  previewExampleBadge: "Ejemplo",
-  previewLabel: "Dinero disponible",
-  previewEstimate: "Estimado",
-  previewBudget: "Pendiente en presupuestos",
+  moneyTitle: "Así se ve tu dinero disponible",
+  balanceTitle: "Tu balance y tus movimientos, día a día",
+  exampleNote: "Cifras de ejemplo, no son datos reales.",
   featuresTitle: "Todo lo que necesitas, sin ruido",
   footer: "Yupi - Todos los derechos reservados",
   footerCopyright: "Copyright",
-} as const;
-
-/** Example figures of the preview card: they are not anyone's real data. */
-export const LANDING_PREVIEW_EXAMPLE = {
-  availableCents: 125000,
-  budgetPendingCents: 72000,
 } as const;
 
 export const LANDING_FEATURES = [

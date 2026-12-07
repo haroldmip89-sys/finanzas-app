@@ -8,10 +8,11 @@ import type { TransactionListItem } from "../types/transaction.types";
 
 type TransactionRowProps = {
   transaction: TransactionListItem;
-  onEdit: (transaction: TransactionListItem) => void;
-  onDelete: (transaction: TransactionListItem) => void;
+  /** Without the three handlers the row only shows (no menu, no detail). */
+  onEdit?: (transaction: TransactionListItem) => void;
+  onDelete?: (transaction: TransactionListItem) => void;
   /** Opens the detail of the transaction. */
-  onSelect: (transaction: TransactionListItem) => void;
+  onSelect?: (transaction: TransactionListItem) => void;
 };
 
 /** Tint of the icon tile: green for an income, neutral for a balance adjustment, the brand colour for an expense. */
@@ -26,10 +27,12 @@ export function TransactionRow({ transaction, onEdit, onDelete, onSelect }: Tran
 
   // Balance adjustments cannot be edited (delete it and calibrate again).
   const actions: ResourceAction[] = [
-    ...(transaction.isAdjustment
+    ...(transaction.isAdjustment || !onEdit
       ? []
       : [{ label: "Editar", onSelect: () => onEdit(transaction) }]),
-    { label: "Eliminar", onSelect: () => onDelete(transaction), destructive: true },
+    ...(onDelete
+      ? [{ label: "Eliminar", onSelect: () => onDelete(transaction), destructive: true }]
+      : []),
   ];
 
   return (
@@ -45,7 +48,7 @@ export function TransactionRow({ transaction, onEdit, onDelete, onSelect }: Tran
         </span>
       }
       actions={actions}
-      onSelect={() => onSelect(transaction)}
+      onSelect={onSelect ? () => onSelect(transaction) : undefined}
       selectLabel={`Ver detalle de ${transaction.categoryName} del ${formatDate(transaction.date)}`}
       menuLabel={`Acciones de ${transaction.categoryName} del ${formatDate(transaction.date)}`}
     />

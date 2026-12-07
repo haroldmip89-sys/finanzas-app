@@ -12,13 +12,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
 
-import { signedPen } from "../transactions-grouping";
 
 import { useTransactionsManager } from "../hooks/use-transactions-manager";
 import { TransactionFilters } from "./transaction-filters";
 import { TransactionDetailDialog } from "./transaction-detail-dialog";
 import { TransactionFormDialog } from "./transaction-form-dialog";
-import { TransactionRow } from "./transaction-row";
+import { TransactionDayList } from "./transaction-day-list";
 import { TransactionsSummary } from "./transactions-summary";
 
 export function TransactionsPage() {
@@ -83,29 +82,13 @@ export function TransactionsPage() {
         />
       ) : (
         <div className="space-y-4">
-          <div className="space-y-5" aria-busy={m.isFetching}>
-            {m.groups.map((group) => (
-              <section key={group.date} aria-label={group.label} className="space-y-2">
-                <div className="flex items-baseline justify-between gap-3 px-1">
-                  <h2 className="text-[15px] font-semibold">{group.label}</h2>
-                  <span className="text-[13px] font-semibold text-muted-foreground tabular-nums">
-                    {signedPen(group.netCents)}
-                  </span>
-                </div>
-                <ul className="space-y-3">
-                  {group.items.map((transaction) => (
-                    <TransactionRow
-                      key={transaction.id}
-                      transaction={transaction}
-                      onEdit={m.openEdit}
-                      onDelete={m.askDelete}
-                      onSelect={m.openDetail}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+          <TransactionDayList
+            groups={m.groups}
+            busy={m.isFetching}
+            onEdit={m.openEdit}
+            onDelete={m.askDelete}
+            onSelect={m.openDetail}
+          />
           <PaginationNav
             page={m.page}
             totalPages={m.totalPages}

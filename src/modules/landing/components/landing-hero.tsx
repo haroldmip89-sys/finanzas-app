@@ -19,7 +19,8 @@ export function LandingHero() {
             id="landing-title"
             className="text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] text-balance sm:text-5xl"
           >
-            {LANDING_TEXTS.heroTitle}
+            <span className="text-success">{LANDING_TEXTS.heroTitleHighlight}</span>{" "}
+            {LANDING_TEXTS.heroTitleRest}
           </h1>
           <p className="mx-auto max-w-md text-base text-muted-foreground md:mx-0 md:text-lg">
             {LANDING_TEXTS.heroDescription}
@@ -42,7 +43,7 @@ export function LandingHero() {
             height={1024}
             priority
             sizes="(min-width: 768px) 420px, 220px"
-            className="h-auto w-[220px] drop-shadow-[0_18px_40px_color-mix(in_oklab,var(--primary)_55%,transparent)] md:w-[420px]"
+            className="fx-pulse h-auto w-[220px] drop-shadow-[0_18px_40px_color-mix(in_oklab,var(--primary)_55%,transparent)] md:w-[420px]"
           />
         </div>
       </div>

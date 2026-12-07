@@ -228,3 +228,11 @@ Teclado numérico propio, cambios de datos, de filtros o de la hoja de detalle, 
 - El botón "Crear cuenta" del hero lleva el brillo diagonal (`fx-shine`).
 - La maqueta de ejemplo ya muestra un presupuesto ("Pendiente en presupuestos S/ 720.00"), como la tarjeta real, en vez de "Sin asignar".
 - Pie: icono de copyright y "Yupi - Todos los derechos reservados".
+
+### Ajuste posterior 2 de 018c-2 (diciembre 2026)
+
+- **Las tarjetas de ejemplo son las reales:** se separó la vista de la tarjeta de dinero disponible (`AvailableMoneyPanel`, recibe las cifras ya calculadas) de su contenedor con datos (`AvailableMoneyCard`), y la lista de movimientos por día (`TransactionDayList`, con filas de solo lectura si no hay acciones). La página de inicio usa esas mismas piezas y `TransactionsSummary`, con cifras de ejemplo que pasan por las mismas funciones (`computeAvailableMoney`, `computeBudgetAllocation`, `groupByDay`). Por eso la tarjeta tiene el globo de "Estimado", el ojo, "¿Cómo se calculó?" y el borde que gira.
+- **Excepción a D8:** la página de inicio importa esos componentes de sus módulos a propósito, para mostrar la app real. Se acepta mientras sean la fuente única.
+- Nueva sección con el balance y sus movimientos de ejemplo (hoy y ayer).
+- Animación al bajar: `fx-scroll-reveal` (animaciones por scroll del navegador; donde no existen, todo se ve desde el inicio; se apaga con movimiento reducido).
+- Pulso lento en la imagen del hero (`fx-pulse`) y "Sabe cuánto" en verde (`text-success`).
