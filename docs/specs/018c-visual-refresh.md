@@ -1,6 +1,6 @@
 # Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
-Estado: aprobadas 018c-1 (hecha), 018c-2 (hecha) y 018c-3 (efectos, confetti y transición del menú); 018c-4 sigue en borrador
+Estado: 018c-1, 018c-2 y 018c-3 hechas; 018c-4 detallada, por aprobar
 
 ## Objetivo
 
@@ -164,3 +164,53 @@ Tras revisar el icono actual (cerdito rosa con brillo suave, mejillas sonrosadas
 - Confetti: `canvas-confetti` (dependencia en commit aparte), cargado solo al usarlo, con los colores de la marca, sin movimiento si se pide menos y sin afectar a la acción. Se lanza solo al **crear** un presupuesto, no al editarlo.
 - Transición lateral: `PageTransition` desliza la página entrante hacia el lado del destino del menú (derecha al ir hacia Ajustes, izquierda al volver) y solo hace fundido dentro de un mismo destino. Sin View Transitions API: no necesita configuración y no interfiere con las hojas.
 - Decididos fuera de esta parte: contador animado de cifras (un saldo no debe mostrar números intermedios falsos), confetti al cumplir un presupuesto al cierre del mes (necesita lógica de cierre propia), check animado al guardar un movimiento y animar los filtros.
+
+## Detalle de 018c-4 — Movimientos y formularios (borrador, por aprobar)
+
+La captura local de Zieflow (no se sube al repositorio) muestra tres pantallas: **inicio** con saludo, tarjeta de balance con ingresos y gastos, aviso de resumen y lista de movimientos recientes con un icono en recuadro de color; **nuevo gasto** con una cuadrícula de categorías con icono (la elegida resaltada), el monto grande sobre una barra oscura con teclado numérico propio y "Guardar" arriba; y **detalle** con los movimientos agrupados por día bajo una cabecera de fecha. Se toma solo la composición, no el diseño.
+
+### Qué se toma y qué no
+
+| De la captura | Qué se hace en Yupi |
+|---|---|
+| Movimientos agrupados por día con cabecera de fecha | **Sí.** La lista se agrupa por día ("Hoy", "Ayer", "5 dic") con el total del día en la cabecera |
+| Icono de categoría en recuadro de color | **Sí.** Recuadro teñido con tokens: ingresos con `income`, gastos con `primary`; los ajustes de saldo, neutro |
+| Cuadrícula de categorías con icono arriba y nombre abajo, la elegida resaltada | **Sí.** `CategoryChips` pasa de botones en 2 columnas a recuadros en 3 columnas (icono sobre nombre), más el recuadro "Más…" |
+| Monto grande y centrado | **Sí.** El campo de monto del formulario de transacción sube a tamaño grande con el prefijo "S/", sin cambiar su lógica |
+| Teclado numérico propio | **No** (recomendado): el teclado numérico nativo del teléfono ya cubre el caso (`inputMode="decimal"`), y uno propio añade lógica y problemas de accesibilidad |
+| Aviso "revisa tu resumen" en el inicio | **No:** ya existe la tarjeta "Resumen de la semana" |
+| Saludo con avatar | **Ya hecho** (spec 018d, cabecera móvil) |
+
+### Alcance
+
+- `TransactionsPage`: lista agrupada por día con cabecera (fecha en texto y total neto del día); la paginación y los filtros actuales se mantienen, y el agrupado se hace dentro de la página mostrada.
+- `TransactionRow`: recuadro de color en el icono; el subtítulo deja de repetir la fecha (la da la cabecera) y muestra la cuenta.
+- `CategoryChips` en cuadrícula de 3 columnas con icono sobre nombre.
+- Formulario de nueva transacción: monto grande centrado; mismos campos, mismo flujo y mismas validaciones. El formulario de transferencia recibe el mismo monto grande.
+- Función pura de agrupado por día (`groupByDay`) con su test, hooks para la lógica y constantes para los textos ("Hoy", "Ayer").
+
+### Fuera de alcance
+
+Teclado numérico propio, cambios de datos, de filtros o de la hoja de detalle, y cualquier lógica financiera.
+
+### Criterios de aceptación
+
+- AC1: Movimientos se agrupa por día, con "Hoy" y "Ayer" en texto, y el total neto del día en la cabecera; los ajustes de saldo y las transferencias no entran en ese total.
+- AC2: cada fila muestra su icono en recuadro con el color del tipo, y el importe sigue yendo con signo y no solo con color.
+- AC3: las categorías del formulario se ven en 3 columnas con la elegida resaltada, accesibles como grupo de opciones con teclado.
+- AC4: el monto del formulario es grande, centrado y sigue aceptando solo dígitos y hasta 2 decimales.
+- AC5: se ve bien a 360, 768 y 1280 px, en claro y oscuro, sin scroll horizontal y con objetivos táctiles de 44 px.
+- AC6: `npm run lint`, `npm run test` y `npm run build` pasan; los tests existentes cambian solo donde cambia el texto o la estructura visible.
+
+### Tests requeridos
+
+- `groupByDay`: agrupa por fecha, orden descendente, "Hoy" y "Ayer" con la fecha de Lima, total neto por día, excluye ajustes y transferencias del total.
+- Lista: cabeceras por día, filas dentro de su grupo, estado vacío y paginación intactos.
+- `CategoryChips`: selección, grupo de opciones, "Más…".
+- Formulario: el monto grande sigue filtrando caracteres; el flujo de guardado no cambia.
+
+### Decisiones por aprobar
+
+1. Agrupar por día con total (recomendado).
+2. Sin teclado numérico propio (recomendado).
+3. Cuadrícula de categorías en 3 columnas (recomendado).

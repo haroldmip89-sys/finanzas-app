@@ -187,7 +187,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 9 | 010a | Compras impulsivas evitadas | P1 | Hecha |
 | 10 | 010c | Compra consciente | P1 | Hecha (falta aplicar la migración 0005) |
 | 11 | 010b | Resumen financiero semanal (página `/weekly`; en vez de la evolución del dinero disponible, que no se guarda, muestra el resultado neto) | P1 | Hecha (falta tu revisión con sesión) |
-| 12 | 011 | PWA | — | Pospuesta |
+| 12 | 011 | PWA | — | Borrador (por aprobar) |
 | 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
 | 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (falta aplicar la migración 0006) |
 | 14b | 018d | Globos de ayuda, ojo en Cuentas, destino "Ahorros" (antes Cuentas) y saludo en la cabecera | P1 | Hecha (falta tu revisión con sesión) |
