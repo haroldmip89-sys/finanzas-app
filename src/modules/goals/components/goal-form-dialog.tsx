@@ -31,7 +31,7 @@ function GoalForm({ goal, onClose }: GoalFormProps) {
   return (
     <form onSubmit={g.onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>{g.isEditing ? GOAL_FORM_TEXTS.editTitle : GOAL_FORM_TEXTS.createTitle}</DialogTitle>
+        <DialogTitle pose="celebrating">{g.isEditing ? GOAL_FORM_TEXTS.editTitle : GOAL_FORM_TEXTS.createTitle}</DialogTitle>
         <DialogDescription>{GOAL_FORM_TEXTS.description}</DialogDescription>
       </DialogHeader>
 

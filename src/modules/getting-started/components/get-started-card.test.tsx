@@ -76,7 +76,7 @@ describe("GetStartedCard", () => {
 
     expect(card).toHaveTextContent("2 de 3 pasos");
     expect(card).toHaveTextContent("Asigna tu presupuesto del mes");
-    expect(screen.getByRole("link", { name: "Ir a Presupuestos" })).toHaveAttribute("href", "/analysis");
+    expect(screen.getByRole("link", { name: "Ir a Presupuestos" })).toHaveAttribute("href", "/budgets");
   });
 
   it("is not there once the accounts and the budget are done", async () => {

@@ -262,7 +262,7 @@ describe("DashboardPage", () => {
     renderPage();
 
     expect(await screen.findByText(/62 % de S\/\s2,000\.00 · Holgado/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver presupuestos" })).toHaveAttribute("href", "/analysis");
+    expect(screen.getByRole("link", { name: "Ver presupuestos" })).toHaveAttribute("href", "/budgets");
   });
 
   it("states an exceeded budget in words", async () => {
@@ -293,7 +293,7 @@ describe("DashboardPage", () => {
     });
     renderPage();
 
-    expect(await screen.findByRole("link", { name: "Crear presupuesto" })).toHaveAttribute("href", "/analysis");
+    expect(await screen.findByRole("link", { name: "Crear presupuesto" })).toHaveAttribute("href", "/budgets");
   });
 
   it("marks balance adjustments and shows income with a plus sign", async () => {

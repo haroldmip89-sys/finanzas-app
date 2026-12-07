@@ -11,11 +11,18 @@ describe("SavingsTabs", () => {
     pathname.value = "/accounts";
   });
 
-  it("links to accounts and goals", () => {
+  it("links to accounts, budgets and goals", () => {
     render(<SavingsTabs />);
 
     expect(screen.getByRole("link", { name: "Cuentas" })).toHaveAttribute("href", "/accounts");
+    expect(screen.getByRole("link", { name: "Presupuestos" })).toHaveAttribute("href", "/budgets");
     expect(screen.getByRole("link", { name: "Metas" })).toHaveAttribute("href", "/goals");
+  });
+
+  it("puts Presupuestos second, before Metas", () => {
+    render(<SavingsTabs />);
+
+    expect(screen.getAllByRole("link").map((l) => l.textContent)).toEqual(["Cuentas", "Presupuestos", "Metas"]);
   });
 
   it("marks the accounts tab on /accounts and the goals tab on /goals", () => {

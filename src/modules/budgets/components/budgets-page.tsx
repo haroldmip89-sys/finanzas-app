@@ -46,7 +46,7 @@ export function BudgetsPage() {
     <div className="space-y-6">
       <PageHeader
         pose="happy"
-        title="Análisis"
+        title="Presupuestos"
         description="Tus presupuestos del mes."
         action={createButton}
       />

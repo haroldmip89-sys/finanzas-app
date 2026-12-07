@@ -17,14 +17,15 @@ function renderTitle(pose?: "happy") {
 }
 
 describe("DialogTitle with a mascot", () => {
-  it("draws a small, still and decorative mascot next to the title when it has a pose", () => {
+  it("draws a small, animated and decorative mascot to the right of the title when it has a pose", () => {
     renderTitle("happy");
 
     const title = screen.getByRole("heading", { name: "Nueva transacción" });
     const mascot = title.querySelector("svg");
     expect(mascot).toHaveAttribute("data-pose", "happy");
     expect(mascot).toHaveAttribute("aria-hidden", "true");
-    expect(mascot).not.toHaveClass("mascot-animated");
+    expect(mascot).toHaveClass("mascot-animated");
+    expect(title.firstElementChild?.nextElementSibling).toBe(mascot);
   });
 
   it("draws nothing without a pose", () => {

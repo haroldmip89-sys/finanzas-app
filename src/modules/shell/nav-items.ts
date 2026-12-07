@@ -1,5 +1,4 @@
 import {
-  ChartNoAxesColumn,
   LayoutDashboard,
   PiggyBank,
   Receipt,
@@ -17,10 +16,9 @@ export type NavItem = {
 
 // Cada spec agrega aquí su destino cuando exista.
 export const navItems: NavItem[] = [
-  { href: "/dashboard", label: "Inicio", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Inicio", icon: LayoutDashboard, matches: ["/weekly"] },
   { href: "/transactions", label: "Movimientos", icon: Receipt, matches: ["/transfers"] },
-  { href: "/accounts", label: "Ahorros", icon: PiggyBank, matches: ["/goals"] },
-  { href: "/analysis", label: "Análisis", icon: ChartNoAxesColumn },
+  { href: "/accounts", label: "Ahorros", icon: PiggyBank, matches: ["/budgets", "/goals"] },
 ];
 
 // Ajustes: quinta posición de la barra inferior y pie del menú lateral.
@@ -28,10 +26,10 @@ export const settingsItem: NavItem = {
   href: "/settings",
   label: "Ajustes",
   icon: Settings,
-  matches: ["/categories", "/avoided", "/mindful", "/weekly", "/guide"],
+  matches: ["/categories", "/avoided", "/mindful", "/guide"],
 };
 
-// Barra inferior (móvil): Presupuestos se alcanza desde Inicio y el menú lateral.
+// Barra inferior (móvil): Presupuestos es una pestaña de Ahorros.
 export const bottomNavItems: NavItem[] = [navItems[0], navItems[1], navItems[2], settingsItem];
 
 export function isActive(pathname: string, href: string): boolean {

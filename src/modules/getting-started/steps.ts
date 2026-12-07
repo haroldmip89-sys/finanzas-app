@@ -45,7 +45,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     title: "Asigna tu presupuesto del mes",
     summary: "Cuánto piensas gastar en cada categoría.",
     detail: "Con tu presupuesto, Yupi! te dice cuánto te queda por gastar sin pasarte. Con esto ya está lista.",
-    href: "/analysis",
+    href: "/budgets",
     action: "Ir a Presupuestos",
     tracked: true,
   },

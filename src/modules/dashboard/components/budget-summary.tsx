@@ -40,7 +40,7 @@ export function BudgetSummary() {
         <p className="text-sm text-muted-foreground">
           Aún no tienes presupuestos este mes. Ponle un límite a tus categorías para saber cuánto te queda.
         </p>
-        <Link href="/analysis" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/budgets" className={buttonVariants({ variant: "outline" })}>
           Crear presupuesto
         </Link>
       </DashboardSection>
@@ -55,7 +55,7 @@ export function BudgetSummary() {
     <DashboardSection
       title="Presupuesto restante"
       aside={
-        <Link href="/analysis" className="text-sm font-semibold text-primary">
+        <Link href="/budgets" className="text-sm font-semibold text-primary">
           Ver presupuestos
         </Link>
       }

@@ -1,4 +1,4 @@
-import { CalendarDays, Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -9,12 +9,6 @@ export type SettingsItem = {
 
 // Future settings (reserves, planning period, mindful purchase) are added here.
 export const settingsItems: SettingsItem[] = [
-  {
-    href: "/weekly",
-    title: "Resumen semanal",
-    description: "Cómo te fue esta semana.",
-    icon: CalendarDays,
-  },
   {
     href: "/guide",
     title: "Primeros pasos",

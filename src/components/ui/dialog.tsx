@@ -131,7 +131,7 @@ function DialogFooter({
   )
 }
 
-/** Size (px) of the small decorative mascot next to a title. */
+/** Size (px) of the small decorative mascot to the right of a title. */
 const TITLE_MASCOT_SIZE = 28
 
 function DialogTitle({
@@ -150,8 +150,9 @@ function DialogTitle({
       )}
       {...props}
     >
-      {pose && <Mascot pose={pose} size={TITLE_MASCOT_SIZE} />}
       {pose ? <span className="min-w-0">{children}</span> : children}
+      {/* To the right of the title, so the title does not move; the close button stays where it is. */}
+      {pose && <Mascot pose={pose} size={TITLE_MASCOT_SIZE} animated />}
     </DialogPrimitive.Title>
   )
 }

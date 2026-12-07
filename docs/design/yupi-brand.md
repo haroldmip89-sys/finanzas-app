@@ -17,12 +17,12 @@ Decisiones de identidad de la spec 018c-1. El Artifact "Marca Yupi" muestra las 
 | Pose | Dónde se usa |
 |---|---|
 | Feliz | Cabecera de Inicio, Presupuestos y Resumen semanal; títulos de nueva transacción, transferencia, calibrar saldo y presupuesto del mes |
-| Celebrando | Cabecera de Metas y Compras evitadas; títulos del resumen del día y de compra evitada; guía de primeros pasos; confeti al crear un presupuesto |
+| Celebrando | Cabecera de Metas y Compras evitadas; títulos del resumen del día, de compra evitada y de Nueva meta / aporte; guía de primeros pasos; confeti al crear un presupuesto |
 | Pensando | Dentro de los globos de información (`InfoTip`) |
 | Preocupada | Aviso de compra grande (cuando el gasto supera el límite de Compra consciente) |
 | Durmiendo | Todos los estados vacíos (`EmptyState`) |
 
-Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px en títulos de diálogo. El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
+Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px a la derecha de los títulos de diálogo (el único tamaño pequeño que se anima, con `animated`; así el título no se mueve y la X de cerrar queda donde está). El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
 
 ## Animaciones y efectos
 
@@ -30,7 +30,7 @@ Todo se apaga con `prefers-reduced-motion` (regla global en `globals.css`) y usa
 
 ### El cerdito (`.mascot-animated`)
 
-Se anima solo desde 40 px (`MASCOT_ANIMATION_MIN_SIZE`); por debajo queda quieto. Es CSS puro sobre las partes `data-part`.
+Se anima desde 40 px (`MASCOT_ANIMATION_MIN_SIZE`); por debajo queda quieto, salvo con la prop `animated` (títulos de diálogo). Es CSS puro sobre las partes `data-part`.
 
 | Pose | Qué se mueve |
 |---|---|

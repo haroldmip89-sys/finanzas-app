@@ -23,6 +23,8 @@ type MascotProps = {
   pose?: MascotPose;
   /** Width and height in pixels. */
   size?: number;
+  /** Animate even below the minimum size (e.g. the small mascot of a dialog title). */
+  animated?: boolean;
   /** Accessible name when the mascot says something; without it the drawing is decorative. */
   label?: string;
   className?: string;
@@ -210,9 +212,9 @@ function Extras({ pose }: { pose: MascotPose }) {
 
 /**
  * Yupi, the pink pig of the app, in five poses. Pure SVG made of separate parts
- * (`data-part`) so `globals.css` animates them (`.mascot-animated`, only from 40 px up). Decorative unless it has a label.
+ * (`data-part`) so `globals.css` animates them (`.mascot-animated`, only from 40 px up, or when `animated`). Decorative unless it has a label.
  */
-export function Mascot({ pose = "happy", size = 120, label, className }: MascotProps) {
+export function Mascot({ pose = "happy", size = 120, animated, label, className }: MascotProps) {
   const id = useId();
   const headFill = `${id}-head`;
   const bodyFill = `${id}-body`;
@@ -227,7 +229,7 @@ export function Mascot({ pose = "happy", size = 120, label, className }: MascotP
       aria-label={label}
       aria-hidden={label ? undefined : true}
       data-pose={pose}
-      className={cn("shrink-0", size >= MASCOT_ANIMATION_MIN_SIZE && "mascot-animated", className)}
+      className={cn("shrink-0", (animated ?? size >= MASCOT_ANIMATION_MIN_SIZE) && "mascot-animated", className)}
     >
       <defs>
         <linearGradient id={headFill} x1="0" y1="0" x2="0" y2="1">

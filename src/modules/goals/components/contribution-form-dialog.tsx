@@ -37,7 +37,7 @@ function ContributionForm({ goal, contribution, onClose }: ContributionFormProps
   return (
     <form onSubmit={c.onSubmit} noValidate className="space-y-4">
       <DialogHeader>
-        <DialogTitle>
+        <DialogTitle pose="celebrating">
           {c.isEditing ? CONTRIBUTION_FORM_TEXTS.editTitle : CONTRIBUTION_FORM_TEXTS.addTitle}
         </DialogTitle>
         <DialogDescription>

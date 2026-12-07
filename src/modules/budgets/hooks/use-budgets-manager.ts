@@ -15,7 +15,7 @@ type FormState =
   | { mode: "create"; presetCategoryId?: string }
   | { mode: "edit"; budget: BudgetListItem };
 
-/** All UI state and handlers of the budgets (Análisis) page. */
+/** All UI state and handlers of the budgets page. */
 export function useBudgetsManager() {
   const [month, setMonth] = useState(() => currentMonthKey());
   const [formState, setFormState] = useState<FormState>({ mode: "closed" });

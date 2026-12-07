@@ -107,7 +107,7 @@ describe("GuidePage", () => {
     await user.click(step);
 
     expect(step).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: "Ir a Presupuestos" })).toHaveAttribute("href", "/analysis");
+    expect(screen.getByRole("link", { name: "Ir a Presupuestos" })).toHaveAttribute("href", "/budgets");
     expect(screen.getByText(/te dice cuánto te queda por gastar/)).toBeInTheDocument();
   });
 

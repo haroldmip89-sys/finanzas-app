@@ -56,8 +56,8 @@ describe("isItemActive", () => {
 });
 
 describe("navItems", () => {
-  it("has the four main destinations", () => {
-    expect(navItems.map((i) => i.label)).toEqual(["Inicio", "Movimientos", "Ahorros", "Análisis"]);
+  it("has the three main destinations", () => {
+    expect(navItems.map((i) => i.label)).toEqual(["Inicio", "Movimientos", "Ahorros"]);
   });
 
   it("keeps transfers and categories out of the main navigation", () => {
@@ -68,7 +68,7 @@ describe("navItems", () => {
   });
 
   it("highlights exactly one destination on every known route", () => {
-    for (const route of ["/dashboard", "/transactions", "/transfers", "/accounts", "/analysis"]) {
+    for (const route of ["/dashboard", "/weekly", "/transactions", "/transfers", "/accounts", "/budgets", "/goals"]) {
       expect(navItems.filter((i) => isItemActive(route, i))).toHaveLength(1);
     }
     // Categories belong to Ajustes, not to the main navigation.
@@ -81,14 +81,15 @@ describe("navDirection", () => {
     expect(navDirection("/dashboard", "/transactions")).toBe("forward");
     expect(navDirection("/transactions", "/accounts")).toBe("forward");
     expect(navDirection("/accounts", "/dashboard")).toBe("back");
-    expect(navDirection("/settings", "/analysis")).toBe("back");
+    expect(navDirection("/settings", "/budgets")).toBe("back");
     expect(navDirection("/dashboard", "/settings")).toBe("forward");
   });
 
   it("is the same within one destination, even through its extra routes", () => {
     expect(navDirection("/transactions", "/transfers")).toBe("same");
     expect(navDirection("/accounts", "/goals")).toBe("same");
-    expect(navDirection("/settings", "/weekly")).toBe("same");
+    expect(navDirection("/accounts", "/budgets")).toBe("same");
+    expect(navDirection("/dashboard", "/weekly")).toBe("same");
   });
 
   it("is the same for a route that is not in the menu", () => {
