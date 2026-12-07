@@ -85,3 +85,7 @@ Esta spec no se implementa hasta que se apruebe.
 ## Ajuste posterior (diciembre 2026)
 
 La cabecera móvil lleva el cerdito 3D (`public/yupi-logo.png`) a la izquierda de "Hola, <nombre>". Los botones violeta "Nueva/o ..." llevan el brillo diagonal (`fx-shine`, spec 018c-3).
+
+## Ajuste posterior 2 (diciembre 2026)
+
+La cabecera móvil ya no lleva el cerdito: "Hola, <nombre>" va a la izquierda, las letras "Yupi!" (`YupiWordmark`, vectoriales) en el centro y los botones de tema y cuenta a la derecha. El ingreso y el registro muestran solo las letras a la izquierda, sin icono ni texto.

@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BrandLogo } from "@/components/shared/brand-logo";
+import { YupiWordmark } from "@/components/shared/yupi-wordmark";
 import { ImageCarousel } from "@/components/shared/image-carousel";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { AUTH_BACK_LABEL } from "@/modules/auth/constants/auth-texts";
@@ -25,7 +25,7 @@ export function AuthSplitLayout({ children }: { children: ReactNode }) {
           aria-label="Yupi! · Inicio"
           className="absolute left-4 top-4 flex min-h-11 items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <BrandLogo />
+          <YupiWordmark height={36} />
         </Link>
         <div className="absolute right-4 top-4">
           <ThemeToggle />

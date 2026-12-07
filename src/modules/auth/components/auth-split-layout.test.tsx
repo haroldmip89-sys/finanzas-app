@@ -30,6 +30,19 @@ describe("AuthSplitLayout", () => {
     expect(screen.getByText("Formulario").compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("shows only the Yupi! lettering in the corner: no pig icon and no text next to it", () => {
+    const { container } = render(
+      <AuthSplitLayout>
+        <p>Formulario</p>
+      </AuthSplitLayout>,
+    );
+    const logo = screen.getByRole("link", { name: "Yupi! · Inicio" });
+
+    expect(logo.querySelector("img")).toHaveAttribute("src", "/brand/yupi-letras.svg");
+    expect(logo.textContent).toBe("");
+    expect(container.querySelector('img[src*="yupi-logo"]')).toBeNull();
+  });
+
   it("keeps the logo link to the welcome page too", () => {
     render(
       <AuthSplitLayout>

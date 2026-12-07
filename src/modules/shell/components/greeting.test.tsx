@@ -18,16 +18,11 @@ describe("Greeting", () => {
     expect(screen.getByRole("link", { name: /Hola, Harold/ })).toHaveAttribute("href", "/dashboard");
   });
 
-  it("shows the 3D Yupi to the left of the greeting, as a decoration", () => {
+  it("has no icon: the Yupi! lettering goes in the middle of the header, not here", () => {
     clerk.useUser.mockReturnValue({ user: { firstName: "Harold" } });
     const { container } = render(<Greeting />);
-    const link = screen.getByRole("link", { name: /Hola, Harold/ });
-    const pig = link.querySelector("img")!;
 
-    expect(decodeURIComponent(pig.getAttribute("src") ?? "")).toContain("/yupi-logo.png");
-    expect(pig).toHaveAttribute("alt", "");
-    expect(link.firstElementChild).toBe(pig);
-    expect(container.querySelectorAll("img")).toHaveLength(1);
+    expect(container.querySelector("img")).toBeNull();
   });
 
   it("says only Hola while the user loads or has no first name", () => {

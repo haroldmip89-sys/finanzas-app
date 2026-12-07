@@ -182,16 +182,16 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 5 | 008 | Presupuestos mensuales por categoría | P1 | Hecha |
 | 6 | 009a | Dinero disponible (fórmula, explicación, reservas, obligaciones) | P0 | Hecha |
 | 7 | 009 | Dashboard orientado a decisiones | P0 | Hecha |
-| — | 017 | Dashboard: presupuestos en el dinero disponible y evolución del gasto (spec 017-dashboard-insights) | P1 | Spec escrita, por aprobar |
+| — | 017 | Dashboard: presupuestos en el dinero disponible y evolución del gasto (spec 017-dashboard-insights) | P1 | Hecha (falta tu revisión con sesión) |
 | 8 | 010 | Endurecimiento y despliegue en Vercel + Neon | P0 | Hecha |
 | 9 | 010a | Compras impulsivas evitadas | P1 | Hecha |
-| 10 | 010c | Compra consciente | P1 | Hecha (falta aplicar la migración 0005) |
+| 10 | 010c | Compra consciente | P1 | Hecha (migración 0005 aplicada) |
 | 11 | 010b | Resumen financiero semanal (página `/weekly`; en vez de la evolución del dinero disponible, que no se guarda, muestra el resultado neto) | P1 | Hecha (falta tu revisión con sesión) |
 | 12 | 011 | PWA | — | Hecha (falta probar en teléfonos reales) |
 | 13 | 018a | Ocultar el saldo disponible y detalle de movimientos y transferencias en modal | P1 | Hecha |
-| 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (falta aplicar la migración 0006) |
+| 14 | 018b | Registro resumido del día por cuenta (guardado atómico e idempotente) | P1 | Hecha (migración 0006 aplicada) |
 | 14b | 018d | Globos de ayuda, ojo en Cuentas, destino "Ahorros" (antes Cuentas) y saludo en la cabecera | P1 | Hecha (falta tu revisión con sesión) |
-| 14c | 019 | Metas de ahorro simples (pestaña Metas en Ahorros: meta, aportes, avance y ritmo sugerido; sin mover dinero) | P1 | Hecha (falta aplicar la migración 0007) |
+| 14c | 019 | Metas de ahorro simples (pestaña Metas en Ahorros: meta, aportes, avance y ritmo sugerido; sin mover dinero) | P1 | Hecha (migración 0007 aplicada; falta tu revisión con sesión) |
 | 15 | 018c | Identidad de Yupi: mascota, inicio, efectos, confetti y renovación de Movimientos (referencia: captura local de Zieflow) | P1 | Hecha (falta tu revisión con sesión) |
 | — | refactor | Refactorizar el código existente según `docs/refactor-nextjs-neon.md` y limpiar `docs/pending-fixes.md` (spec 020) | P1 | Hecha (spec 020; queda un resto de F5) |
 
