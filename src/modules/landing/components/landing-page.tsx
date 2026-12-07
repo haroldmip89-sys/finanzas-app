@@ -1,3 +1,5 @@
+import { Copyright } from "lucide-react";
+
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 import { LANDING_TEXTS } from "../constants/landing";
@@ -17,7 +19,11 @@ export function LandingPage() {
         <LandingPreview />
         <LandingFeatures />
       </main>
-      <footer className="px-4 pt-6 pb-10 text-center text-[13px] text-muted-foreground">{LANDING_TEXTS.footer}</footer>
+      <footer className="flex items-center justify-center gap-1.5 px-4 pt-6 pb-10 text-[13px] text-muted-foreground">
+        <Copyright aria-hidden="true" className="size-3.5" />
+        <span className="sr-only">{LANDING_TEXTS.footerCopyright}</span>
+        {LANDING_TEXTS.footer}
+      </footer>
     </div>
   );
 }

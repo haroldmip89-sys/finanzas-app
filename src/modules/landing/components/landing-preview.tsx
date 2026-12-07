@@ -27,8 +27,8 @@ export function LandingPreview() {
           {formatPen(LANDING_PREVIEW_EXAMPLE.availableCents)}
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          {LANDING_TEXTS.previewUnassigned}{" "}
-          <span className="font-semibold text-foreground">{formatPen(LANDING_PREVIEW_EXAMPLE.unassignedCents)}</span>
+          {LANDING_TEXTS.previewBudget}{" "}
+          <span className="font-semibold text-foreground">{formatPen(LANDING_PREVIEW_EXAMPLE.budgetPendingCents)}</span>
         </p>
       </div>
     </section>

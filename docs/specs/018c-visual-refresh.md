@@ -222,3 +222,9 @@ Teclado numérico propio, cambios de datos, de filtros o de la hoja de detalle, 
 - `CategoryChips` en cuadrícula de 3 columnas con icono sobre nombre.
 - Monto grande y centrado en el formulario de transacción y en el de transferencia (`LARGE_AMOUNT_INPUT_CLASS`); sin teclado propio, como se decidió.
 - Verificado en una página temporal (borrada) a 400 px en oscuro; la lista real necesita tu sesión.
+
+### Ajuste posterior de 018c-2 (diciembre 2026)
+
+- El botón "Crear cuenta" del hero lleva el brillo diagonal (`fx-shine`).
+- La maqueta de ejemplo ya muestra un presupuesto ("Pendiente en presupuestos S/ 720.00"), como la tarjeta real, en vez de "Sin asignar".
+- Pie: icono de copyright y "Yupi - Todos los derechos reservados".

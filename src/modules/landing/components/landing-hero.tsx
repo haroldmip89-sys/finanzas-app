@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { LANDING_TEXTS } from "../constants/landing";
 
@@ -24,7 +25,7 @@ export function LandingHero() {
             {LANDING_TEXTS.heroDescription}
           </p>
           <div className="mx-auto flex w-full max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center md:justify-start">
-            <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
+            <Link href="/sign-up" className={cn(buttonVariants({ size: "lg" }), "fx-shine")}>
               {LANDING_TEXTS.signUp}
             </Link>
             <Link href="/sign-in" className={buttonVariants({ variant: "outline", size: "lg" })}>

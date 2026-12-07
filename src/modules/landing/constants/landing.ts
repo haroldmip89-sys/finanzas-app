@@ -11,15 +11,16 @@ export const LANDING_TEXTS = {
   previewExampleBadge: "Ejemplo",
   previewLabel: "Dinero disponible",
   previewEstimate: "Estimado",
-  previewUnassigned: "Sin asignar a presupuestos",
+  previewBudget: "Pendiente en presupuestos",
   featuresTitle: "Todo lo que necesitas, sin ruido",
-  footer: "Yupi! · Finanzas personales en soles",
+  footer: "Yupi - Todos los derechos reservados",
+  footerCopyright: "Copyright",
 } as const;
 
 /** Example figures of the preview card: they are not anyone's real data. */
 export const LANDING_PREVIEW_EXAMPLE = {
   availableCents: 125000,
-  unassignedCents: 48000,
+  budgetPendingCents: 72000,
 } as const;
 
 export const LANDING_FEATURES = [
