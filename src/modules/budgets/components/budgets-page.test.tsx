@@ -12,10 +12,12 @@ const bud = vi.hoisted(() => ({
 }));
 const cat = vi.hoisted(() => ({ listCategoriesAction: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const confetti = vi.hoisted(() => ({ celebrate: vi.fn() }));
 
 vi.mock("../actions/budgets.actions", () => bud);
 vi.mock("@/modules/categories/actions/categories.actions", () => cat);
 vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("@/lib/confetti", () => confetti);
 
 import type { BudgetsOverview } from "../types/budget.types";
 import { BudgetsPage } from "./budgets-page";
@@ -150,6 +152,29 @@ describe("BudgetsPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Nuevo presupuesto" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveTextContent("Ocio"));
+  });
+
+  it("celebrates with confetti when a new budget is created, not when one is edited", async () => {
+    bud.createBudgetAction.mockResolvedValue({ ok: true, data: {} });
+    bud.updateBudgetAction.mockResolvedValue({ ok: true, data: {} });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Presupuestar Ocio" }));
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveTextContent("Ocio"));
+    await user.type(screen.getByLabelText("Presupuesto (S/)"), "150");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(bud.createBudgetAction).toHaveBeenCalled());
+    await waitFor(() => expect(confetti.celebrate).toHaveBeenCalledTimes(1));
+
+    await user.click(await screen.findByRole("button", { name: "Acciones del presupuesto de Comida" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Editar" }));
+    await user.clear(await screen.findByLabelText("Presupuesto (S/)"));
+    await user.type(screen.getByLabelText("Presupuesto (S/)"), "250");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(bud.updateBudgetAction).toHaveBeenCalled());
+
+    expect(confetti.celebrate).toHaveBeenCalledTimes(1);
   });
 
   it("opens the form to edit with a fixed category", async () => {

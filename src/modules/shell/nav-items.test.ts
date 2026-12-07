@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isActive, isItemActive, navItems, settingsItem } from "./nav-items";
+import { isActive, isItemActive, navDirection, navItems, settingsItem } from "./nav-items";
 
 describe("isActive", () => {
   it("matches the exact route", () => {
@@ -73,5 +73,25 @@ describe("navItems", () => {
     }
     // Categories belong to Ajustes, not to the main navigation.
     expect(navItems.filter((i) => isItemActive("/categories", i))).toHaveLength(0);
+  });
+});
+
+describe("navDirection", () => {
+  it("moves forward along the menu and back against it", () => {
+    expect(navDirection("/dashboard", "/transactions")).toBe("forward");
+    expect(navDirection("/transactions", "/accounts")).toBe("forward");
+    expect(navDirection("/accounts", "/dashboard")).toBe("back");
+    expect(navDirection("/settings", "/analysis")).toBe("back");
+    expect(navDirection("/dashboard", "/settings")).toBe("forward");
+  });
+
+  it("is the same within one destination, even through its extra routes", () => {
+    expect(navDirection("/transactions", "/transfers")).toBe("same");
+    expect(navDirection("/accounts", "/goals")).toBe("same");
+    expect(navDirection("/settings", "/weekly")).toBe("same");
+  });
+
+  it("is the same for a route that is not in the menu", () => {
+    expect(navDirection("/dashboard", "/somewhere-else")).toBe("same");
   });
 });

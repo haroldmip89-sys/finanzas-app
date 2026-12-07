@@ -42,7 +42,7 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
   return (
     <section
       aria-label={SUMMARY_LABELS.section}
-      className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted p-5 text-card-foreground"
+      className="fx-card rounded-3xl border border-border bg-gradient-to-br from-card to-muted p-5 text-card-foreground"
     >
       <div className="flex items-center gap-1">
         <p className="text-[13px] font-semibold text-muted-foreground">{SUMMARY_LABELS.balance}</p>

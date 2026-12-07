@@ -42,7 +42,15 @@ export function NavLink({ href, label, matches, icon, variant }: NavLinkProps) {
           (active ? "text-primary" : "text-muted-foreground hover:text-foreground"),
       )}
     >
-      {icon}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex",
+          active && "fx-pop drop-shadow-[0_0_6px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
+        )}
+      >
+        {icon}
+      </span>
       <span className="max-w-full truncate">{label}</span>
     </Link>
   );

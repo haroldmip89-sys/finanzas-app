@@ -70,7 +70,7 @@ export function AvailableMoneyCard() {
   const overAllocated = allocation !== null && allocation.hasBudgets && allocation.unassignedCents < 0;
 
   return (
-    <section aria-label="Dinero disponible" className="rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
+    <section aria-label="Dinero disponible" className="fx-card rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
       <div className="flex items-center gap-2.5">
         <h2 className="min-w-0 truncate text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
         <InfoTip

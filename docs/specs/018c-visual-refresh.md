@@ -1,6 +1,6 @@
 # Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
-Estado: aprobadas 018c-1 (hecha) y 018c-2 (página de inicio); 018c-3 y 018c-4 siguen en borrador
+Estado: aprobadas 018c-1 (hecha), 018c-2 (hecha) y 018c-3 (efectos, confetti y transición del menú); 018c-4 sigue en borrador
 
 ## Objetivo
 
@@ -157,3 +157,10 @@ Tras revisar el icono actual (cerdito rosa con brillo suave, mejillas sonrosadas
 - El hero usa el cerdito 3D del icono (`public/brand/yupi-hero.png`, copia de `docs/design/63692.png`) servido con `next/image`, en lugar de la mascota SVG, por decisión del usuario. En móvil el cerdito va arriba, a 220 px.
 - Sin enlaces a privacidad y términos: esas páginas no existen todavía.
 - Verificada a 360 px (sin scroll horizontal) y a 1280 px, en oscuro y claro.
+
+### Notas de implementación de 018c-3
+
+- Efectos en CSS puro (`src/app/globals.css`): `fx-ring` (anillo de luz giratorio) y `fx-shine` (brillo) en el botón "+"; `fx-card` (borde degradado que gira despacio) en la tarjeta de dinero disponible y el balance de Movimientos; `fx-stagger` (entrada escalonada) en Inicio; icono del menú con rebote y resplandor al activarse. La regla global de `prefers-reduced-motion` los apaga.
+- Confetti: `canvas-confetti` (dependencia en commit aparte), cargado solo al usarlo, con los colores de la marca, sin movimiento si se pide menos y sin afectar a la acción. Se lanza solo al **crear** un presupuesto, no al editarlo.
+- Transición lateral: `PageTransition` desliza la página entrante hacia el lado del destino del menú (derecha al ir hacia Ajustes, izquierda al volver) y solo hace fundido dentro de un mismo destino. Sin View Transitions API: no necesita configuración y no interfiere con las hojas.
+- Decididos fuera de esta parte: contador animado de cifras (un saldo no debe mostrar números intermedios falsos), confetti al cumplir un presupuesto al cierre del mes (necesita lógica de cierre propia), check animado al guardar un movimiento y animar los filtros.

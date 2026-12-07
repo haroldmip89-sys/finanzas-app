@@ -184,3 +184,179 @@
     @apply font-sans;
   }
 }
+/* ---------------------------------------------------------------------------
+   Effects (spec 018c-3). Only tokens; the global reduced-motion rule above
+   switches every animation here off for people who ask for less motion.
+   ------------------------------------------------------------------------- */
+@property --fx-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes fx-spin {
+  to {
+    --fx-angle: 360deg;
+  }
+}
+
+@keyframes fx-shine {
+  0%,
+  65% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fx-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fx-page-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fx-page-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fx-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A ring of light that turns around a round button. Put it on the wrapper. */
+.fx-ring {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+}
+.fx-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--fx-angle),
+    transparent 0 55%,
+    var(--primary) 78%,
+    var(--chart-5) 90%,
+    transparent 100%
+  );
+  animation: fx-spin 3.5s linear infinite;
+}
+
+/* A bright band that sweeps over the element every few seconds. */
+.fx-shine {
+  position: relative;
+  overflow: hidden;
+}
+.fx-shine::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, white 38%, transparent),
+    transparent
+  );
+  animation: fx-shine 4.5s ease-in-out infinite;
+}
+
+/* A thin gradient border that slowly turns around a card. */
+.fx-card {
+  position: relative;
+}
+.fx-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--fx-angle),
+    color-mix(in oklab, var(--primary) 60%, transparent),
+    transparent 28%,
+    transparent 72%,
+    color-mix(in oklab, var(--chart-5) 45%, transparent)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: fx-spin 9s linear infinite;
+}
+
+/* The children of the element come in one after another. */
+.fx-stagger > * {
+  animation: fx-rise 0.45s ease-out both;
+}
+.fx-stagger > :nth-child(2) { animation-delay: 50ms; }
+.fx-stagger > :nth-child(3) { animation-delay: 100ms; }
+.fx-stagger > :nth-child(4) { animation-delay: 150ms; }
+.fx-stagger > :nth-child(5) { animation-delay: 200ms; }
+.fx-stagger > :nth-child(6) { animation-delay: 250ms; }
+.fx-stagger > :nth-child(7) { animation-delay: 300ms; }
+.fx-stagger > :nth-child(n + 8) { animation-delay: 350ms; }
+
+.fx-pop {
+  animation: fx-pop 0.35s ease-out;
+}
+
+/* The page that comes in when the menu changes destination. */
+.fx-page-right {
+  animation: fx-page-right 0.28s ease-out both;
+}
+.fx-page-left {
+  animation: fx-page-left 0.28s ease-out both;
+}
+.fx-page-fade {
+  animation: fx-page-fade 0.2s ease-out both;
+}

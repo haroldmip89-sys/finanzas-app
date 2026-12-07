@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { SelectOption } from "@/components/shared/entity-select";
 import { useZodForm } from "@/hooks/use-zod-form";
 import { ActionFailure, errorMessage } from "@/lib/action-result";
+import { celebrate } from "@/lib/confetti";
 import { centsToPen, formatPen, penToCents } from "@/lib/money";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 
@@ -82,6 +83,8 @@ export function useBudgetForm({
       ? budget.categoryName
       : (categoriesQuery.data?.find((c) => c.id === values.categoryId)?.name ?? "Presupuesto");
     toast.success(`Presupuesto guardado · ${name}: ${formatPen(penToCents(values.amount) ?? 0)}`);
+    // Only a new budget is celebrated, not an edit.
+    if (!budget) void celebrate();
     onSuccess();
   });
 

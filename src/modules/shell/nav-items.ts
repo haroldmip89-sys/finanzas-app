@@ -46,3 +46,23 @@ export function isItemActive(
 ): boolean {
   return [item.href, ...(item.matches ?? [])].some((href) => isActive(pathname, href));
 }
+
+export type NavDirection = "forward" | "back" | "same";
+
+/** Destinations in the order the menu shows them: the page slides the way the user moves along it. */
+const destinations: NavItem[] = [...navItems, settingsItem];
+
+function destinationIndex(pathname: string): number {
+  return destinations.findIndex((item) => isItemActive(pathname, item));
+}
+
+/**
+ * Which way to slide when moving between two routes: forward (to the right in
+ * the menu), back, or "same" (within one destination, or a route outside the menu).
+ */
+export function navDirection(from: string, to: string): NavDirection {
+  const a = destinationIndex(from);
+  const b = destinationIndex(to);
+  if (a === -1 || b === -1 || a === b) return "same";
+  return b > a ? "forward" : "back";
+}

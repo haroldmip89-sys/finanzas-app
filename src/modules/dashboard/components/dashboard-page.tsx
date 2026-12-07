@@ -13,7 +13,7 @@ import { SpendingTrend } from "./spending-trend";
 /** Inicio: what you can spend, what you spent, your limits and your latest movements. */
 export function DashboardPage() {
   return (
-    <div className="space-y-4">
+    <div className="fx-stagger space-y-4">
       <AvailableMoneyCard />
       <ReminderCard />
       <QuickActions />
