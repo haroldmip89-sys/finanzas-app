@@ -92,10 +92,16 @@ Si hace falta quitar o renombrar algo, se hace en dos despliegues: primero el c�
 - CSP (Content-Security-Policy): requiere la política específica de Clerk; se hará con dominio propio.
 - Exportación o borrado de datos de un usuario.
 - Retención de datos antiguos: no se borra nada automáticamente.
-- Páginas de privacidad y términos (la página de bienvenida aún no las enlaza).
 - Instancia de producción de Clerk: pide un dominio propio y migrar los `user_id`.
 
-## 11. Instalar la app (PWA)
+## 11. Páginas de privacidad y condiciones (spec 025)
+
+- Son públicas: `/privacy` y `/terms`, enlazadas en el pie de la página de bienvenida y en el sitemap.
+- El correo de contacto sale de la variable pública `NEXT_PUBLIC_CONTACT_EMAIL` (Vercel → Settings → Environment Variables, Production). Sin ella las páginas dicen "el contacto del sitio" y no muestran correo. Tras definirla hay que redesplegar.
+- Google (pantalla de consentimiento → Branding): página principal `https://yupi-app-eight.vercel.app`, política `https://yupi-app-eight.vercel.app/privacy` y condiciones `https://yupi-app-eight.vercel.app/terms`; en dominios autorizados, `yupi-app-eight.vercel.app` (si lo rechaza, `vercel.app`). Con eso se habilita "Publicar aplicación".
+- El texto es una base, no asesoría legal; conviene que lo revise alguien antes de abrir la app al público. La fecha de actualización está en `src/modules/legal/constants/legal.ts`.
+
+## 12. Instalar la app (PWA)
 
 Yupi! se puede instalar desde el navegador (spec 011). No usa service worker: no guarda datos en el teléfono y se actualiza sola con cada despliegue, como abrir la web.
 

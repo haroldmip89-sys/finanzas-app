@@ -6,3 +6,5 @@ export const SITE_DESCRIPTION =
 export const SITE_URL = 
   process.env.NEXT_PUBLIC_APP_URL ||
   (process.env.NODE_ENV === "production" ? "https://yupi-app-eight.vercel.app" : "http://localhost:3000");
+/** Public contact email for the legal pages (data requests). Empty when it is not set. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? "";

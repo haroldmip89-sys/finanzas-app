@@ -143,4 +143,12 @@ describe("LandingPage", () => {
     expect(screen.getByRole("contentinfo").querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("button", { name: "Tema" })).toBeInTheDocument();
   });
+
+  it("links to the privacy policy and the terms in the footer", () => {
+    render(<LandingPage />);
+    const legal = screen.getByRole("navigation", { name: "Información legal" });
+
+    expect(within(legal).getByRole("link", { name: "Política de privacidad" })).toHaveAttribute("href", "/privacy");
+    expect(within(legal).getByRole("link", { name: "Condiciones del servicio" })).toHaveAttribute("href", "/terms");
+  });
 });

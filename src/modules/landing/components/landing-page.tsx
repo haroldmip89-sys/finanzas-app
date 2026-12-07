@@ -1,6 +1,9 @@
 import { Copyright } from "lucide-react";
+import Link from "next/link";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+
+import { LEGAL_TEXTS } from "@/modules/legal/constants/legal";
 
 import { LANDING_TEXTS } from "../constants/landing";
 import { LandingFeatures } from "./landing-features";
@@ -19,10 +22,26 @@ export function LandingPage() {
         <LandingExamples />
         <LandingFeatures />
       </main>
-      <footer className="flex items-center justify-center gap-1.5 px-4 pt-6 pb-10 text-[13px] text-muted-foreground">
-        <Copyright aria-hidden="true" className="size-3.5" />
-        <span className="sr-only">{LANDING_TEXTS.footerCopyright}</span>
-        {LANDING_TEXTS.footer}
+      <footer className="flex flex-col items-center gap-2 px-4 pt-6 pb-10 text-[13px] text-muted-foreground">
+        <nav aria-label={LEGAL_TEXTS.footerNavLabel} className="flex flex-wrap justify-center gap-x-4">
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center rounded-lg font-semibold underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {LEGAL_TEXTS.privacyLink}
+          </Link>
+          <Link
+            href="/terms"
+            className="inline-flex min-h-11 items-center rounded-lg font-semibold underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {LEGAL_TEXTS.termsLink}
+          </Link>
+        </nav>
+        <p className="flex items-center gap-1.5">
+          <Copyright aria-hidden="true" className="size-3.5" />
+          <span className="sr-only">{LANDING_TEXTS.footerCopyright}</span>
+          {LANDING_TEXTS.footer}
+        </p>
       </footer>
     </div>
   );
