@@ -43,7 +43,7 @@ export function LandingHero() {
             height={1024}
             priority
             sizes="(min-width: 768px) 420px, 220px"
-            className="fx-pulse h-auto w-[220px] drop-shadow-[0_18px_40px_color-mix(in_oklab,var(--primary)_55%,transparent)] md:w-[420px]"
+            className="fx-pulse fx-glow h-auto w-[220px] md:w-[420px]"
           />
         </div>
       </div>

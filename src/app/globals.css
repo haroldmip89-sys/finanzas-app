@@ -402,3 +402,28 @@
     animation: none;
   }
 }
+
+/* A shadow that passes through the colours of the brand, slowly. */
+@keyframes fx-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--primary) 62%, transparent));
+  }
+  20% {
+    filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--chart-5) 62%, transparent));
+  }
+  40% {
+    filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--chart-3) 62%, transparent));
+  }
+  60% {
+    filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--success) 62%, transparent));
+  }
+  80% {
+    filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--chart-4) 62%, transparent));
+  }
+}
+.fx-glow {
+  /* The colour is also its own resting state, so it looks right without motion. */
+  filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--primary) 62%, transparent));
+  animation: fx-pulse 3.2s ease-in-out infinite, fx-glow 10s ease-in-out infinite;
+}

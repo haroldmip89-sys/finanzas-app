@@ -36,6 +36,8 @@ describe("LandingPage", () => {
 
     expect(pig).toBeInTheDocument();
     expect(pig).toHaveClass("fx-pulse");
+    // Its shadow passes through the brand colours (violet, pink, yellow, green, blue).
+    expect(pig).toHaveClass("fx-glow");
   });
 
   describe("the example of the money available", () => {

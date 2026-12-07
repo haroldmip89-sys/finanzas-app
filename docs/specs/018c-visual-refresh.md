@@ -236,3 +236,5 @@ Teclado numérico propio, cambios de datos, de filtros o de la hoja de detalle, 
 - Nueva sección con el balance y sus movimientos de ejemplo (hoy y ayer).
 - Animación al bajar: `fx-scroll-reveal` (animaciones por scroll del navegador; donde no existen, todo se ve desde el inicio; se apaga con movimiento reducido).
 - Pulso lento en la imagen del hero (`fx-pulse`) y "Sabe cuánto" en verde (`text-success`).
+
+- La sombra del hero (`fx-glow`) pasa despacio por los colores de la marca (violeta, rosa, amarillo, verde y azul, con tokens) mientras la imagen late; en reposo o con movimiento reducido queda violeta.
