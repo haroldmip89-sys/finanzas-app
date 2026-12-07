@@ -9,9 +9,13 @@ import { formatPen } from "@/lib/money";
 import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 import { useFrequentCategories } from "@/modules/transactions/hooks/use-frequent-categories";
+import { useTransactions } from "@/modules/transactions/hooks/use-transactions";
 
 import { amountKey, buildEntries, orderCategories, summarizeEntries } from "../daily-summary-math";
 import { useSaveEntryBatch } from "./use-entry-batch-mutation";
+
+/** Enough to count the movements of one day for the reminder. */
+const DAY_MOVEMENTS_LIMIT = 100;
 
 type Section = "expense" | "income";
 
@@ -30,6 +34,13 @@ export function useDailySummaryForm({ onSuccess }: { onSuccess: () => void }) {
   const [submitError, setSubmitError] = useState<string>();
   // Same payload, same key: a retry after a lost answer cannot duplicate. A changed payload gets a new key.
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
+
+  // What is already registered on the chosen day, so the person does not enter it twice.
+  const dayMovements = useTransactions(
+    { from: date, to: date, page: 1, pageSize: DAY_MOVEMENTS_LIMIT },
+    { enabled: date !== "" },
+  );
+  const registeredCount = (dayMovements.data?.items ?? []).filter((item) => !item.isAdjustment).length;
 
   const accountList = accounts.data ?? [];
   const activeAccountId =
@@ -80,6 +91,7 @@ export function useDailySummaryForm({ onSuccess }: { onSuccess: () => void }) {
     date,
     setDate,
     today: todayInLima(),
+    registeredCount,
 
     accounts: accountList,
     activeAccountId,

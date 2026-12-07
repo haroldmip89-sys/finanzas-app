@@ -2,8 +2,10 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 import { InfoTip } from "@/components/shared/info-tip";
 import { Mascot } from "@/components/shared/mascot";
+import { formatDayMonth } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { periodInfoText } from "@/modules/period/constants/period";
 
 import { SUMMARY_LABELS, SUMMARY_MASCOT_SIZE } from "../constants/transactions-summary";
 import type { TransactionTotals } from "../types/transaction.types";
@@ -39,8 +41,16 @@ function Flow({
   );
 }
 
+type TransactionsSummaryProps = {
+  totals: TransactionTotals;
+  /** Day of the month the person's balance period starts on. */
+  startDay: number;
+  /** The period the totals belong to. */
+  range: { from: string; to: string };
+};
+
 /** Balance of the period with its incomes and expenses, in one card. */
-export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
+export function TransactionsSummary({ totals, startDay, range }: TransactionsSummaryProps) {
   const balance = totals.incomeCents - totals.expenseCents;
 
   return (
@@ -52,7 +62,7 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
         <div className="min-w-0">
           <div className="flex items-center gap-1">
             <p className="text-[13px] font-semibold text-muted-foreground">{SUMMARY_LABELS.balance}</p>
-            <InfoTip label={SUMMARY_LABELS.adjustmentsInfoLabel} text={SUMMARY_LABELS.adjustmentsNote} />
+            <InfoTip label={SUMMARY_LABELS.adjustmentsInfoLabel} text={periodInfoText(startDay)} />
           </div>
           <p className="mt-1 truncate text-[32px] leading-9 font-extrabold tracking-tight">{signedPen(balance)}</p>
         </div>
@@ -75,6 +85,10 @@ export function TransactionsSummary({ totals }: { totals: TransactionTotals }) {
           valueClassName="text-destructive"
         />
       </dl>
+
+      <p className="mt-3 text-center text-xs font-semibold text-muted-foreground">
+        {formatDayMonth(range.from)} {SUMMARY_LABELS.rangeTo} {formatDayMonth(range.to)}
+      </p>
     </section>
   );
 }

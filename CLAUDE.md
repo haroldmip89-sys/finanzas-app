@@ -53,7 +53,7 @@ App Router, TypeScript, Tailwind v4, `src/` layout.
 
 ## Coding rules: `docs/refactor-nextjs-neon.md`
 
-Rules chosen by the user, adapted from the IDS Latam backend/frontend checklists. They apply to **all new or modified code from now on**; existing code that does not comply is *not* refactored yet, it is listed in `docs/pending-fixes.md` (a refactoring spec will clear it later).
+Rules chosen by the user, adapted from the IDS Latam backend/frontend checklists. They apply to **all new or modified code from now on**; if a spec finds **existing code worth refactoring**, it is not left for later: the user is asked **inside that same spec's questions, before approving it**, whether to refactor it now (and how far) or leave it as is; the answer is written in the spec's "Decisiones". What the user chooses to leave is listed in `docs/pending-fixes.md`.
 
 @docs/refactor-nextjs-neon.md
 

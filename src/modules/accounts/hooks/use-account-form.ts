@@ -2,6 +2,7 @@
 
 import { ActionFailure, errorMessage } from "@/lib/action-result";
 import { useZodForm } from "@/hooks/use-zod-form";
+import { splitSignedAmount } from "@/lib/money";
 
 import { isCreditAccount } from "../account-kind";
 import {
@@ -14,10 +15,15 @@ import type { Account } from "../types/account.types";
 import { useSaveAccount } from "./use-account-mutations";
 
 function defaultsFor(account?: Account): AccountFormValues {
+  // The form shows the amount without sign and a checkbox for the minus.
+  const balance = account
+    ? splitSignedAmount(balanceToFormValue(account.type, account.initialBalanceCents))
+    : { amount: "", negative: false };
   return {
     name: account?.name ?? "",
     type: account?.type ?? "cash",
-    initialBalance: account ? balanceToFormValue(account.type, account.initialBalanceCents) : "",
+    initialBalance: balance.amount,
+    negative: balance.negative,
     includeInAvailable: account?.includeInAvailable ?? true,
   };
 }

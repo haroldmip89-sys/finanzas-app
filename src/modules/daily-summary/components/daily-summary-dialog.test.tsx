@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const batch = vi.hoisted(() => ({ createEntryBatchAction: vi.fn() }));
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
 const cat = vi.hoisted(() => ({ listCategoriesAction: vi.fn() }));
-const tx = vi.hoisted(() => ({ listFrequentCategoriesAction: vi.fn() }));
+const tx = vi.hoisted(() => ({ listFrequentCategoriesAction: vi.fn(), listTransactionsAction: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("../actions/entry-batch.actions", () => batch);
 vi.mock("@/modules/accounts/actions/accounts.actions", () => acc);
@@ -54,6 +54,27 @@ function renderDialog(onClose = vi.fn()) {
   return { ...utils, onClose };
 }
 
+const dayItem = (isAdjustment = false) => ({
+  id: crypto.randomUUID(),
+  type: "expense",
+  amountCents: 1000,
+  date: "2026-11-15",
+  note: null,
+  accountId: BCP,
+  accountName: "BCP",
+  categoryId: id(1),
+  categoryName: "Comida",
+  categoryIcon: "utensils",
+  isAdjustment,
+});
+const dayPage = (items: ReturnType<typeof dayItem>[]) => ({
+  items,
+  total: items.length,
+  page: 1,
+  pageSize: 100,
+  totals: { incomeCents: 0, expenseCents: 0 },
+});
+
 const amountBox = (name: string) => screen.getByRole("textbox", { name: `Importe de ${name}` });
 
 describe("DailySummaryDialog", () => {
@@ -71,6 +92,7 @@ describe("DailySummaryDialog", () => {
           : [{ id: SALARY, name: "Sueldo", icon: "wallet", uses: 2 }],
       ),
     );
+    tx.listTransactionsAction.mockResolvedValue(ok(dayPage([])));
     batch.createEntryBatchAction.mockResolvedValue(ok({ created: 2, expenseCents: 1850, incomeCents: 0, replayed: false }));
   });
 
@@ -295,5 +317,61 @@ describe("DailySummaryDialog", () => {
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
     expect(await screen.findByRole("tab", { name: "BCP" })).toBeInTheDocument();
+  });
+
+  describe("the account selector", () => {
+    it("paints the chosen account in the violet of the brand and the others in a neutral tone", async () => {
+      const user = userEvent.setup();
+      renderDialog();
+
+      const bcp = await screen.findByRole("tab", { name: "BCP" });
+      const yape = screen.getByRole("tab", { name: "Yape" });
+      expect(bcp.className).toContain("data-active:bg-primary");
+      expect(bcp.className).toContain("data-active:text-primary-foreground");
+      expect(bcp).toHaveAttribute("aria-selected", "true");
+
+      await user.click(yape);
+      expect(yape).toHaveAttribute("aria-selected", "true");
+      expect(bcp).toHaveAttribute("aria-selected", "false");
+    });
+  });
+
+  describe("the reminder of what the day already has", () => {
+    it("says nothing when the day has no movements", async () => {
+      renderDialog();
+      await screen.findByRole("tab", { name: "BCP" });
+
+      expect(screen.queryByText(/Ya registraste/)).not.toBeInTheDocument();
+    });
+
+    it("reminds the person of one movement today, in singular", async () => {
+      tx.listTransactionsAction.mockResolvedValue(ok(dayPage([dayItem()])));
+      renderDialog();
+
+      expect(await screen.findByText("Ya registraste 1 movimiento hoy. Revísalo para no repetir gastos.")).toBeInTheDocument();
+    });
+
+    it("counts several movements and leaves balance adjustments out", async () => {
+      tx.listTransactionsAction.mockResolvedValue(ok(dayPage([dayItem(), dayItem(), dayItem(true)])));
+      renderDialog();
+
+      expect(await screen.findByText("Ya registraste 2 movimientos hoy. Revísalos para no repetir gastos.")).toBeInTheDocument();
+    });
+
+    it("asks for the movements of the day chosen, and says 'este día' when it is not today", async () => {
+      tx.listTransactionsAction.mockImplementation(async (filters: { from: string }) =>
+        ok(dayPage(filters.from === "2026-11-10" ? [dayItem(), dayItem()] : [])),
+      );
+      const user = userEvent.setup();
+      renderDialog();
+      await screen.findByRole("tab", { name: "BCP" });
+
+      const date = screen.getByLabelText("Fecha");
+      await user.clear(date);
+      await user.type(date, "2026-11-10");
+
+      expect(await screen.findByText("Ya registraste 2 movimientos este día. Revísalos para no repetir gastos.")).toBeInTheDocument();
+      expect(tx.listTransactionsAction).toHaveBeenCalledWith(expect.objectContaining({ from: "2026-11-10", to: "2026-11-10" }));
+    });
   });
 });

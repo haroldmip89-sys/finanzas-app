@@ -69,3 +69,17 @@ describe("toCalibrationInput for cards", () => {
     expect(toCalibrationInput({ accountId: ACCOUNT, realBalance: "350.50" }, { isCard: false }).realBalanceCents).toBe(35050);
   });
 });
+
+describe("toCalibrationInput with the negative checkbox", () => {
+  const ID = "3f1c2b4a-1b2c-4d5e-8f90-1234567890ab";
+
+  it("takes the sign from the checkbox", () => {
+    expect(toCalibrationInput({ accountId: ID, realBalance: "150", negative: true }).realBalanceCents).toBe(-15000);
+    expect(toCalibrationInput({ accountId: ID, realBalance: "150", negative: false }).realBalanceCents).toBe(15000);
+  });
+
+  it("for a card: debt stays negative and a balance in favor becomes positive", () => {
+    expect(toCalibrationInput({ accountId: ID, realBalance: "200" }, { isCard: true }).realBalanceCents).toBe(-20000);
+    expect(toCalibrationInput({ accountId: ID, realBalance: "200", negative: true }, { isCard: true }).realBalanceCents).toBe(20000);
+  });
+});

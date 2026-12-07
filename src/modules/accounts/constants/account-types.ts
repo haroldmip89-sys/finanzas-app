@@ -8,7 +8,7 @@ export const ACCOUNT_TYPE_META: Record<
 > = {
   cash: { label: "Efectivo", icon: Banknote },
   bank: { label: "Banco", icon: Landmark },
-  card: { label: "Tarjeta", icon: CreditCard },
+  card: { label: "Tarjeta de crédito", icon: CreditCard },
   wallet: { label: "Billetera digital", icon: Wallet },
 };
 

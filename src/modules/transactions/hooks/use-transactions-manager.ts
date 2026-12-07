@@ -52,7 +52,6 @@ export function useTransactionsManager() {
 
     items: page?.items ?? [],
     groups: groupByDay(page?.items ?? []),
-    totals: page?.totals ?? { incomeCents: 0, expenseCents: 0 },
     total: page?.total ?? 0,
     page: filters.page,
     totalPages,

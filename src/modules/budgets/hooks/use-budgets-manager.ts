@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { errorMessage } from "@/lib/action-result";
 import { addMonths, currentMonthKey } from "@/lib/dates";
 
+import { budgetMonthBounds } from "../budget-window";
+
 import type { BudgetListItem } from "../types/budget.types";
 import { useCopyBudgets, useDeleteBudget } from "./use-budget-mutations";
 import { useBudgets } from "./use-budgets";
@@ -28,12 +30,15 @@ export function useBudgetsManager() {
 
   const overview = query.data;
   const thisMonth = currentMonthKey();
+  const bounds = budgetMonthBounds();
 
   return {
     month,
     isCurrentMonth: month === thisMonth,
-    previousMonth: () => setMonth((m) => addMonths(m, -1)),
-    nextMonth: () => setMonth((m) => addMonths(m, 1)),
+    canGoPrevious: month > bounds.min,
+    canGoNext: month < bounds.max,
+    previousMonth: () => setMonth((m) => (m > bounds.min ? addMonths(m, -1) : m)),
+    nextMonth: () => setMonth((m) => (m < bounds.max ? addMonths(m, 1) : m)),
     goToThisMonth: () => setMonth(currentMonthKey()),
 
     items: overview?.items ?? [],

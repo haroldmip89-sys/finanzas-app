@@ -543,4 +543,45 @@ describe("budgets service", () => {
       ).rejects.toThrow();
     });
   });
+
+  describe("the months a budget can be made for", () => {
+    // Fixed "today": December 2026, so the last month allowed is May 2027.
+    const NOW = new Date("2026-12-10T15:00:00Z");
+
+    it("allows the first month of the app and five months after the current one", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+
+      await expect(service.create(USER_A, { categoryId: food.id, month: "2026-01", amountCents: 100 }, NOW)).resolves.toBeDefined();
+      await expect(service.create(USER_A, { categoryId: food.id, month: "2027-05", amountCents: 100 }, NOW)).resolves.toBeDefined();
+    });
+
+    it("refuses a month before January 2026 and one more than five months ahead, with a clear message", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+
+      const before = await expectAppError(service.create(USER_A, { categoryId: food.id, month: "2025-12", amountCents: 100 }, NOW), "VALIDATION");
+      await expectAppError(service.create(USER_A, { categoryId: food.id, month: "2027-06", amountCents: 100 }, NOW), "VALIDATION");
+
+      expect(before.message).toBe("Solo puedes presupuestar desde enero 2026 hasta mayo 2027.");
+      expect(before.fieldErrors?.month).toBe(before.message);
+    });
+
+    it("applies the same limits when saving the whole month and when copying the previous one", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const entries = [{ categoryId: food.id, amountCents: 100 }];
+
+      await expectAppError(service.saveMany(USER_A, { month: "2027-06", entries }, NOW), "VALIDATION");
+      await expectAppError(service.saveMany(USER_A, { month: "2025-12", entries }, NOW), "VALIDATION");
+      await expectAppError(service.copyFromPreviousMonth(USER_A, "2027-06", NOW), "VALIDATION");
+      await expectAppError(service.copyFromPreviousMonth(USER_A, "2025-12", NOW), "VALIDATION");
+      await expect(service.saveMany(USER_A, { month: "2027-05", entries }, NOW)).resolves.toEqual({ saved: 1, created: 1 });
+    });
+
+    it("moves the last month allowed forward with the calendar", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const later = new Date("2027-03-10T15:00:00Z");
+
+      await expect(service.create(USER_A, { categoryId: food.id, month: "2027-08", amountCents: 100 }, later)).resolves.toBeDefined();
+      await expectAppError(service.create(USER_A, { categoryId: food.id, month: "2027-09", amountCents: 100 }, later), "VALIDATION");
+    });
+  });
 });

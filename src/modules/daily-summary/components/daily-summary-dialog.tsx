@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPen } from "@/lib/money";
 
-import { SUMMARY_TEXT } from "../constants/daily-summary";
+import { SUMMARY_TEXT, dayMovementsReminder } from "../constants/daily-summary";
 import { useDailySummaryForm } from "../hooks/use-daily-summary-form";
 
 type SummaryFormProps = { onClose: () => void };
@@ -109,12 +109,22 @@ function DailySummaryForm({ onClose }: SummaryFormProps) {
           {SUMMARY_TEXT.date}
         </label>
         <Input id="summary-date" type="date" max={s.today} value={s.date} onChange={(e) => s.setDate(e.target.value)} />
+        {s.registeredCount > 0 && (
+          <p role="status" className="text-[13px] font-semibold text-warning">
+            {dayMovementsReminder(s.registeredCount, s.date === s.today)}
+          </p>
+        )}
       </div>
 
       <Tabs className="min-w-0" value={s.activeAccountId ?? ""} onValueChange={(value) => s.selectAccount(String(value))}>
         <TabsList aria-label={SUMMARY_TEXT.accountsLabel} className="w-full justify-start overflow-x-auto">
           {s.accounts.map((account) => (
-            <TabsTrigger key={account.id} value={account.id} className="flex-none px-4">
+            <TabsTrigger
+              key={account.id}
+              value={account.id}
+              // The chosen account is painted in the violet of the brand so it stands out.
+              className="flex-none px-4 data-active:bg-primary data-active:text-primary-foreground dark:data-active:text-primary-foreground"
+            >
               {account.name}
             </TabsTrigger>
           ))}

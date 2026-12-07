@@ -68,13 +68,12 @@ describe("useTransactionsManager", () => {
     });
   });
 
-  it("loads the page, totals and the page count", async () => {
+  it("loads the page and the page count", async () => {
     const { result } = renderHook(() => useTransactionsManager(), { wrapper });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.items).toEqual([item]);
-    expect(result.current.totals).toEqual({ incomeCents: 5000, expenseCents: 1250 });
     expect(result.current.total).toBe(45);
     expect(result.current.totalPages).toBe(3);
   });

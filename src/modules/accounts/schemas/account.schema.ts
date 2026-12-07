@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { centsToPen, penToCents } from "@/lib/money";
+import { centsToPen, composeSignedAmount, penToCents } from "@/lib/money";
 import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS } from "@/lib/validation";
 
 export const ACCOUNT_TYPES = ["cash", "bank", "card", "wallet"] as const;
@@ -39,6 +39,8 @@ export const accountFormSchema = z.object({
       "Ingresa un monto válido, ej. 120.50",
     ),
   includeInAvailable: z.boolean().optional(),
+  // The sign comes from a checkbox, so the amount is typed with the numeric keyboard.
+  negative: z.boolean().optional(),
 });
 
 export const accountIdSchema = z.uuid(ID_INVALID_MESSAGE);
@@ -60,7 +62,8 @@ function signedBalance(type: AccountInput["type"], typedCents: number): number {
 
 /** Converts validated form values to the server contract. */
 export function toAccountInput(values: AccountFormValues): AccountInput {
-  const typed = values.initialBalance === "" ? 0 : (penToCents(values.initialBalance) ?? 0);
+  const signedText = composeSignedAmount(values.initialBalance, values.negative);
+  const typed = signedText === "" ? 0 : (penToCents(signedText) ?? 0);
   return {
     name: values.name,
     type: values.type,

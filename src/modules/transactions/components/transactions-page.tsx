@@ -17,7 +17,7 @@ import { TransactionFilters } from "./transaction-filters";
 import { TransactionDetailDialog } from "./transaction-detail-dialog";
 import { TransactionFormDialog } from "./transaction-form-dialog";
 import { TransactionDayList } from "./transaction-day-list";
-import { TransactionsSummary } from "./transactions-summary";
+import { PeriodBalanceCard } from "./period-balance-card";
 
 export function TransactionsPage() {
   const m = useTransactionsManager();
@@ -37,7 +37,7 @@ export function TransactionsPage() {
         action={createButton}
       />
 
-      <TransactionsSummary totals={m.totals} />
+      <PeriodBalanceCard />
 
       <TransactionFilters
         filters={m.filters}

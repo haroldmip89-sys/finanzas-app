@@ -108,6 +108,22 @@ describe("BudgetsPage", () => {
     expect(screen.queryByRole("button", { name: "Este mes" })).not.toBeInTheDocument();
   });
 
+  it("turns the arrows off at the ends of the months that can be budgeted", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("noviembre 2026");
+
+    // Today is November 2026: five months ahead is April 2027.
+    for (let i = 0; i < 6; i++) await user.click(screen.getByRole("button", { name: "Mes siguiente" }));
+    expect(await screen.findByText("abril 2027")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mes siguiente" })).toBeDisabled();
+
+    // The first month is January 2026.
+    for (let i = 0; i < 20; i++) await user.click(screen.getByRole("button", { name: "Mes anterior" }));
+    expect(await screen.findByText("enero 2026")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mes anterior" })).toBeDisabled();
+  });
+
   describe("empty month", () => {
     const empty = (previous: boolean) =>
       overview({

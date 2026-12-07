@@ -5,14 +5,14 @@ Reglas que se aplican **siempre** al escribir código en este proyecto. Salen de
 ## Alcance
 
 - Rigen para **todo el código nuevo o modificado de ahora en adelante**.
-- El código ya existente **no se refactoriza por ahora**: lo que no cumple se anota en `docs/pending-fixes.md` y se corrige después, en una spec de refactorización aparte.
+- Si al trabajar una spec se detecta **código ya existente que conviene refactorizar** (porque lo toca o porque rompe una regla), **no se deja anotado para después**: se le pregunta al usuario **dentro de las preguntas de esa misma spec, antes de que la apruebe**, si se refactoriza ahora (y qué alcance tiene) o se deja como está. Lo que el usuario decida queda escrito en la spec, en "Decisiones".
 - Si una regla choca con una spec aprobada, manda la spec y se anota el motivo en la spec.
 
 ## Cómo se usa
 
 1. **Al escribir código:** esta guía se carga desde `CLAUDE.md`; se aplica sin que haga falta pedirlo.
 2. **"Revisa antes del push":** se aplica sobre los cambios pendientes (`git diff` contra `origin/main`, más lo que no esté commiteado) y se responde con **una tabla** — severidad, archivo, línea, ID de la regla, observación concreta — y un veredicto. Solo hechos verificables en el diff, sin especular. No hay pull requests: la revisión es antes del `push`.
-3. **Qué se hace con los hallazgos:** 🔴 y 🟠 se corrigen antes del push; 🟡 se corrigen si es barato o se anotan en `docs/pending-fixes.md`; ℹ️ se mencionan.
+3. **Qué se hace con los hallazgos:** 🔴 y 🟠 se corrigen antes del push; 🟡 se corrigen si es barato o se preguntan al usuario en la spec (ver Alcance) y, si se deja como está, se anotan en `docs/pending-fixes.md`; ℹ️ se mencionan.
 
 **Severidades y veredicto**
 

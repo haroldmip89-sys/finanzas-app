@@ -1,6 +1,7 @@
 "use client";
 
 import { useBalanceVisibility } from "@/hooks/use-balance-visibility";
+import { periodRange } from "@/lib/dates";
 import { AvailableMoneyPanel } from "@/modules/available-money/components/available-money-panel";
 import { TransactionDayList } from "@/modules/transactions/components/transaction-day-list";
 import { TransactionsSummary } from "@/modules/transactions/components/transactions-summary";
@@ -47,7 +48,7 @@ export function LandingExamples() {
           <p className="text-[13px] text-muted-foreground">{LANDING_TEXTS.exampleNote}</p>
         </div>
         <div className="mx-auto max-w-md space-y-5">
-          <TransactionsSummary totals={exampleTotals(movements)} />
+          <TransactionsSummary totals={exampleTotals(movements)} startDay={1} range={periodRange(1)} />
           <TransactionDayList groups={groupByDay(movements)} />
         </div>
       </section>

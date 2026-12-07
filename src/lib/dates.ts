@@ -128,3 +128,28 @@ export function weekStartOf(value: string): string {
 export function isMonday(value: string): boolean {
   return isValidDateString(value) && weekStartOf(value) === value;
 }
+
+/** Day of the month a balance period may start on (28 at most, so it exists in every month). */
+export const PERIOD_START_DAY_MIN = 1;
+export const PERIOD_START_DAY_MAX = 28;
+
+/**
+ * The period of the balance that contains today: from the start day of this
+ * month (or of the last one, if the start day has not come yet) to the day before
+ * the next start. With start day 1 it is the calendar month.
+ */
+export function periodRange(startDay: number, now: Date = new Date()): { from: string; to: string } {
+  const today = todayInLima(now);
+  const [year, month, day] = today.split("-").map(Number);
+  const startKey = day >= startDay ? `${year}-${pad(month)}` : addMonths(`${year}-${pad(month)}`, -1);
+  const from = `${startKey}-${pad(startDay)}`;
+  const nextStart = `${addMonths(startKey, 1)}-${pad(startDay)}`;
+  return { from, to: addDays(nextStart, -1) };
+}
+
+/** "28 dic" for a "YYYY-MM-DD" day (no year). */
+export function formatDayMonth(value: string): string {
+  if (!isValidDateString(value)) return value;
+  const [, month, day] = value.split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]}`;
+}

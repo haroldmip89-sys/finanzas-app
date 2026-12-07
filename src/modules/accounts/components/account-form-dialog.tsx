@@ -1,5 +1,6 @@
 "use client";
 
+import { NegativeBalanceCheckbox } from "@/components/shared/negative-balance-checkbox";
 import { Controller } from "react-hook-form";
 
 import { ErrorMessage } from "@/components/shared/error-message";
@@ -97,7 +98,6 @@ function AccountForm({ account, onClose }: AccountFormProps) {
           render={({ field }) => (
             <MoneyInput
               id="account-balance"
-              allowNegative
               value={field.value}
               onValueChange={field.onChange}
               onBlur={field.onBlur}
@@ -106,6 +106,19 @@ function AccountForm({ account, onClose }: AccountFormProps) {
           )}
         />
       </FormField>
+
+      <Controller
+        control={form.control}
+        name="negative"
+        render={({ field }) => (
+          <NegativeBalanceCheckbox
+            id="account-negative"
+            label={isCard ? ACCOUNT_FORM_TEXTS.cardNegativeLabel : ACCOUNT_FORM_TEXTS.negativeLabel}
+            checked={field.value === true}
+            onCheckedChange={field.onChange}
+          />
+        )}
+      />
 
       {!isCard && (
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-border p-4">

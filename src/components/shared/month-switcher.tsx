@@ -11,6 +11,9 @@ type MonthSwitcherProps = {
   onPrevious: () => void;
   onNext: () => void;
   onThisMonth: () => void;
+  /** Turn the arrows off at the ends of the months that make sense (default: always on). */
+  canGoPrevious?: boolean;
+  canGoNext?: boolean;
 };
 
 export function MonthSwitcher({
@@ -19,6 +22,8 @@ export function MonthSwitcher({
   onPrevious,
   onNext,
   onThisMonth,
+  canGoPrevious = true,
+  canGoNext = true,
 }: MonthSwitcherProps) {
   return (
     <div className="flex items-center gap-2">
@@ -27,6 +32,7 @@ export function MonthSwitcher({
         variant="outline"
         size="icon"
         aria-label="Mes anterior"
+        disabled={!canGoPrevious}
         onClick={onPrevious}
       >
         <ChevronLeft />
@@ -42,6 +48,7 @@ export function MonthSwitcher({
         variant="outline"
         size="icon"
         aria-label="Mes siguiente"
+        disabled={!canGoNext}
         onClick={onNext}
       >
         <ChevronRight />

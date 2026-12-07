@@ -59,3 +59,15 @@ export function sanitizeMoneyInput(
   if (hasPoint) value = `${whole === "" ? "0" : whole}.${fraction}`;
   return negative ? `-${value}` : value;
 }
+
+/** Splits a typed amount like "-150" into its unsigned text and its sign. */
+export function splitSignedAmount(value: string): { amount: string; negative: boolean } {
+  const text = value.trim();
+  return text.startsWith("-") ? { amount: text.slice(1), negative: true } : { amount: text, negative: false };
+}
+
+/** Puts the sign chosen with a checkbox back on an unsigned typed amount ("150" + negative = "-150"). */
+export function composeSignedAmount(amount: string, negative?: boolean): string {
+  const text = amount.trim();
+  return negative && text !== "" ? `-${text}` : text;
+}

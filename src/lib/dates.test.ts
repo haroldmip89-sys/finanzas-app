@@ -13,6 +13,8 @@ import {
   currentMonthRange,
   previousMonthRange,
   formatDate,
+  formatDayMonth,
+  periodRange,
   isValidDateString,
   todayInLima,
 } from "./dates";
@@ -195,5 +197,36 @@ describe("weeks", () => {
     expect(daysBetween("2026-12-06", "2026-12-10")).toBe(4);
     expect(daysBetween("2026-12-10", "2026-12-06")).toBe(-4);
     expect(daysBetween("2026-12-28", "2027-01-04")).toBe(7);
+  });
+});
+
+describe("periodRange", () => {
+  const at = (iso: string) => new Date(`${iso}T15:00:00Z`);
+
+  it("is the calendar month with start day 1", () => {
+    expect(periodRange(1, at("2026-12-15"))).toEqual({ from: "2026-12-01", to: "2026-12-31" });
+    expect(periodRange(1, at("2026-02-10"))).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+  });
+
+  it("starts this month once the start day has come, and ends the day before the next start", () => {
+    expect(periodRange(28, at("2026-12-28"))).toEqual({ from: "2026-12-28", to: "2027-01-27" });
+    expect(periodRange(28, at("2026-12-31"))).toEqual({ from: "2026-12-28", to: "2027-01-27" });
+    expect(periodRange(15, at("2026-11-20"))).toEqual({ from: "2026-11-15", to: "2026-12-14" });
+  });
+
+  it("started last month while the start day has not come yet, across the year change", () => {
+    expect(periodRange(28, at("2027-01-05"))).toEqual({ from: "2026-12-28", to: "2027-01-27" });
+    expect(periodRange(15, at("2026-03-10"))).toEqual({ from: "2026-02-15", to: "2026-03-14" });
+  });
+
+  it("works with the shortest month", () => {
+    expect(periodRange(28, at("2027-03-10"))).toEqual({ from: "2027-02-28", to: "2027-03-27" });
+  });
+});
+
+describe("formatDayMonth", () => {
+  it("gives the day and the short month, without the year", () => {
+    expect(formatDayMonth("2026-12-28")).toBe("28 dic");
+    expect(formatDayMonth("2027-01-07")).toBe("7 ene");
   });
 });

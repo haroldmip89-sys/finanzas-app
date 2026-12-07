@@ -8,6 +8,8 @@ import { AppError, PG_UNIQUE_VIOLATION, pgErrorCode } from "@/lib/errors";
 import { budgetsBulkSchema, type BudgetsBulkInput } from "../schemas/budgets-bulk.schema";
 import { assertExpenseCategory } from "@/modules/categories/services/category-guards";
 
+import { budgetWindowMessage, isBudgetMonthAllowed } from "../budget-window";
+
 import {
   budgetCreateSchema,
   budgetUpdateSchema,
@@ -27,6 +29,14 @@ const DUPLICATE_MESSAGE = "Ya hay un presupuesto para esta categoría en este me
 
 function duplicateError(): AppError {
   return new AppError("CONFLICT", DUPLICATE_MESSAGE, { categoryId: DUPLICATE_MESSAGE });
+}
+
+/** Budgets can only be made from the first month of the app up to a few months ahead. */
+function assertMonthAllowed(month: string, now: Date) {
+  if (!isBudgetMonthAllowed(month, now)) {
+    const message = budgetWindowMessage(now);
+    throw new AppError("VALIDATION", message, { month: message });
+  }
 }
 
 export function createBudgetsService(db: Database) {
@@ -122,8 +132,9 @@ export function createBudgetsService(db: Database) {
     };
   }
 
-  async function create(userId: string, input: BudgetCreateInput): Promise<Budget> {
+  async function create(userId: string, input: BudgetCreateInput, now: Date = new Date()): Promise<Budget> {
     const data = budgetCreateSchema.parse(input);
+    assertMonthAllowed(data.month, now);
     await assertExpenseCategory(db, userId, data.categoryId, {
       notExpenseMessage: "Solo se presupuestan categorías de gasto.",
     });
@@ -189,8 +200,10 @@ export function createBudgetsService(db: Database) {
   async function copyFromPreviousMonth(
     userId: string,
     monthInput: string,
+    now: Date = new Date(),
   ): Promise<{ created: number }> {
     const month = monthSchema.parse(monthInput);
+    assertMonthAllowed(month, now);
     const { from } = monthKeyRange(month);
     const previousFrom = monthKeyRange(addMonths(month, -1)).from;
 
@@ -225,8 +238,13 @@ export function createBudgetsService(db: Database) {
    * one budget per month). If one category is not valid nothing is saved, and
    * saving the same form again gives the same result.
    */
-  async function saveMany(userId: string, input: BudgetsBulkInput): Promise<{ saved: number; created: number }> {
+  async function saveMany(
+    userId: string,
+    input: BudgetsBulkInput,
+    now: Date = new Date(),
+  ): Promise<{ saved: number; created: number }> {
     const data = budgetsBulkSchema.parse(input);
+    assertMonthAllowed(data.month, now);
     const { from } = monthKeyRange(data.month);
 
     return db.transaction(async (tx) => {

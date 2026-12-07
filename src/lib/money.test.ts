@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { centsToPen, formatPen, penToCents, sanitizeMoneyInput } from "./money";
+import {
+  centsToPen,
+  composeSignedAmount,
+  formatPen,
+  penToCents,
+  sanitizeMoneyInput,
+  splitSignedAmount,
+} from "./money";
 
 describe("penToCents", () => {
   it("parses whole numbers and 1 or 2 decimals", () => {
@@ -101,5 +108,20 @@ describe("sanitizeMoneyInput", () => {
 
   it("produces values that penToCents accepts", () => {
     expect(penToCents(sanitizeMoneyInput("S/ 19,999"))).toBe(1999);
+  });
+});
+
+describe("splitSignedAmount and composeSignedAmount", () => {
+  it("separates the minus sign from the amount", () => {
+    expect(splitSignedAmount("-150.50")).toEqual({ amount: "150.50", negative: true });
+    expect(splitSignedAmount("150.50")).toEqual({ amount: "150.50", negative: false });
+    expect(splitSignedAmount("")).toEqual({ amount: "", negative: false });
+  });
+
+  it("puts the sign back, and never on an empty amount", () => {
+    expect(composeSignedAmount("150", true)).toBe("-150");
+    expect(composeSignedAmount("150", false)).toBe("150");
+    expect(composeSignedAmount("150")).toBe("150");
+    expect(composeSignedAmount("", true)).toBe("");
   });
 });

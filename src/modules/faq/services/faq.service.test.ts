@@ -25,7 +25,7 @@ describe("faq service", () => {
     it("lists the published questions in their order, each with its pose", async () => {
       const items = await service.list();
 
-      expect(items).toHaveLength(22);
+      expect(items).toHaveLength(23);
       expect(items.map((i) => i.question)).toContain("¿Qué es una meta de ahorro y mueve mi dinero?");
       expect(items[0].question).toBe("¿Por dónde empiezo?");
       // Reserved money is an account switched off, not a goal.

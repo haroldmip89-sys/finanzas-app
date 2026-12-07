@@ -1,4 +1,4 @@
-import { CircleHelp, Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { CalendarRange, CircleHelp, Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -32,6 +32,12 @@ export const settingsItems: SettingsItem[] = [
     title: "Compra consciente",
     description: "Una pausa opcional antes de comprar.",
     icon: Lightbulb,
+  },
+  {
+    href: "/period",
+    title: "Período del balance",
+    description: "El día desde el que cuenta tu balance.",
+    icon: CalendarRange,
   },
   {
     href: "/faq",

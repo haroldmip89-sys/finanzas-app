@@ -102,6 +102,7 @@ describe("useAccountForm", () => {
       name: "BCP",
       type: "bank",
       initialBalance: "150.50",
+      negative: false,
       includeInAvailable: true,
     });
 

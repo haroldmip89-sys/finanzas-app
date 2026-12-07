@@ -1,5 +1,7 @@
 "use client";
 
+import { NegativeBalanceCheckbox } from "@/components/shared/negative-balance-checkbox";
+import { CALIBRATION_TEXTS } from "../constants/calibration-texts";
 import Link from "next/link";
 import { Controller } from "react-hook-form";
 
@@ -124,11 +126,7 @@ function CalibrationForm({ accountId, onClose }: CalibrationFormProps) {
         label={c.isCard ? "Deuda real (S/)" : "Saldo real (S/)"}
         htmlFor="cal-real"
         error={errors.realBalance?.message}
-        hint={
-          c.isCard
-            ? "La deuda que muestra tu banco, en positivo. Usa - si tienes saldo a favor."
-            : "Usa - si la cuenta está en negativo."
-        }
+        hint={c.isCard ? CALIBRATION_TEXTS.cardHint : CALIBRATION_TEXTS.hint}
       >
         <Controller
           control={c.form.control}
@@ -138,7 +136,6 @@ function CalibrationForm({ accountId, onClose }: CalibrationFormProps) {
               id="cal-real"
               ref={field.ref}
               autoFocus
-              allowNegative
               value={field.value}
               onValueChange={field.onChange}
               onBlur={field.onBlur}
@@ -147,6 +144,19 @@ function CalibrationForm({ accountId, onClose }: CalibrationFormProps) {
           )}
         />
       </FormField>
+
+      <Controller
+        control={c.form.control}
+        name="negative"
+        render={({ field }) => (
+          <NegativeBalanceCheckbox
+            id="cal-negative"
+            label={c.isCard ? CALIBRATION_TEXTS.cardNegativeLabel : CALIBRATION_TEXTS.negativeLabel}
+            checked={field.value === true}
+            onCheckedChange={field.onChange}
+          />
+        )}
+      />
 
       <p aria-live="polite" className="text-sm text-muted-foreground">
         {previewText(c.preview, c.isCard)}

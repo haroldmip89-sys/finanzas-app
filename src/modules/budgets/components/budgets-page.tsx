@@ -57,6 +57,8 @@ export function BudgetsPage() {
         onPrevious={m.previousMonth}
         onNext={m.nextMonth}
         onThisMonth={m.goToThisMonth}
+        canGoPrevious={m.canGoPrevious}
+        canGoNext={m.canGoNext}
       />
 
       {m.copyError && <ErrorMessage message={m.copyError} />}
