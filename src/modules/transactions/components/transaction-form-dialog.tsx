@@ -27,6 +27,7 @@ import { LargePurchaseHint } from "@/modules/mindful-purchase/components/large-p
 import { useTransactionForm } from "../hooks/use-transaction-form";
 import { CategoryChips } from "./category-chips";
 import type { TransactionListItem, TransactionType } from "../types/transaction.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type TransactionFormProps = {
   transaction?: TransactionListItem;
@@ -187,7 +188,7 @@ function TransactionForm({ transaction, defaultType, prefill, onClose }: Transac
           </Button>
         )}
         <Button type="submit" disabled={t.isPending || t.isLoadingOptions}>
-          {t.isPending ? "Guardando..." : "Guardar"}
+          {t.isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

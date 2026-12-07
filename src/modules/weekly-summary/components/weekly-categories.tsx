@@ -1,6 +1,6 @@
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { formatPen } from "@/lib/money";
-import { DashboardSection } from "@/modules/dashboard/components/dashboard-section";
+import { DashboardSection } from "@/components/shared/dashboard-section";
 
 import { WEEKLY_TEXTS } from "../constants/weekly";
 import type { WeeklySummary } from "../types/weekly.types";

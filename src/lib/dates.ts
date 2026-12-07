@@ -1,3 +1,5 @@
+import { MS_PER_DAY } from "./time";
+
 // Dates are plain calendar days ("YYYY-MM-DD") in America/Lima (system-design.md §7).
 // Never use `new Date("YYYY-MM-DD")` to format them: it is parsed as UTC and
 // can shift the day.
@@ -113,7 +115,7 @@ export function addDays(value: string, days: number): string {
 export function daysBetween(from: string, to: string): number {
   const [fy, fm, fd] = from.split("-").map(Number);
   const [ty, tm, td] = to.split("-").map(Number);
-  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / MS_PER_DAY);
 }
 
 /** The Monday of the week (Monday to Sunday) that contains a "YYYY-MM-DD" day. */

@@ -21,6 +21,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NONE, useAvoidedForm } from "../hooks/use-avoided-form";
 import { AVOIDED_NOTE_MAX } from "../schemas/avoided.schema";
 import type { AvoidedItem, AvoidedStatus } from "../types/avoided.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type AvoidedFormProps = { item?: AvoidedItem; onClose: () => void };
 
@@ -130,7 +131,7 @@ function AvoidedForm({ item, onClose }: AvoidedFormProps) {
           Cancelar
         </Button>
         <Button type="submit" disabled={a.isPending}>
-          {a.isPending ? "Guardando..." : "Guardar"}
+          {a.isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

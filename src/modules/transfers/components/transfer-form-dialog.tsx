@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 
 import { useTransferForm } from "../hooks/use-transfer-form";
 import type { TransferListItem } from "../types/transfer.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type TransferFormProps = {
   transfer?: TransferListItem;
@@ -193,7 +194,7 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
           type="submit"
           disabled={t.isPending || t.isLoadingOptions}
         >
-          {t.isPending ? "Guardando..." : "Guardar"}
+          {t.isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

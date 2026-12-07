@@ -1,16 +1,16 @@
 import { z } from "zod";
 
 import { penToCents } from "@/lib/money";
-import { MAX_CENTS } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, MAX_CENTS } from "@/lib/validation";
 
 /** Server contract: the real balance travels as signed integer cents of PEN. */
 export const calibrationInputSchema = z.object({
   accountId: z.uuid("Elige una cuenta"),
   realBalanceCents: z
-    .number("Monto inválido")
-    .int("Monto inválido")
-    .min(-MAX_CENTS, "Monto fuera de rango")
-    .max(MAX_CENTS, "Monto fuera de rango"),
+    .number(AMOUNT_INVALID_MESSAGE)
+    .int(AMOUNT_INVALID_MESSAGE)
+    .min(-MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE)
+    .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE),
 });
 
 /** Form contract: the user types the real balance in PEN ("820.00" or "-150"). */

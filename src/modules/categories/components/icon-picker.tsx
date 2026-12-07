@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import {
   CATEGORY_ICON_KEYS,
   type CategoryIconKey,
-} from "../constants/category-icon-keys";
-import { CATEGORY_ICONS } from "./category-icon";
+} from "@/lib/category-icon-keys";
+import { CATEGORY_ICONS } from "@/components/shared/category-icon";
 
 type IconPickerProps = {
   value: CategoryIconKey;

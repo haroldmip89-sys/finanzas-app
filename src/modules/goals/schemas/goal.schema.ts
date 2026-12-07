@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { penToCents } from "@/lib/money";
-import { MAX_CENTS, dateString } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, AMOUNT_POSITIVE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS, dateString } from "@/lib/validation";
 
 import { GOAL_NAME_MAX, GOAL_NOTE_MAX } from "../constants/goals";
 
@@ -20,16 +20,16 @@ const note = z
   .transform((v) => (v ? v : null));
 
 const targetCents = z
-  .number("Monto inválido")
-  .int("Monto inválido")
-  .min(1, "El monto debe ser mayor a 0")
-  .max(MAX_CENTS, "Monto fuera de rango");
+  .number(AMOUNT_INVALID_MESSAGE)
+  .int(AMOUNT_INVALID_MESSAGE)
+  .min(1, AMOUNT_POSITIVE_MESSAGE)
+  .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE);
 
 const contributionCents = z
-  .number("Monto inválido")
-  .int("Monto inválido")
+  .number(AMOUNT_INVALID_MESSAGE)
+  .int(AMOUNT_INVALID_MESSAGE)
   .refine((v) => v !== 0, "El monto no puede ser 0")
-  .refine((v) => Math.abs(v) <= MAX_CENTS, "Monto fuera de rango");
+  .refine((v) => Math.abs(v) <= MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE);
 
 /** Server contract of a goal: name and target are required. */
 export const goalInputSchema = z.object({
@@ -46,8 +46,8 @@ export const contributionInputSchema = z.object({
   note,
 });
 
-export const goalIdSchema = z.uuid("Identificador inválido");
-export const contributionIdSchema = z.uuid("Identificador inválido");
+export const goalIdSchema = z.uuid(ID_INVALID_MESSAGE);
+export const contributionIdSchema = z.uuid(ID_INVALID_MESSAGE);
 
 /** Form contract of a goal: the target is typed in PEN; "" in the date means none. */
 export const goalFormSchema = z.object({

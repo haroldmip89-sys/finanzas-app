@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { formatPen } from "@/lib/money";
-import { CategoryIcon } from "@/modules/categories/components/category-icon";
+import { CategoryIcon } from "@/components/shared/category-icon";
 
 import type { UnbudgetedItem } from "../types/budget.types";
 

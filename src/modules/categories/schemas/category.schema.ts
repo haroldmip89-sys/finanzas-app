@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { CATEGORY_ICON_KEYS } from "../constants/category-icon-keys";
+import { CATEGORY_ICON_KEYS } from "@/lib/category-icon-keys";
+import { ID_INVALID_MESSAGE } from "@/lib/validation";
 
 const name = z
   .string()
@@ -20,7 +21,7 @@ export const categoryCreateSchema = z.object({
 /** Update: the kind is not editable. */
 export const categoryUpdateSchema = z.object({ name, icon });
 
-export const categoryIdSchema = z.uuid("Identificador inválido");
+export const categoryIdSchema = z.uuid(ID_INVALID_MESSAGE);
 
 export const listCategoriesSchema = z.object({
   includeArchived: z.boolean().default(false),

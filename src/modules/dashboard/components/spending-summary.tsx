@@ -8,7 +8,7 @@ import { describeSpendingChange } from "@/modules/accounts/card-summary";
 import { groupTopCategories } from "../dashboard-math";
 import { useSpendingSummary } from "../hooks/use-spending-summary";
 import { previousMonthName } from "../month-labels";
-import { DashboardSection, SectionSkeleton } from "./dashboard-section";
+import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
 
 const COLORS = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"];
 

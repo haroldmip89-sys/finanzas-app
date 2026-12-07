@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { compareTrend, cumulative } from "../dashboard-math";
 import { useDailySpending } from "../hooks/use-daily-spending";
 import { previousMonthName } from "../month-labels";
-import { DashboardSection, SectionSkeleton } from "./dashboard-section";
+import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
 import { TrendChart } from "./trend-chart";
 
 const TITLE = "Evolución del gasto";

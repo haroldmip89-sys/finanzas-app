@@ -15,7 +15,7 @@ import { useBudgetsManager } from "../hooks/use-budgets-manager";
 import { BudgetCard } from "./budget-card";
 import { BudgetFormDialog } from "./budget-form-dialog";
 import { BudgetsSummary } from "./budgets-summary";
-import { MonthSwitcher } from "./month-switcher";
+import { MonthSwitcher } from "@/components/shared/month-switcher";
 import { UnbudgetedList } from "./unbudgeted-list";
 
 export function BudgetsPage() {

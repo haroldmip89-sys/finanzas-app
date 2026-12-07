@@ -1,7 +1,7 @@
 import { ResourceCard, type ResourceAction } from "@/components/shared/resource-card";
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
-import { getCategoryIcon } from "@/modules/categories/components/category-icon";
+import { getCategoryIcon } from "@/components/shared/category-icon";
 
 import { reasonLabel } from "../constants/avoided-reasons";
 import type { AvoidedItem } from "../types/avoided.types";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { penToCents } from "@/lib/money";
-import { MAX_CENTS, dateString, noteInput } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, AMOUNT_POSITIVE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS, dateString, noteInput } from "@/lib/validation";
 
 const DIFFERENT_ACCOUNTS = "Elige una cuenta distinta al origen";
 
@@ -11,10 +11,10 @@ export const transferInputSchema = z
     fromAccountId: z.uuid("Elige la cuenta de origen"),
     toAccountId: z.uuid("Elige la cuenta de destino"),
     amountCents: z
-      .number("Monto inválido")
-      .int("Monto inválido")
-      .min(1, "El monto debe ser mayor a 0")
-      .max(MAX_CENTS, "Monto fuera de rango"),
+      .number(AMOUNT_INVALID_MESSAGE)
+      .int(AMOUNT_INVALID_MESSAGE)
+      .min(1, AMOUNT_POSITIVE_MESSAGE)
+      .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE),
     date: dateString,
     note: noteInput,
   })
@@ -40,7 +40,7 @@ export const transferFormSchema = z
     message: DIFFERENT_ACCOUNTS,
   });
 
-export const transferIdSchema = z.uuid("Identificador inválido");
+export const transferIdSchema = z.uuid(ID_INVALID_MESSAGE);
 
 export const transferFiltersSchema = z
   .object({

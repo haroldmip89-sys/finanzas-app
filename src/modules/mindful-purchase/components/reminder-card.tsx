@@ -13,7 +13,7 @@ import {
 } from "@/modules/avoided-purchases/hooks/use-avoided-mutations";
 import { useDueReminders } from "@/modules/avoided-purchases/hooks/use-due-reminders";
 import type { AvoidedItem } from "@/modules/avoided-purchases/types/avoided.types";
-import { DashboardSection } from "@/modules/dashboard/components/dashboard-section";
+import { DashboardSection } from "@/components/shared/dashboard-section";
 import { useQuickAdd } from "@/modules/quick-add/hooks/use-quick-add";
 
 import { useMindfulSettings } from "../hooks/use-mindful-settings";

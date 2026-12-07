@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { centsToPen, penToCents } from "@/lib/money";
-import { MAX_CENTS } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS } from "@/lib/validation";
 
 export const ACCOUNT_TYPES = ["cash", "bank", "card", "wallet"] as const;
 
@@ -18,10 +18,10 @@ export const accountInputSchema = z.object({
   name,
   type,
   initialBalanceCents: z
-    .number("Monto inválido")
-    .int("Monto inválido")
-    .min(-MAX_CENTS, "Monto fuera de rango")
-    .max(MAX_CENTS, "Monto fuera de rango"),
+    .number(AMOUNT_INVALID_MESSAGE)
+    .int(AMOUNT_INVALID_MESSAGE)
+    .min(-MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE)
+    .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE),
   // false = reserve (not counted as available money). Cards ignore it.
   includeInAvailable: z.boolean().optional(),
 });
@@ -41,7 +41,7 @@ export const accountFormSchema = z.object({
   includeInAvailable: z.boolean().optional(),
 });
 
-export const accountIdSchema = z.uuid("Identificador inválido");
+export const accountIdSchema = z.uuid(ID_INVALID_MESSAGE);
 
 export const listAccountsSchema = z.object({
   includeArchived: z.boolean().default(false),

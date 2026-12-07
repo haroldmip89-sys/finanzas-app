@@ -7,6 +7,12 @@ export const MAX_CENTS = 1_000_000_000_00;
 
 const MIN_DATE = "2000-01-01";
 
+/** Messages the amount fields of every form share. */
+export const AMOUNT_INVALID_MESSAGE = "Monto inválido";
+export const AMOUNT_OUT_OF_RANGE_MESSAGE = "Monto fuera de rango";
+export const AMOUNT_POSITIVE_MESSAGE = "El monto debe ser mayor a 0";
+export const ID_INVALID_MESSAGE = "Identificador inválido";
+
 /** A real calendar day "YYYY-MM-DD", not before the year 2000. */
 export const dateString = z
   .string("Fecha inválida")

@@ -5,7 +5,7 @@ import { getDebtCents, sumCardDebt } from "@/modules/accounts/card-summary";
 import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { formatPen } from "@/lib/money";
 
-import { DashboardSection } from "./dashboard-section";
+import { DashboardSection } from "@/components/shared/dashboard-section";
 
 /** What is owed on cards. Hidden for people without cards. */
 export function DebtSummary() {

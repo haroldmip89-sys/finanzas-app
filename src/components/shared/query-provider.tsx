@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 const QUERY_STALE_TIME = 60_000;
 const QUERY_RETRY_DELAY_MS = 1_000;
+const QUERY_RETRY_MAX_DELAY_MS = 3_000;
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -19,7 +20,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
             refetchOnReconnect: true,
             retry: 2,
             retryDelay: (attemptIndex) =>
-              Math.min(QUERY_RETRY_DELAY_MS * (attemptIndex + 1), 3_000),
+              Math.min(QUERY_RETRY_DELAY_MS * (attemptIndex + 1), QUERY_RETRY_MAX_DELAY_MS),
           },
         },
       }),

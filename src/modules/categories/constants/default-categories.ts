@@ -1,4 +1,4 @@
-import type { CategoryIconKey } from "./category-icon-keys";
+import type { CategoryIconKey } from "@/lib/category-icon-keys";
 
 export type DefaultCategory = {
   name: string;

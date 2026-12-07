@@ -21,6 +21,7 @@ import { GOAL_NOTE_MAX } from "../constants/goals";
 import { CONTRIBUTION_FORM_TEXTS } from "../constants/goals-texts";
 import { useContributionForm } from "../hooks/use-contribution-form";
 import type { GoalContribution, GoalItem } from "../types/goal.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type ContributionFormProps = {
   goal: GoalItem;
@@ -103,7 +104,7 @@ function ContributionForm({ goal, contribution, onClose }: ContributionFormProps
           Cancelar
         </Button>
         <Button type="submit" disabled={c.isPending}>
-          {c.isPending ? "Guardando..." : "Guardar"}
+          {c.isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

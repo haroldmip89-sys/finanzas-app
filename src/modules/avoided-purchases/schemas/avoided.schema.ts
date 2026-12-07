@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { isValidMonthKey } from "@/lib/dates";
 import { penToCents } from "@/lib/money";
-import { MAX_CENTS, dateString } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, AMOUNT_POSITIVE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS, dateString } from "@/lib/validation";
 
 export const AVOIDED_NOTE_MAX = 120;
 
@@ -10,10 +10,10 @@ const REASONS = ["not_needed", "out_of_budget", "can_wait", "other"] as const;
 const STATUSES = ["avoided", "postponed"] as const;
 
 const amountCents = z
-  .number("Monto inválido")
-  .int("Monto inválido")
-  .min(1, "El monto debe ser mayor a 0")
-  .max(MAX_CENTS, "Monto fuera de rango");
+  .number(AMOUNT_INVALID_MESSAGE)
+  .int(AMOUNT_INVALID_MESSAGE)
+  .min(1, AMOUNT_POSITIVE_MESSAGE)
+  .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE);
 
 /** Optional note: trimmed, up to 120 characters, empty becomes null. */
 const note = z
@@ -43,7 +43,7 @@ export const avoidedInputSchema = z.object({
   remindInMinutes: pauseMinutesSchema.nullish().transform((v) => v ?? null),
 });
 
-export const avoidedIdSchema = z.uuid("Identificador inválido");
+export const avoidedIdSchema = z.uuid(ID_INVALID_MESSAGE);
 export const avoidedStatusSchema = status;
 export const avoidedMonthSchema = z
   .string("Mes inválido")

@@ -5,7 +5,10 @@ import { avoidedPurchases, categories } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { monthKeyRange, todayInLima } from "@/lib/dates";
 import { AppError } from "@/lib/errors";
+import { MS_PER_MINUTE } from "@/lib/time";
+import { assertExpenseCategory } from "@/modules/categories/services/category-guards";
 
+import { DUE_REMINDERS_LIMIT } from "../constants/avoided-limits";
 import { comparisonRanges, groupByCategory, summarize } from "../avoided-math";
 import {
   avoidedInputSchema,
@@ -21,11 +24,10 @@ import type {
 } from "../types/avoided.types";
 
 const NOT_FOUND_MESSAGE = "La compra evitada no existe.";
-const DUE_LIMIT = 3;
 
 /** The moment to ask again: only for a postponed purchase with a chosen pause. */
 function reminderAt(status: AvoidedStatus, minutes: number | null, now: Date): Date | null {
-  return status === "postponed" && minutes ? new Date(now.getTime() + minutes * 60_000) : null;
+  return status === "postponed" && minutes ? new Date(now.getTime() + minutes * MS_PER_MINUTE) : null;
 }
 
 function validationError(field: string, message: string): AppError {
@@ -40,27 +42,13 @@ export function createAvoidedPurchasesService(db: Database) {
   const owned = (userId: string, id: string) =>
     and(eq(avoidedPurchases.userId, userId), eq(avoidedPurchases.id, id));
 
-  /**
-   * An optional category must be the user's own expense category and not a
-   * system one. An archived one is accepted only if the record already uses it.
-   */
+  /** The optional category must be an acceptable expense one; an archived one only if the record already uses it. */
   async function assertCategory(userId: string, categoryId: string | null, keepId?: string | null) {
     if (categoryId === null) return;
-    const [category] = await db
-      .select({
-        kind: categories.kind,
-        archivedAt: categories.archivedAt,
-        systemKey: categories.systemKey,
-      })
-      .from(categories)
-      .where(and(eq(categories.userId, userId), eq(categories.id, categoryId)));
-
-    let message: string | undefined;
-    if (!category || category.systemKey) message = "La categoría no existe.";
-    else if (category.kind !== "expense") message = "Elige una categoría de gasto.";
-    else if (category.archivedAt && categoryId !== keepId) message = "La categoría está archivada.";
-
-    if (message) throw validationError("categoryId", message);
+    await assertExpenseCategory(db, userId, categoryId, {
+      notExpenseMessage: "Elige una categoría de gasto.",
+      keepId,
+    });
   }
 
   function assertNotFuture(date: string, now: Date) {
@@ -225,7 +213,7 @@ export function createAvoidedPurchasesService(db: Database) {
         ),
       )
       .orderBy(asc(avoidedPurchases.remindAt))
-      .limit(DUE_LIMIT);
+      .limit(DUE_REMINDERS_LIMIT);
   }
 
   /** "Not now": stops asking, the purchase stays postponed in the history. */

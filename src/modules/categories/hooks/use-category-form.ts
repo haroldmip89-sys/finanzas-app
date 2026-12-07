@@ -3,7 +3,7 @@
 import { ActionFailure, errorMessage } from "@/lib/action-result";
 import { useZodForm } from "@/hooks/use-zod-form";
 
-import { DEFAULT_CATEGORY_ICON } from "../constants/category-icon-keys";
+import { DEFAULT_CATEGORY_ICON } from "@/lib/category-icon-keys";
 import {
   categoryCreateSchema,
   type CategoryCreateInput,

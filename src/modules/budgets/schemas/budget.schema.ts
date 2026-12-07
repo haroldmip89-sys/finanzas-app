@@ -2,16 +2,16 @@ import { z } from "zod";
 
 import { isValidMonthKey } from "@/lib/dates";
 import { penToCents } from "@/lib/money";
-import { MAX_CENTS } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, AMOUNT_POSITIVE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS } from "@/lib/validation";
 
 /** A month as "YYYY-MM". */
 export const monthSchema = z.string("Mes inválido").refine(isValidMonthKey, "Mes inválido");
 
 const amountCents = z
-  .number("Monto inválido")
-  .int("Monto inválido")
-  .min(1, "El monto debe ser mayor a 0")
-  .max(MAX_CENTS, "Monto fuera de rango");
+  .number(AMOUNT_INVALID_MESSAGE)
+  .int(AMOUNT_INVALID_MESSAGE)
+  .min(1, AMOUNT_POSITIVE_MESSAGE)
+  .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE);
 
 /** Server contract: a budget is a category + a month + an amount in cents. */
 export const budgetCreateSchema = z.object({
@@ -23,7 +23,7 @@ export const budgetCreateSchema = z.object({
 /** Only the amount can change: the category and the month are fixed. */
 export const budgetUpdateSchema = z.object({ amountCents });
 
-export const budgetIdSchema = z.uuid("Identificador inválido");
+export const budgetIdSchema = z.uuid(ID_INVALID_MESSAGE);
 
 export const listBudgetsSchema = z.object({ month: monthSchema });
 

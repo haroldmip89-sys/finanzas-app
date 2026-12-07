@@ -2,7 +2,7 @@ import { ActionsMenu, type ResourceAction } from "@/components/shared/actions-me
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { CategoryIcon } from "@/modules/categories/components/category-icon";
+import { CategoryIcon } from "@/components/shared/category-icon";
 
 import { getBudgetStatus, type BudgetState } from "../budget-status";
 import type { BudgetListItem } from "../types/budget.types";

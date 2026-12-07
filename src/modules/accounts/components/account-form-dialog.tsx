@@ -30,6 +30,7 @@ import { ACCOUNT_FORM_TEXTS } from "../constants/account-form-texts";
 import { ACCOUNT_TYPE_OPTIONS } from "../constants/account-types";
 import { useAccountForm } from "../hooks/use-account-form";
 import type { Account } from "../types/account.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type AccountFormProps = { account?: Account; onClose: () => void };
 
@@ -143,7 +144,7 @@ function AccountForm({ account, onClose }: AccountFormProps) {
           Cancelar
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Guardando..." : "Guardar"}
+          {isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

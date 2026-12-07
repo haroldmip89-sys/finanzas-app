@@ -1,5 +1,5 @@
 import { InfoTip } from "@/components/shared/info-tip";
-import { DashboardSection } from "@/modules/dashboard/components/dashboard-section";
+import { DashboardSection } from "@/components/shared/dashboard-section";
 import { formatPen } from "@/lib/money";
 
 import { WEEKLY_TEXTS } from "../constants/weekly";

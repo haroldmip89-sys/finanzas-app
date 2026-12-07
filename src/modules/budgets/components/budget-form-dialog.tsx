@@ -21,6 +21,7 @@ import { formatMonth } from "@/lib/dates";
 
 import { useBudgetForm } from "../hooks/use-budget-form";
 import type { BudgetListItem } from "../types/budget.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type BudgetFormProps = {
   month: string;
@@ -115,7 +116,7 @@ function BudgetForm({ month, budget, presetCategoryId, budgetedCategoryIds, onCl
           type="submit"
           disabled={b.isPending || b.isLoadingOptions}
         >
-          {b.isPending ? "Guardando..." : "Guardar"}
+          {b.isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

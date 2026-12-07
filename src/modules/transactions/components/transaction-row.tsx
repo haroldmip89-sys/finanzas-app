@@ -2,7 +2,7 @@ import { ResourceCard, type ResourceAction } from "@/components/shared/resource-
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { getCategoryIcon } from "@/modules/categories/components/category-icon";
+import { getCategoryIcon } from "@/components/shared/category-icon";
 
 import type { TransactionListItem } from "../types/transaction.types";
 

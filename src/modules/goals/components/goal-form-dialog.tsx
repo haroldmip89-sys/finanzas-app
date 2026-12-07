@@ -20,6 +20,7 @@ import { GOAL_FORM_TEXTS } from "../constants/goals-texts";
 import { GOAL_NAME_MAX, GOAL_NOTE_MAX } from "../constants/goals";
 import { useGoalForm } from "../hooks/use-goal-form";
 import type { GoalItem } from "../types/goal.types";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type GoalFormProps = { goal?: GoalItem; onClose: () => void };
 
@@ -89,7 +90,7 @@ function GoalForm({ goal, onClose }: GoalFormProps) {
           Cancelar
         </Button>
         <Button type="submit" disabled={g.isPending}>
-          {g.isPending ? "Guardando..." : "Guardar"}
+          {g.isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>

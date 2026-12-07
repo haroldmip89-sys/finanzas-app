@@ -4,7 +4,7 @@ import { DetailDialog } from "@/components/shared/detail-dialog";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
-import { CategoryIcon } from "@/modules/categories/components/category-icon";
+import { CategoryIcon } from "@/components/shared/category-icon";
 
 import {
   DETAIL_ACTIONS,

@@ -11,11 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { getCategoryIcon } from "@/modules/categories/components/category-icon";
+import { getCategoryIcon } from "@/components/shared/category-icon";
 import { useQuickAdd } from "@/modules/quick-add/hooks/use-quick-add";
 import { useTransactions } from "@/modules/transactions/hooks/use-transactions";
 
-import { DashboardSection } from "./dashboard-section";
+import { DashboardSection } from "@/components/shared/dashboard-section";
 
 const FILTERS = { page: 1, pageSize: 5 };
 

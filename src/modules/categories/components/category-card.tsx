@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { ResourceCard, type ResourceAction } from "@/components/shared/resource-card";
 
 import type { Category } from "../types/category.types";
-import { getCategoryIcon } from "./category-icon";
+import { getCategoryIcon } from "@/components/shared/category-icon";
 
 type CategoryCardProps = {
   category: Category;

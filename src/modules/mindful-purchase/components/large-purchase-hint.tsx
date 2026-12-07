@@ -12,6 +12,7 @@ import { useSaveAvoided } from "@/modules/avoided-purchases/hooks/use-avoided-mu
 import { AVOIDED_NOTE_MAX } from "@/modules/avoided-purchases/schemas/avoided.schema";
 
 import { useMindfulSettings } from "../hooks/use-mindful-settings";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 type LargePurchaseHintProps = {
   /** The amount as typed in the expense form ("89.90"). */
@@ -67,7 +68,7 @@ export function LargePurchaseHint({ amount, categoryId, note, onDone }: LargePur
         <p>Es una compra grande para ti. ¿Quieres pensarla?</p>
         {save.isError && <p className="text-destructive">{errorMessage(save.error)}</p>}
         <Button type="button" variant="outline" size="sm" onClick={think} disabled={save.isPending}>
-          {save.isPending ? "Guardando..." : "Pensarlo"}
+          {save.isPending ? SAVING_LABEL : "Pensarlo"}
         </Button>
       </div>
       <button

@@ -26,7 +26,7 @@ import {
 import {
   DEFAULT_CATEGORY_ICON,
   type CategoryIconKey,
-} from "../constants/category-icon-keys";
+} from "@/lib/category-icon-keys";
 
 export const CATEGORY_ICONS: Record<CategoryIconKey, LucideIcon> = {
   utensils: Utensils,

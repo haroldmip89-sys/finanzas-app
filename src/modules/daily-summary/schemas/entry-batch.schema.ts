@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MAX_CENTS, dateString } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, AMOUNT_POSITIVE_MESSAGE, MAX_CENTS, dateString } from "@/lib/validation";
 
 import { BATCH_MESSAGES, MAX_BATCH_ENTRIES } from "../constants/entry-batch";
 
@@ -9,10 +9,10 @@ const entry = z.object({
   categoryId: z.uuid("Categoría inválida"),
   type: z.enum(["income", "expense"], { error: "Tipo inválido" }),
   amountCents: z
-    .number("Monto inválido")
-    .int("Monto inválido")
-    .min(1, "El monto debe ser mayor a 0")
-    .max(MAX_CENTS, "Monto fuera de rango"),
+    .number(AMOUNT_INVALID_MESSAGE)
+    .int(AMOUNT_INVALID_MESSAGE)
+    .min(1, AMOUNT_POSITIVE_MESSAGE)
+    .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE),
 });
 
 /** Server contract: one date and one key for every movement of the summary. */

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { formatPen } from "@/lib/money";
 import { todayInLima, weekStartOf } from "@/lib/dates";
-import { DashboardSection, SectionSkeleton } from "@/modules/dashboard/components/dashboard-section";
+import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
 
 import { WEEKLY_TEXTS } from "../constants/weekly";
 import { useWeeklySummary } from "../hooks/use-weekly-summary";

@@ -10,7 +10,7 @@ import { formatPen } from "@/lib/money";
 import { getBudgetStatus } from "@/modules/budgets/budget-status";
 import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
 
-import { DashboardSection, SectionSkeleton } from "./dashboard-section";
+import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
 
 const STATE = {
   ok: { label: "Holgado", tone: "success" },

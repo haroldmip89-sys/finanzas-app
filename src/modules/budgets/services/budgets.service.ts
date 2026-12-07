@@ -5,6 +5,7 @@ import { budgets, categories, transactions } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { addMonths, monthKeyRange } from "@/lib/dates";
 import { AppError, PG_UNIQUE_VIOLATION, pgErrorCode } from "@/lib/errors";
+import { assertExpenseCategory } from "@/modules/categories/services/category-guards";
 
 import {
   budgetCreateSchema,
@@ -120,33 +121,11 @@ export function createBudgetsService(db: Database) {
     };
   }
 
-  /**
-   * The category must belong to the user, be an expense category, not be a
-   * system one (balance adjustments) and not be archived.
-   */
-  async function assertCategory(userId: string, categoryId: string) {
-    const [category] = await db
-      .select({
-        kind: categories.kind,
-        archivedAt: categories.archivedAt,
-        systemKey: categories.systemKey,
-      })
-      .from(categories)
-      .where(and(eq(categories.userId, userId), eq(categories.id, categoryId)));
-
-    let message: string | undefined;
-    if (!category || category.systemKey) message = "La categoría no existe.";
-    else if (category.kind !== "expense") message = "Solo se presupuestan categorías de gasto.";
-    else if (category.archivedAt) message = "La categoría está archivada.";
-
-    if (message) {
-      throw new AppError("VALIDATION", "Revisa los datos ingresados.", { categoryId: message });
-    }
-  }
-
   async function create(userId: string, input: BudgetCreateInput): Promise<Budget> {
     const data = budgetCreateSchema.parse(input);
-    await assertCategory(userId, data.categoryId);
+    await assertExpenseCategory(db, userId, data.categoryId, {
+      notExpenseMessage: "Solo se presupuestan categorías de gasto.",
+    });
     const { from } = monthKeyRange(data.month);
 
     const [existing] = await db

@@ -1,7 +1,7 @@
 "use client";
 
 import { MoneyInput } from "@/components/shared/money-input";
-import { CategoryIcon } from "@/modules/categories/components/category-icon";
+import { CategoryIcon } from "@/components/shared/category-icon";
 
 type CategoryAmountRowProps = {
   name: string;

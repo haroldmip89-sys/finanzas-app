@@ -8,7 +8,7 @@ import { ErrorMessage } from "@/components/shared/error-message";
 import { Button } from "@/components/ui/button";
 import { currentMonthKey } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
-import { DashboardSection, SectionSkeleton } from "@/modules/dashboard/components/dashboard-section";
+import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
 import { previousMonthName } from "@/modules/dashboard/month-labels";
 
 import { useAvoided } from "../hooks/use-avoided";

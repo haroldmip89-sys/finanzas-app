@@ -1,7 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 
 import { formatPen } from "@/lib/money";
-import { DashboardSection } from "@/modules/dashboard/components/dashboard-section";
+import { DashboardSection } from "@/components/shared/dashboard-section";
 
 import { WEEKLY_TEXTS } from "../constants/weekly";
 import type { WeeklyAvoided as WeeklyAvoidedData } from "../types/weekly.types";

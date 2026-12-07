@@ -22,10 +22,10 @@ Cuando una fila queda ✅, se deja una semana para que se vea y luego se borra.
 
 | Módulo | Problema | Regla | Detectado | Estado |
 |--------|----------|-------|-----------|--------|
-| budgets, avoided-purchases | `assertCategory` está duplicada en `budgets.service.ts` y `avoided-purchases.service.ts`: extraer a un helper compartido de categorías | A5 | 2026-12-06 | ⏳ |
-| budgets, avoided-purchases, dashboard | `MonthSwitcher` (presupuestos), `category-icon` (categorías) y `dashboard-section` (inicio) se importan desde otros módulos: subir a `components/shared` | D8 | 2026-12-06 | ⏳ |
-| varios (UI) | Textos de interfaz y mensajes sueltos en el JSX de los componentes: extraer a constantes del módulo | F5 | 2026-12-06 | ⏳ |
-| varios | Constantes y valores sueltos (tiempos, límites, umbrales) que no están en `constants/`; los que dependan del usuario, a `user_settings` | B5, E6 | 2026-12-06 | ⏳ |
+| budgets, avoided-purchases | `assertCategory` duplicada: extraída a `assertExpenseCategory` (categories/services/category-guards.ts) | A5 | 2026-12-06 | ✅ 2026-12-06 |
+| budgets, avoided-purchases, dashboard | `MonthSwitcher`, `category-icon` y `dashboard-section` movidos a `components/shared` (y `category-icon-keys` a `lib`) | D8 | 2026-12-06 | ✅ 2026-12-06 |
+| varios | Constantes sueltas (tiempos, límites) con nombre; mensajes de importes y "Guardando..." compartidos; los 10 `error.tsx` comparten `SegmentError`. No hay valores de usuario fuera de `user_settings` | B5, E6 | 2026-12-06 | ✅ 2026-12-06 |
+| varios (UI) | Quedan textos de interfaz que aparecen una sola vez dentro del JSX: se extraen módulo por módulo al tocarlos (spec 020, resto de F5) | F5 | 2026-12-06 | ⏳ |
 
 ## Prioridad 🔵 MENOR
 

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMonth } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
-import { MonthSwitcher } from "@/modules/budgets/components/month-switcher";
+import { MonthSwitcher } from "@/components/shared/month-switcher";
 
 import { useAvoidedManager } from "../hooks/use-avoided-manager";
 import { AvoidedFormDialog } from "./avoided-form-dialog";

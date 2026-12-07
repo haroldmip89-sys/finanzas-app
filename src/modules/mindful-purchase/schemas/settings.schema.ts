@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { penToCents } from "@/lib/money";
-import { MAX_CENTS } from "@/lib/validation";
+import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, MAX_CENTS } from "@/lib/validation";
 
 import { pauseMinutesSchema } from "@/modules/avoided-purchases/schemas/avoided.schema";
 
@@ -15,10 +15,10 @@ export const DEFAULT_MINDFUL_SETTINGS = {
 export const mindfulSettingsSchema = z.object({
   enabled: z.boolean("Valor inválido"),
   thresholdCents: z
-    .number("Monto inválido")
-    .int("Monto inválido")
+    .number(AMOUNT_INVALID_MESSAGE)
+    .int(AMOUNT_INVALID_MESSAGE)
     .min(1, "El umbral debe ser mayor a 0")
-    .max(MAX_CENTS, "Monto fuera de rango"),
+    .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE),
   pauseMinutes: pauseMinutesSchema,
 });
 

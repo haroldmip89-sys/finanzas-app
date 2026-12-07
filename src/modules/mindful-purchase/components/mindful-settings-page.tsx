@@ -15,6 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMindfulSettings } from "../hooks/use-mindful-settings";
 import { useMindfulSettingsForm } from "../hooks/use-mindful-settings-form";
 import type { MindfulSettings } from "../schemas/settings.schema";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 function SettingsForm({ settings }: { settings: MindfulSettings }) {
   const s = useMindfulSettingsForm(settings);
@@ -86,7 +87,7 @@ function SettingsForm({ settings }: { settings: MindfulSettings }) {
       {s.submitError && <ErrorMessage message={s.submitError} />}
 
       <Button type="submit" disabled={s.isPending} className="w-full sm:w-auto">
-        {s.isPending ? "Guardando..." : "Guardar"}
+        {s.isPending ? SAVING_LABEL : "Guardar"}
       </Button>
     </form>
   );

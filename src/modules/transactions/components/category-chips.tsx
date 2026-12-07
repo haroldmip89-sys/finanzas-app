@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { getCategoryIcon } from "@/modules/categories/components/category-icon";
+import { getCategoryIcon } from "@/components/shared/category-icon";
 
 import type { FrequentCategory } from "../types/transaction.types";
 

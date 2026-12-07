@@ -26,6 +26,7 @@ import {
 import { useCategoryForm } from "../hooks/use-category-form";
 import type { Category, CategoryKind } from "../types/category.types";
 import { IconPicker } from "./icon-picker";
+import { SAVING_LABEL } from "@/lib/ui-texts";
 
 const KIND_OPTIONS = [
   { value: "expense", label: "Gasto" },
@@ -123,7 +124,7 @@ function CategoryForm({ category, defaultKind, onClose }: CategoryFormProps) {
           Cancelar
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Guardando..." : "Guardar"}
+          {isPending ? SAVING_LABEL : "Guardar"}
         </Button>
       </DialogFooter>
     </form>
