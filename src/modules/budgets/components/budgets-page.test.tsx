@@ -140,7 +140,7 @@ describe("BudgetsPage", () => {
 
       expect(await screen.findByText(/Aún no tienes presupuestos en noviembre 2026/)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Copiar del mes anterior/ })).not.toBeInTheDocument();
-      expect(screen.getAllByRole("button", { name: /Nuevo presupuesto/ }).length).toBeGreaterThan(0);
+      expect(screen.getAllByRole("button", { name: /Presupuesto del mes/ }).length).toBeGreaterThan(0);
     });
   });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, PiggyBank, Plus } from "lucide-react";
+import { Copy, ListChecks, PiggyBank } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -11,7 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatMonth } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
 
+import { BUDGETS_BULK_TEXTS } from "../constants/budgets-bulk";
 import { useBudgetsManager } from "../hooks/use-budgets-manager";
+import { BudgetsBulkDialog } from "./budgets-bulk-dialog";
 import { BudgetCard } from "./budget-card";
 import { BudgetFormDialog } from "./budget-form-dialog";
 import { BudgetsSummary } from "./budgets-summary";
@@ -22,9 +24,9 @@ export function BudgetsPage() {
   const m = useBudgetsManager();
 
   const createButton = (
-    <Button onClick={() => m.openCreate()} className="fx-shine w-full sm:w-auto">
-      <Plus data-icon="inline-start" />
-      Nuevo presupuesto
+    <Button onClick={m.openBulk} className="fx-shine w-full sm:w-auto">
+      <ListChecks data-icon="inline-start" />
+      {BUDGETS_BULK_TEXTS.openButton}
     </Button>
   );
 
@@ -106,6 +108,8 @@ export function BudgetsPage() {
 
         </div>
       )}
+
+      <BudgetsBulkDialog open={m.bulkOpen} month={m.month} onClose={m.closeBulk} />
 
       <BudgetFormDialog
         open={m.formState.mode !== "closed"}

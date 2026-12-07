@@ -414,4 +414,133 @@ describe("budgets service", () => {
       expect((await service.list(USER_A, "2027-01")).items[0].amountCents).toBe(12000);
     });
   });
+
+  describe("saveMany", () => {
+    const amountOf = async (userId: string, month: string, categoryId: string) =>
+      (await service.list(userId, month)).items.find((i) => i.categoryId === categoryId)?.amountCents;
+
+    it("creates the budgets of the whole form at once", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const bus = await seedCategory(USER_A, "Transporte");
+
+      const result = await service.saveMany(USER_A, {
+        month: MONTH,
+        entries: [
+          { categoryId: food.id, amountCents: 50000 },
+          { categoryId: bus.id, amountCents: 12000 },
+        ],
+      });
+
+      expect(result).toEqual({ saved: 2, created: 2 });
+      expect(await amountOf(USER_A, MONTH, food.id)).toBe(50000);
+      expect(await amountOf(USER_A, MONTH, bus.id)).toBe(12000);
+    });
+
+    it("updates the budgets that already exist and creates the new ones", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const bus = await seedCategory(USER_A, "Transporte");
+      await service.create(USER_A, { categoryId: food.id, month: MONTH, amountCents: 30000 });
+
+      const result = await service.saveMany(USER_A, {
+        month: MONTH,
+        entries: [
+          { categoryId: food.id, amountCents: 45000 },
+          { categoryId: bus.id, amountCents: 8000 },
+        ],
+      });
+
+      expect(result).toEqual({ saved: 2, created: 1 });
+      expect(await amountOf(USER_A, MONTH, food.id)).toBe(45000);
+      expect((await service.list(USER_A, MONTH)).items).toHaveLength(2);
+    });
+
+    it("leaves alone the budgets that are not in the form", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const bus = await seedCategory(USER_A, "Transporte");
+      await service.create(USER_A, { categoryId: food.id, month: MONTH, amountCents: 30000 });
+
+      await service.saveMany(USER_A, { month: MONTH, entries: [{ categoryId: bus.id, amountCents: 8000 }] });
+
+      expect(await amountOf(USER_A, MONTH, food.id)).toBe(30000);
+    });
+
+    it("gives the same result when the same form is saved again, without duplicates", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const input = { month: MONTH, entries: [{ categoryId: food.id, amountCents: 50000 }] };
+
+      await service.saveMany(USER_A, input);
+      const again = await service.saveMany(USER_A, input);
+
+      expect(again).toEqual({ saved: 1, created: 0 });
+      expect((await service.list(USER_A, MONTH)).items).toHaveLength(1);
+    });
+
+    it("saves nothing at all when one category is not valid", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const salary = await seedCategory(USER_A, "Sueldo", "income");
+
+      const error = await expectAppError(
+        service.saveMany(USER_A, {
+          month: MONTH,
+          entries: [
+            { categoryId: food.id, amountCents: 50000 },
+            { categoryId: salary.id, amountCents: 1000 },
+          ],
+        }),
+        "VALIDATION",
+      );
+
+      expect(error.fieldErrors).toHaveProperty("categoryId");
+      expect((await service.list(USER_A, MONTH)).items).toHaveLength(0);
+    });
+
+    it("rejects the categories of another user, system ones and archived ones", async () => {
+      const theirs = await seedCategory(USER_B, "Comida");
+      const system = await seedCategory(USER_A, "Ajuste", "expense", "adjustment_expense");
+      const archived = await seedCategory(USER_A, "Vieja");
+      await t.client.query("update categories set archived_at = now() where id = $1", [archived.id]);
+
+      for (const category of [theirs, system, archived]) {
+        await expectAppError(
+          service.saveMany(USER_A, { month: MONTH, entries: [{ categoryId: category.id, amountCents: 100 }] }),
+          "VALIDATION",
+        );
+      }
+      expect((await service.list(USER_A, MONTH)).items).toHaveLength(0);
+    });
+
+    it("keeps each month and each user apart", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+      const theirs = await seedCategory(USER_B, "Comida");
+      await service.saveMany(USER_B, { month: MONTH, entries: [{ categoryId: theirs.id, amountCents: 999 }] });
+
+      await service.saveMany(USER_A, { month: MONTH, entries: [{ categoryId: food.id, amountCents: 100 }] });
+      await service.saveMany(USER_A, { month: PREV, entries: [{ categoryId: food.id, amountCents: 200 }] });
+
+      expect(await amountOf(USER_A, MONTH, food.id)).toBe(100);
+      expect(await amountOf(USER_A, PREV, food.id)).toBe(200);
+      expect(await amountOf(USER_B, MONTH, theirs.id)).toBe(999);
+    });
+
+    it("rejects an empty form, a repeated category and amounts that are not valid", async () => {
+      const food = await seedCategory(USER_A, "Alimentación");
+
+      await expect(service.saveMany(USER_A, { month: MONTH, entries: [] })).rejects.toThrow();
+      await expect(
+        service.saveMany(USER_A, {
+          month: MONTH,
+          entries: [
+            { categoryId: food.id, amountCents: 100 },
+            { categoryId: food.id, amountCents: 200 },
+          ],
+        }),
+      ).rejects.toThrow();
+      await expect(
+        service.saveMany(USER_A, { month: MONTH, entries: [{ categoryId: food.id, amountCents: 0 }] }),
+      ).rejects.toThrow();
+      await expect(
+        service.saveMany(USER_A, { month: "2026-13", entries: [{ categoryId: food.id, amountCents: 100 }] }),
+      ).rejects.toThrow();
+    });
+  });
 });

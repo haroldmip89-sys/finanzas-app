@@ -20,6 +20,7 @@ export function useBudgetsManager() {
   const [month, setMonth] = useState(() => currentMonthKey());
   const [formState, setFormState] = useState<FormState>({ mode: "closed" });
   const [toDelete, setToDelete] = useState<BudgetListItem | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const query = useBudgets(month);
   const remove = useDeleteBudget();
@@ -49,6 +50,10 @@ export function useBudgetsManager() {
     openCreate: (presetCategoryId?: string) => setFormState({ mode: "create", presetCategoryId }),
     openEdit: (budget: BudgetListItem) => setFormState({ mode: "edit", budget }),
     closeForm: () => setFormState({ mode: "closed" }),
+
+    bulkOpen,
+    openBulk: () => setBulkOpen(true),
+    closeBulk: () => setBulkOpen(false),
 
     copyPrevious: () => {
       copy.mutate(month, {

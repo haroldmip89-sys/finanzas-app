@@ -3,8 +3,10 @@
 import { Wallet } from "lucide-react";
 import Link from "next/link";
 
+import { CategoryAmountRow } from "@/components/shared/category-amount-row";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorMessage } from "@/components/shared/error-message";
+import { StickyTotalsBar } from "@/components/shared/sticky-totals-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,11 +19,10 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPen } from "@/lib/money";
-import { cn } from "@/lib/utils";
 
 import { SUMMARY_TEXT } from "../constants/daily-summary";
 import { useDailySummaryForm } from "../hooks/use-daily-summary-form";
-import { CategoryAmountRow } from "./category-amount-row";
+
 
 type SummaryFormProps = { onClose: () => void };
 
@@ -126,12 +127,7 @@ function DailySummaryForm({ onClose }: SummaryFormProps) {
       {section("expense", SUMMARY_TEXT.expenses)}
       {section("income", SUMMARY_TEXT.incomes)}
 
-      <div
-        className={cn(
-          "sticky bottom-0 -mx-5 -mb-5 space-y-3 border-t border-border bg-popover p-5 sm:-mx-6 sm:-mb-6 sm:p-6",
-          "pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
-        )}
-      >
+      <StickyTotalsBar>
         <dl aria-label="Total del resumen" className="grid grid-cols-3 gap-2 text-center text-sm">
           <div>
             <dt className="text-[13px] text-muted-foreground">{SUMMARY_TEXT.totalExpenses}</dt>
@@ -151,7 +147,7 @@ function DailySummaryForm({ onClose }: SummaryFormProps) {
         <Button type="button" className="w-full" disabled={!s.canSave} onClick={s.submit}>
           {s.isPending ? SUMMARY_TEXT.saving : SUMMARY_TEXT.save}
         </Button>
-      </div>
+      </StickyTotalsBar>
     </div>
   );
 }

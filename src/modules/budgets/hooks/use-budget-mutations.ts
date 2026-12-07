@@ -8,9 +8,11 @@ import {
   copyBudgetsFromPreviousMonthAction,
   createBudgetAction,
   deleteBudgetAction,
+  saveBudgetsBulkAction,
   updateBudgetAction,
 } from "../actions/budgets.actions";
 import type { BudgetCreateInput, BudgetUpdateInput } from "../schemas/budget.schema";
+import type { BudgetsBulkInput } from "../schemas/budgets-bulk.schema";
 import { budgetsKey } from "./use-budgets";
 
 function useInvalidateBudgets() {
@@ -31,6 +33,14 @@ export function useSaveBudget() {
           ? await updateBudgetAction(variables.id, variables.input)
           : await createBudgetAction(variables.input),
       ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useSaveBudgetsBulk() {
+  const invalidate = useInvalidateBudgets();
+  return useMutation({
+    mutationFn: async (input: BudgetsBulkInput) => unwrapResult(await saveBudgetsBulkAction(input)),
     onSuccess: invalidate,
   });
 }

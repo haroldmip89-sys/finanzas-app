@@ -10,6 +10,7 @@ import {
   budgetUpdateSchema,
   monthSchema,
 } from "../schemas/budget.schema";
+import { budgetsBulkSchema } from "../schemas/budgets-bulk.schema";
 import { budgetsService } from "../services/budgets.service";
 import type { Budget, BudgetsOverview } from "../types/budget.types";
 
@@ -51,5 +52,14 @@ export async function copyBudgetsFromPreviousMonthAction(
   return runAction(async () => {
     const userId = await requireUserId();
     return budgetsService.copyFromPreviousMonth(userId, monthSchema.parse(month));
+  });
+}
+
+export async function saveBudgetsBulkAction(
+  input: unknown,
+): Promise<ActionResult<{ saved: number; created: number }>> {
+  return runAction(async () => {
+    const userId = await requireUserId();
+    return budgetsService.saveMany(userId, budgetsBulkSchema.parse(input));
   });
 }

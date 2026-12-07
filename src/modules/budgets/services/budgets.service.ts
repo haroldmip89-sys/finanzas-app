@@ -5,6 +5,7 @@ import { budgets, categories, transactions } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { addMonths, monthKeyRange } from "@/lib/dates";
 import { AppError, PG_UNIQUE_VIOLATION, pgErrorCode } from "@/lib/errors";
+import { budgetsBulkSchema, type BudgetsBulkInput } from "../schemas/budgets-bulk.schema";
 import { assertExpenseCategory } from "@/modules/categories/services/category-guards";
 
 import {
@@ -218,7 +219,45 @@ export function createBudgetsService(db: Database) {
     return { created: created.length };
   }
 
-  return { list, create, update, remove, copyFromPreviousMonth };
+  /**
+   * Saves the whole "Presupuesto del mes" form in one transaction: the budgets
+   * that do not exist are created and the ones that do are updated (a category has
+   * one budget per month). If one category is not valid nothing is saved, and
+   * saving the same form again gives the same result.
+   */
+  async function saveMany(userId: string, input: BudgetsBulkInput): Promise<{ saved: number; created: number }> {
+    const data = budgetsBulkSchema.parse(input);
+    const { from } = monthKeyRange(data.month);
+
+    return db.transaction(async (tx) => {
+      for (const entry of data.entries) {
+        await assertExpenseCategory(tx, userId, entry.categoryId, {
+          notExpenseMessage: "Solo se presupuestan categorías de gasto.",
+        });
+      }
+
+      const existing = await tx
+        .select({ categoryId: budgets.categoryId })
+        .from(budgets)
+        .where(and(eq(budgets.userId, userId), eq(budgets.month, from)));
+      const existingIds = new Set(existing.map((row) => row.categoryId));
+
+      await tx
+        .insert(budgets)
+        .values(data.entries.map((e) => ({ userId, month: from, categoryId: e.categoryId, amountCents: e.amountCents })))
+        .onConflictDoUpdate({
+          target: [budgets.userId, budgets.categoryId, budgets.month],
+          set: { amountCents: sql`excluded.amount_cents`, updatedAt: new Date() },
+        });
+
+      return {
+        saved: data.entries.length,
+        created: data.entries.filter((e) => !existingIds.has(e.categoryId)).length,
+      };
+    });
+  }
+
+  return { list, create, update, remove, copyFromPreviousMonth, saveMany };
 }
 
 export const budgetsService = createBudgetsService(defaultDb);

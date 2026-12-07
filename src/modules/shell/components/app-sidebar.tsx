@@ -11,7 +11,7 @@ import { NavLink } from "./nav-link";
 /** Rail (88 px, icons over labels) from 768 px; full menu (232 px) from 1024 px. */
 export function AppSidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-22 flex-col border-r border-sidebar-border bg-sidebar px-2 py-5 text-sidebar-foreground md:flex lg:w-58 lg:px-3">
+    <aside id="menu-lateral" className="fixed inset-y-0 left-0 z-30 hidden w-22 flex-col border-r border-sidebar-border bg-sidebar px-2 py-5 text-sidebar-foreground md:flex lg:w-58 lg:px-3">
       <Link
         href="/dashboard"
         aria-label="Yupi! · Inicio"

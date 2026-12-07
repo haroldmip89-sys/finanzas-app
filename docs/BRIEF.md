@@ -213,6 +213,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 15 | 018c | Identidad de Yupi: mascota, inicio, efectos, confetti y renovación de Movimientos (referencia: captura local de Zieflow) | P1 | Hecha (falta tu revisión con sesión) |
 | — | refactor | Refactorizar el código existente según `docs/refactor-nextjs-neon.md` y limpiar `docs/pending-fixes.md` (spec 020) | P1 | Hecha (spec 020; queda un resto de F5) |
 | 16 | 021 | Guía de primeros pasos: el orden para una persona nueva, en Ajustes y como tarjeta en Inicio, con el progreso calculado de sus datos | P1 | Hecha (falta tu revisión con sesión) |
+| 17 | 022 | Presupuesto del mes de una sola vez: formulario como el resumen del día, con las categorías recomendadas y el total debajo | P1 | Hecha (falta tu revisión con sesión) |
 
 Cambios respecto al v0.2: se añade 006b, que el v0.2 pide (navegación) pero no numera; las tarjetas pasan a una **versión ligera** (007a-1: sin fechas, límite ni cuotas, porque el usuario no quiere registrar ese detalle) y las cuotas (007a-2) quedan pospuestas; la spec 009a (dinero disponible) se construye **antes** que el dashboard, porque este lo muestra primero; y la compra consciente recibe el id 010c, porque el v0.2 no le asigna uno.
 
