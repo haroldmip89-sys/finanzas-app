@@ -321,7 +321,10 @@ describe("DashboardPage", () => {
 
     expect(await screen.findByText(/Gastaste S\/\s55\.00 menos que la semana anterior/)).toBeInTheDocument();
     const card = screen.getByRole("region", { name: "Resumen de la semana" });
-    expect(within(card).getByRole("link", { name: "Ver resumen semanal" })).toHaveAttribute("href", "/weekly");
+    const link = within(card).getByRole("link", { name: "Ver resumen semanal" });
+    expect(link).toHaveAttribute("href", "/weekly");
+    // A full-width button under the figures, not a link lost in the corner of the header.
+    expect(link).toHaveClass("w-full");
   });
 
   it("shows a retryable error in a section without breaking the others", async () => {

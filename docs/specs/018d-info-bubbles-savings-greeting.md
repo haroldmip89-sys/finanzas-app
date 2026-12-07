@@ -81,3 +81,7 @@ Esta spec no se implementa hasta que se apruebe.
 - `useBalanceVisibility` y las constantes pasaron a `src/hooks` y `src/lib/balance-privacy.ts`; el botón del ojo es `BalanceVisibilityToggle` (compartido). Cuentas oculta saldos, líquido, deuda, compras con tarjeta y saldo inicial.
 - El destino "Cuentas" del menú ahora es "Ahorros" (icono de hucha, ruta `/accounts`). La franja Cuentas | Metas llega con la spec de Metas.
 - Cabecera móvil: `Greeting` con `useUser()`; "Hola" pequeño y el primer nombre. La imagen de Yupi queda para 018c.
+
+## Ajuste posterior (diciembre 2026)
+
+La cabecera móvil lleva el cerdito 3D (`public/yupi-logo.png`) a la izquierda de "Hola, <nombre>". Los botones violeta "Nueva/o ..." llevan el brillo diagonal (`fx-shine`, spec 018c-3).

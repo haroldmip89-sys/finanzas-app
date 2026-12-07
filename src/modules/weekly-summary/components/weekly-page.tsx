@@ -41,7 +41,6 @@ export function WeeklyPage() {
         isCurrentWeek={week.isCurrentWeek}
         onPrevious={week.previousWeek}
         onNext={week.nextWeek}
-        onThisWeek={week.goToThisWeek}
       />
 
       {query.isPending ? (
@@ -55,7 +54,10 @@ export function WeeklyPage() {
         <EmptyState icon={CalendarDays} title={WEEKLY_TEXTS.emptyTitle} description={WEEKLY_TEXTS.emptyDescription} />
       ) : (
         <div className="space-y-4" aria-busy={query.isFetching}>
-          <WeeklySpendingCard summary={query.data} />
+          <WeeklySpendingCard
+            summary={query.data}
+            onThisWeek={week.isCurrentWeek ? undefined : week.goToThisWeek}
+          />
           <WeeklyCategories categories={query.data.categories} />
           <WeeklyAvoided avoided={query.data.avoided} />
         </div>

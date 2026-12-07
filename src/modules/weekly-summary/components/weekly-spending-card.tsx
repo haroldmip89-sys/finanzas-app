@@ -1,4 +1,5 @@
 import { InfoTip } from "@/components/shared/info-tip";
+import { Button } from "@/components/ui/button";
 import { DashboardSection } from "@/components/shared/dashboard-section";
 import { formatPen } from "@/lib/money";
 
@@ -9,14 +10,29 @@ import { describeWeekChange, formatPercent, signedPen } from "../weekly-text";
 import { WeeklyDaysChart } from "./weekly-days-chart";
 
 /** Spending of the week against the week before, the net result and the day-by-day bars. */
-export function WeeklySpendingCard({ summary }: { summary: WeeklySummary }) {
+type WeeklySpendingCardProps = {
+  summary: WeeklySummary;
+  /** Goes back to the week in course; given only while a past week is shown. */
+  onThisWeek?: () => void;
+};
+
+export function WeeklySpendingCard({ summary, onThisWeek }: WeeklySpendingCardProps) {
   const labels = weekdayLabels(summary.days);
   const description = `Gasto por día de la semana: ${summary.currentDaily
     .map((cents, i) => `${labels[i]} ${formatPen(cents)}`)
     .join(", ")}.`;
 
   return (
-    <DashboardSection title={WEEKLY_TEXTS.spentTitle}>
+    <DashboardSection
+      title={WEEKLY_TEXTS.spentTitle}
+      aside={
+        onThisWeek && (
+          <Button type="button" variant="ghost" size="sm" onClick={onThisWeek}>
+            {WEEKLY_TEXTS.thisWeekButton}
+          </Button>
+        )
+      }
+    >
       <div>
         <p className="text-[32px] leading-9 font-extrabold tracking-tight">{formatPen(summary.currentCents)}</p>
         <p className="mt-1 text-sm text-muted-foreground">

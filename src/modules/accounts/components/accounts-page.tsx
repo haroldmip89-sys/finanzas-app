@@ -28,7 +28,7 @@ export function AccountsPage() {
   const { hidden, toggle } = useBalanceVisibility();
 
   const createButton = (
-    <Button onClick={m.openCreate} className="w-full sm:w-auto">
+    <Button onClick={m.openCreate} className="fx-shine w-full sm:w-auto">
       <Plus data-icon="inline-start" />
       Nueva cuenta
     </Button>

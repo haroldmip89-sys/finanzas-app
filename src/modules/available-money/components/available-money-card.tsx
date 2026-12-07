@@ -16,6 +16,7 @@ import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
 
 import { computeAvailableMoney } from "../available-money";
+import { BUDGET_LINE_LABEL, UNASSIGNED_LINE_LABEL } from "../constants/budget-line";
 import { ESTIMATE_LABEL, ESTIMATE_NOTE } from "../constants/estimate-note";
 import { computeBudgetAllocation } from "../budget-allocation";
 
@@ -67,7 +68,6 @@ export function AvailableMoneyCard() {
   const allocation = budgets.data
     ? computeBudgetAllocation(money.availableCents, budgets.data.items)
     : null;
-  const overAllocated = allocation !== null && allocation.hasBudgets && allocation.unassignedCents < 0;
 
   return (
     <section aria-label="Dinero disponible" className="fx-card rounded-3xl border border-border bg-card p-5 text-card-foreground select-none">
@@ -95,22 +95,14 @@ export function AvailableMoneyCard() {
           Tu deuda de tarjetas supera tu dinero líquido.
         </p>
       ) : allocation?.hasBudgets ? (
+        // With a budget, the budget is what the card shows; "unassigned" only appears without one.
         <p className="mt-2 text-sm text-muted-foreground">
-          {overAllocated ? (
-            <>
-              Tus presupuestos pendientes superan tu dinero disponible en{" "}
-              <span className="font-semibold text-foreground">{show(formatPen(-allocation.unassignedCents))}</span>.
-            </>
-          ) : (
-            <>
-              Sin asignar a presupuestos{" "}
-              <span className="font-semibold text-foreground">{show(formatPen(allocation.unassignedCents))}</span>
-            </>
-          )}
+          {BUDGET_LINE_LABEL}{" "}
+          <span className="font-semibold text-foreground">{show(formatPen(allocation.pendingCents))}</span>
         </p>
       ) : allocation !== null && money.perDayCents !== null ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          Sin presupuestos este mes · promedio diario estimado hasta el {formatDate(money.periodEnd)}:{" "}
+          {UNASSIGNED_LINE_LABEL} · promedio diario estimado hasta el {formatDate(money.periodEnd)}:{" "}
           <span className="font-semibold text-foreground">≈ {show(formatPen(money.perDayCents))}</span> (orientativo)
         </p>
       ) : (

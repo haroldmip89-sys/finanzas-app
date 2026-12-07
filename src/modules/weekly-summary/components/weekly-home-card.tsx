@@ -3,6 +3,8 @@
 import Link from "next/link";
 
 import { ErrorMessage } from "@/components/shared/error-message";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatPen } from "@/lib/money";
 import { todayInLima, weekStartOf } from "@/lib/dates";
 import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
@@ -23,16 +25,12 @@ export function WeeklyHomeCard() {
   const { currentCents, previousCents, diffCents } = query.data;
 
   return (
-    <DashboardSection
-      title={WEEKLY_TEXTS.homeCardTitle}
-      aside={
-        <Link href="/weekly" className="text-sm font-semibold text-primary">
-          {WEEKLY_TEXTS.homeCardLink}
-        </Link>
-      }
-    >
+    <DashboardSection title={WEEKLY_TEXTS.homeCardTitle}>
       <p className="text-[22px] leading-7 font-bold">{formatPen(currentCents)}</p>
       <p className="text-sm text-muted-foreground">{describeWeekChange(diffCents, previousCents, currentCents)}</p>
+      <Link href="/weekly" className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
+        {WEEKLY_TEXTS.homeCardLink}
+      </Link>
     </DashboardSection>
   );
 }

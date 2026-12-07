@@ -12,7 +12,7 @@ export function QuickAddNewButton() {
     <QuickAddMenu
       align="start"
       trigger={
-        <Button aria-label="Nuevo" className="w-full">
+        <Button aria-label="Nuevo" className="fx-shine w-full">
           <Plus data-icon="inline-start" />
           <span className="hidden lg:inline">Nuevo movimiento</span>
         </Button>

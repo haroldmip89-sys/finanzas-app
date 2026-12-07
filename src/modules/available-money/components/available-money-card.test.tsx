@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,7 +69,7 @@ describe("AvailableMoneyCard", () => {
 
     expect(await screen.findByText(/S\/\s1,660\.70/)).toBeInTheDocument();
     expect(screen.getByText("Estimado")).toBeInTheDocument();
-    expect(await screen.findByText(/Sin presupuestos este mes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sin asignar a presupuestos/)).toBeInTheDocument();
     expect(screen.getByText(/hasta el 30 nov 2026/)).toBeInTheDocument();
     expect(screen.getByText(/≈ S\/\s103\.79/)).toBeInTheDocument();
     expect(screen.getByText(/\(orientativo\)/)).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("AvailableMoneyCard", () => {
     expect(screen.queryByText(/por día/)).not.toBeInTheDocument();
   });
 
-  it("with budgets shows only the unassigned money, not the pending part, and no per-day figure", async () => {
+  it("with budgets shows the budget that is pending, not the unassigned money, and no per-day figure", async () => {
     acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
     bud.listBudgetsAction.mockResolvedValue(
       overview([
@@ -120,23 +120,22 @@ describe("AvailableMoneyCard", () => {
     );
     renderCard();
 
-    expect(await screen.findByText(/Sin asignar a presupuestos/)).toBeInTheDocument();
-    expect(screen.getByText("S/ 750.00")).toBeInTheDocument();
-    // The pending part (S/ 250.00) is only in the breakdown, behind "¿Cómo se calculó?".
-    expect(screen.queryByText(/Pendiente en presupuestos/)).not.toBeInTheDocument();
-    expect(screen.queryByText("S/ 250.00")).not.toBeInTheDocument();
+    expect(await screen.findByText(/Pendiente en presupuestos/)).toBeInTheDocument();
+    expect(screen.getByText("S/ 250.00")).toBeInTheDocument();
+    // "Sin asignar" shows only when there is no budget; with one it stays in the breakdown.
+    expect(screen.queryByText(/Sin asignar a presupuestos/)).not.toBeInTheDocument();
+    expect(screen.queryByText("S/ 750.00")).not.toBeInTheDocument();
     expect(screen.queryByText(/por día/)).not.toBeInTheDocument();
     expect(screen.queryByText(/promedio diario/)).not.toBeInTheDocument();
   });
 
-  it("says so calmly when the pending budgets exceed the available money", async () => {
+  it("keeps showing the pending budget when it exceeds the available money", async () => {
     acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 20000 })] });
     bud.listBudgetsAction.mockResolvedValue(overview([{ amountCents: 50000, spentCents: 0 }]));
     renderCard();
 
-    expect(
-      await screen.findByText(/Tus presupuestos pendientes superan tu dinero disponible en/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Pendiente en presupuestos/)).toBeInTheDocument();
+    expect(screen.getByText("S/ 500.00")).toBeInTheDocument();
     expect(screen.queryByText(/Sin asignar a presupuestos/)).not.toBeInTheDocument();
   });
 
@@ -162,8 +161,9 @@ describe("AvailableMoneyCard", () => {
 
     await user.click(await screen.findByRole("button", { name: "¿Cómo se calculó?" }));
 
-    expect(screen.getByText("Pendiente en presupuestos")).toBeInTheDocument();
-    expect(screen.getByText("Sin asignar")).toBeInTheDocument();
+    const detail = document.getElementById("available-money-detail")!;
+    expect(within(detail).getByText("Pendiente en presupuestos")).toBeInTheDocument();
+    expect(within(detail).getByText("Sin asignar")).toBeInTheDocument();
   });
 
   it("shows a retryable error when the accounts fail to load", async () => {
@@ -198,7 +198,7 @@ describe("AvailableMoneyCard", () => {
       bud.listBudgetsAction.mockResolvedValue(overview([{ amountCents: 30000, spentCents: 5000 }]));
       const user = userEvent.setup();
       const { container } = renderCard();
-      await screen.findByText(/Sin asignar a presupuestos/);
+      await screen.findByText(/Pendiente en presupuestos/);
       await user.click(screen.getByRole("button", { name: "¿Cómo se calculó?" }));
 
       await user.click(screen.getByRole("button", { name: "Ocultar saldo" }));

@@ -30,7 +30,7 @@ export function GoalsPage() {
   const show = (cents: number) => (hidden ? MASKED_AMOUNT : formatPen(cents));
 
   const createButton = (
-    <Button onClick={m.openCreate} className="w-full sm:w-auto">
+    <Button onClick={m.openCreate} className="fx-shine w-full sm:w-auto">
       <Plus data-icon="inline-start" />
       {GOALS_TEXTS.newGoal}
     </Button>

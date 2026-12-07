@@ -11,11 +11,10 @@ type WeekSwitcherProps = {
   isCurrentWeek: boolean;
   onPrevious: () => void;
   onNext: () => void;
-  onThisWeek: () => void;
 };
 
 /** Moves between weeks; "next" is off on the current one because there is no future to show. */
-export function WeekSwitcher({ rangeLabel, isCurrentWeek, onPrevious, onNext, onThisWeek }: WeekSwitcherProps) {
+export function WeekSwitcher({ rangeLabel, isCurrentWeek, onPrevious, onNext }: WeekSwitcherProps) {
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -40,11 +39,6 @@ export function WeekSwitcher({ rangeLabel, isCurrentWeek, onPrevious, onNext, on
       >
         <ChevronRight />
       </Button>
-      {!isCurrentWeek && (
-        <Button type="button" variant="ghost" onClick={onThisWeek}>
-          {WEEKLY_TEXTS.thisWeekButton}
-        </Button>
-      )}
     </div>
   );
 }

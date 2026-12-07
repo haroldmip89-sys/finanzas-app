@@ -89,6 +89,13 @@ describe("GoalsPage", () => {
     expect(within(summary).getByText("Total aportado").nextElementSibling).toHaveTextContent("S/ 1,100.00");
   });
 
+  it("gives the create button the shine that crosses it", async () => {
+    g.listGoalsAction.mockResolvedValue(overview([goal()]));
+    renderPage();
+
+    expect(await screen.findByRole("button", { name: "Nueva meta" })).toHaveClass("fx-shine");
+  });
+
   it("says that goals do not move money", async () => {
     g.listGoalsAction.mockResolvedValue(overview([goal()]));
     renderPage();

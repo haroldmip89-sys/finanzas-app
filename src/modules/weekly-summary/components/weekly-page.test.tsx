@@ -165,6 +165,12 @@ describe("WeeklyPage", () => {
     await user.click(screen.getByRole("button", { name: "Semana anterior" }));
 
     expect(await screen.findByText("23 – 29 nov 2026")).toBeInTheDocument();
+    // The way back lives inside the "Gastado" card, so it never covers the dates of the week.
+    const spent = screen.getByRole("region", { name: "Gastado" });
+    expect(within(spent).getByRole("button", { name: "Ir a esta semana" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Semana anterior" }).parentElement).not.toHaveTextContent(
+      "Ir a esta semana",
+    );
     await waitFor(() => expect(weekly.weeklySummaryAction).toHaveBeenCalledWith("2026-11-23"));
     expect(screen.getByRole("button", { name: "Semana siguiente" })).toBeEnabled();
 

@@ -105,3 +105,7 @@ Referencias: specs 008, 009a, 009 y 012; `docs/BRIEF.md §5.1, §5.6`.
 ## Ajuste posterior (diciembre 2026)
 
 La tarjeta de dinero disponible, con presupuestos, muestra **solo** "Sin asignar a presupuestos" (o el aviso calmado cuando lo pendiente supera lo disponible). La cifra "Pendiente en presupuestos" ya no va en la tarjeta: se ve únicamente en el desglose de "¿Cómo se calculó?". Pedido del usuario: no mostrar ambas a la vez.
+
+## Ajuste posterior 2 (diciembre 2026)
+
+Cambio de criterio del usuario: con presupuestos, la tarjeta de dinero disponible muestra **"Pendiente en presupuestos"** (lo presupuestado que aún no se gastó) y **no** "Sin asignar a presupuestos". "Sin asignar a presupuestos" aparece solo cuando no hay presupuesto este mes (junto al promedio diario orientativo). El desglose "¿Cómo se calculó?" sigue mostrando ambas cifras. Ya no hay aviso aparte cuando lo pendiente supera lo disponible.

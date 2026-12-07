@@ -107,3 +107,8 @@ Esta spec no se implementa hasta que se apruebe.
 - Consulta bajo `transactionsKey`: guardar o editar un movimiento la refresca. Las compras evitadas nuevas se ven al volver a abrir la página.
 - Tarjeta "Resumen de la semana" en Inicio y entrada "Resumen semanal" en Ajustes.
 - Probada en vivo en Neon con un usuario temporal (borrado).
+
+## Ajuste posterior (diciembre 2026)
+
+- "Ir a esta semana" pasó del selector de semana al recuadro "Gastado" (solo aparece al ver una semana pasada), porque ocupaba espacio y tapaba las fechas.
+- La tarjeta "Resumen de la semana" de Inicio lleva "Ver resumen semanal" como botón a todo el ancho debajo de las cifras, en vez de un enlace en la esquina.
