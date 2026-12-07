@@ -5,6 +5,7 @@ import { createTestDb } from "@/db/test-db";
 import type { Database } from "@/db/types";
 import { AppError } from "@/lib/errors";
 
+import { MAX_ACCOUNTS_PER_USER } from "../constants/account-limits";
 import { createAccountsService } from "./accounts.service";
 
 type TestDb = Awaited<ReturnType<typeof createTestDb>>;
@@ -509,6 +510,49 @@ describe("accounts service", () => {
 
       expect((await service.cardSpending(USER_A, NOW)).currentMonthCents).toBe(400);
       expect((await service.cardSpending(USER_B, NOW)).currentMonthCents).toBe(99999);
+    });
+  });
+
+  describe("account limit", () => {
+    const fill = async (userId: string, count: number) => {
+      for (let i = 0; i < count; i++) {
+        await service.create(userId, { ...cash, name: `Cuenta ${i}` });
+      }
+    };
+
+    it("allows up to the limit and refuses one more with LIMIT_REACHED", async () => {
+      await fill(USER_A, MAX_ACCOUNTS_PER_USER);
+
+      const error = await expectAppError(service.create(USER_A, { ...cash, name: "Una más" }), "LIMIT_REACHED");
+      expect(error.message).toContain(String(MAX_ACCOUNTS_PER_USER));
+      expect(await service.list(USER_A)).toHaveLength(MAX_ACCOUNTS_PER_USER);
+    });
+
+    it("counts per user", async () => {
+      await fill(USER_A, MAX_ACCOUNTS_PER_USER);
+
+      await expect(service.create(USER_B, cash)).resolves.toMatchObject({ userId: USER_B });
+    });
+
+    it("does not count archived accounts, and a deleted one frees a place", async () => {
+      await fill(USER_A, MAX_ACCOUNTS_PER_USER);
+      const [first, second] = await service.list(USER_A);
+
+      await service.archive(USER_A, first.id);
+      await expect(service.create(USER_A, { ...cash, name: "Nueva 1" })).resolves.toBeDefined();
+      await expectAppError(service.create(USER_A, { ...cash, name: "Nueva 2" }), "LIMIT_REACHED");
+
+      await service.remove(USER_A, second.id);
+      await expect(service.create(USER_A, { ...cash, name: "Nueva 2" })).resolves.toBeDefined();
+    });
+
+    it("restoring an archived account also respects the limit", async () => {
+      await fill(USER_A, MAX_ACCOUNTS_PER_USER);
+      const [first] = await service.list(USER_A);
+      await service.archive(USER_A, first.id);
+      await service.create(USER_A, { ...cash, name: "Reemplazo" });
+
+      await expectAppError(service.unarchive(USER_A, first.id), "LIMIT_REACHED");
     });
   });
 });

@@ -36,7 +36,7 @@ export function FaqPage() {
           {faq.items.map((item) => (
             <AccordionItem key={item.id} value={item.id}>
               <AccordionTrigger className="min-h-14 items-center gap-3 py-3 text-[15px] font-semibold hover:no-underline">
-                <Mascot pose={item.pose} size={FAQ_MASCOT_SIZE} />
+                <Mascot pose={item.pose} size={FAQ_MASCOT_SIZE} animated />
                 <span className="min-w-0 flex-1">{item.question}</span>
               </AccordionTrigger>
               <AccordionContent className="pl-11 text-[15px] text-muted-foreground">{item.answer}</AccordionContent>

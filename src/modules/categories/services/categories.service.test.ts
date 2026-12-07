@@ -6,6 +6,7 @@ import { createTestDb } from "@/db/test-db";
 import type { Database } from "@/db/types";
 import { AppError } from "@/lib/errors";
 
+import { MAX_CATEGORIES_PER_USER } from "../constants/category-limits";
 import { DEFAULT_CATEGORIES } from "../constants/default-categories";
 import { createCategoriesService } from "./categories.service";
 
@@ -293,6 +294,37 @@ describe("categories service", () => {
       const list = await service.list(USER_A);
 
       expect(list).toHaveLength(DEFAULT_CATEGORIES.length);
+    });
+  });
+
+  describe("category limit", () => {
+    const room = MAX_CATEGORIES_PER_USER - DEFAULT_CATEGORIES.length;
+    const add = (userId: string, name: string) =>
+      service.create(userId, { name, kind: "expense", icon: "tag" });
+
+    it("allows up to the limit counting the default categories, then refuses with LIMIT_REACHED", async () => {
+      await service.list(USER_A);
+      for (let i = 0; i < room; i++) await add(USER_A, `Propia ${i}`);
+
+      const error = await expectAppError(add(USER_A, "Una más"), "LIMIT_REACHED");
+      expect(error.message).toContain(String(MAX_CATEGORIES_PER_USER));
+      expect(await service.list(USER_A)).toHaveLength(MAX_CATEGORIES_PER_USER);
+    });
+
+    it("counts per user", async () => {
+      await service.list(USER_A);
+      for (let i = 0; i < room; i++) await add(USER_A, `Propia ${i}`);
+
+      await expect(add(USER_B, "Mascotas")).resolves.toMatchObject({ userId: USER_B });
+    });
+
+    it("an archived category frees a place and restoring it respects the limit", async () => {
+      const defaults = await service.list(USER_A);
+      for (let i = 0; i < room; i++) await add(USER_A, `Propia ${i}`);
+
+      await service.archive(USER_A, defaults[0].id);
+      await expect(add(USER_A, "Nueva")).resolves.toBeDefined();
+      await expectAppError(service.unarchive(USER_A, defaults[0].id), "LIMIT_REACHED");
     });
   });
 });

@@ -11,6 +11,7 @@ import {
   pgErrorCode,
 } from "@/lib/errors";
 
+import { ACCOUNT_LIMIT_MESSAGE, MAX_ACCOUNTS_PER_USER } from "../constants/account-limits";
 import { accountInputSchema, type AccountInput } from "../schemas/account.schema";
 import { accountBalanceSql } from "./account-balance";
 import type { Account, AccountWithBalance } from "../types/account.types";
@@ -54,6 +55,17 @@ export function createAccountsService(db: Database) {
     }
   }
 
+  /** A person can have at most MAX_ACCOUNTS_PER_USER active accounts; archived ones do not count. */
+  async function assertBelowLimit(userId: string) {
+    const [row] = await db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(accounts)
+      .where(and(eq(accounts.userId, userId), isNull(accounts.archivedAt)));
+    if ((row?.total ?? 0) >= MAX_ACCOUNTS_PER_USER) {
+      throw new AppError("LIMIT_REACHED", ACCOUNT_LIMIT_MESSAGE);
+    }
+  }
+
   function mapWriteError(error: unknown): never {
     if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
       throw new AppError("CONFLICT", DUPLICATE_MESSAGE, { name: DUPLICATE_MESSAGE });
@@ -64,6 +76,7 @@ export function createAccountsService(db: Database) {
   async function create(userId: string, input: AccountInput): Promise<Account> {
     const data = normalize(accountInputSchema.parse(input));
     await assertNameFree(userId, data.name);
+    await assertBelowLimit(userId);
 
     try {
       const [row] = await db
@@ -103,6 +116,8 @@ export function createAccountsService(db: Database) {
     id: string,
     archived: boolean,
   ): Promise<Account> {
+    // Restoring an account counts as adding one.
+    if (!archived) await assertBelowLimit(userId);
     const [row] = await db
       .update(accounts)
       .set({ archivedAt: archived ? new Date() : null })

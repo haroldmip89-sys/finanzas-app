@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { settingsItems } from "./settings-items";
 
 describe("settingsItems", () => {
-  it("lists the getting started guide and the FAQ before the categories", () => {
-    expect(settingsItems.map((item) => item.href).slice(0, 3)).toEqual(["/guide", "/faq", "/categories"]);
+  it("lists the getting started guide before the categories and the FAQ last", () => {
+    expect(settingsItems.map((item) => item.href).slice(0, 2)).toEqual(["/guide", "/categories"]);
   });
 
   it("has a title, a description and a distinct route for each entry", () => {
@@ -13,5 +13,9 @@ describe("settingsItems", () => {
       expect(item.description).not.toBe("");
     }
     expect(new Set(settingsItems.map((i) => i.href)).size).toBe(settingsItems.length);
+  });
+
+  it("puts the frequently asked questions last", () => {
+    expect(settingsItems.at(-1)?.href).toBe("/faq");
   });
 });

@@ -3,6 +3,7 @@ export type ErrorCode =
   | "CONFLICT"
   | "NOT_FOUND"
   | "IN_USE"
+  | "LIMIT_REACHED"
   | "UNAUTHORIZED"
   | "INTERNAL";
 

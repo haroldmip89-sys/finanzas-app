@@ -16,12 +16,6 @@ export const settingsItems: SettingsItem[] = [
     icon: Compass,
   },
   {
-    href: "/faq",
-    title: "Preguntas frecuentes",
-    description: "Cómo funciona Yupi!, en pocas líneas.",
-    icon: CircleHelp,
-  },
-  {
     href: "/categories",
     title: "Categorías",
     description: "Organiza tus ingresos y gastos.",
@@ -38,5 +32,11 @@ export const settingsItems: SettingsItem[] = [
     title: "Compra consciente",
     description: "Una pausa opcional antes de comprar.",
     icon: Lightbulb,
+  },
+  {
+    href: "/faq",
+    title: "Preguntas frecuentes",
+    description: "Cómo funciona Yupi!, en pocas líneas.",
+    icon: CircleHelp,
   },
 ];

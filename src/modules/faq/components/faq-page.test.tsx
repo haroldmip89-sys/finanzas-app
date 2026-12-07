@@ -35,6 +35,7 @@ describe("FaqPage", () => {
     expect(screen.getByRole("button", { name: /¿Qué es el dinero disponible\?/ })).toBeInTheDocument();
     const poses = [...container.querySelectorAll("button svg[data-pose]")].map((s) => s.getAttribute("data-pose"));
     expect(poses).toEqual(["cool", "rich"]);
+    expect([...container.querySelectorAll("button svg[data-pose]")].every((s) => s.classList.contains("mascot-animated"))).toBe(true);
   });
 
   it("opens one answer at a time", async () => {

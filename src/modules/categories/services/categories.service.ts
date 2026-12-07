@@ -10,6 +10,7 @@ import {
   pgErrorCode,
 } from "@/lib/errors";
 
+import { CATEGORY_LIMIT_MESSAGE, MAX_CATEGORIES_PER_USER } from "../constants/category-limits";
 import { DEFAULT_CATEGORIES } from "../constants/default-categories";
 import {
   categoryCreateSchema,
@@ -91,6 +92,17 @@ export function createCategoriesService(db: Database) {
     }
   }
 
+  /** At most MAX_CATEGORIES_PER_USER active categories; archived and system ones do not count. */
+  async function assertBelowLimit(userId: string) {
+    const [row] = await db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(categories)
+      .where(and(eq(categories.userId, userId), isNull(categories.archivedAt), isNull(categories.systemKey)));
+    if ((row?.total ?? 0) >= MAX_CATEGORIES_PER_USER) {
+      throw new AppError("LIMIT_REACHED", CATEGORY_LIMIT_MESSAGE);
+    }
+  }
+
   function mapWriteError(error: unknown): never {
     if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
       throw new AppError("CONFLICT", DUPLICATE_MESSAGE, { name: DUPLICATE_MESSAGE });
@@ -101,6 +113,7 @@ export function createCategoriesService(db: Database) {
   async function create(userId: string, input: CategoryCreateInput): Promise<Category> {
     const data = categoryCreateSchema.parse(input);
     await assertNameFree(userId, data.kind, data.name);
+    await assertBelowLimit(userId);
 
     try {
       const [row] = await db
@@ -145,6 +158,8 @@ export function createCategoriesService(db: Database) {
     id: string,
     archived: boolean,
   ): Promise<Category> {
+    // Restoring a category counts as adding one.
+    if (!archived) await assertBelowLimit(userId);
     const [row] = await db
       .update(categories)
       .set({ archivedAt: archived ? new Date() : null })

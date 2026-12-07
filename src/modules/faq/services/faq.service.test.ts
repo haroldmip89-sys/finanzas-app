@@ -22,11 +22,14 @@ describe("faq service", () => {
   });
 
   describe("with the questions that come with the migration", () => {
-    it("lists the ten published questions in their order, each with its pose", async () => {
+    it("lists the published questions in their order, each with its pose", async () => {
       const items = await service.list();
 
-      expect(items).toHaveLength(10);
+      expect(items).toHaveLength(22);
+      expect(items.map((i) => i.question)).toContain("¿Qué es una meta de ahorro y mueve mi dinero?");
       expect(items[0].question).toBe("¿Por dónde empiezo?");
+      // Reserved money is an account switched off, not a goal.
+      expect(items[1].answer).not.toMatch(/metas/i);
       expect(items.every((i) => i.answer.length > 0)).toBe(true);
       expect(new Set(items.map((i) => i.pose))).toContain("rich");
       expect(new Set(items.map((i) => i.pose))).toContain("cool");
