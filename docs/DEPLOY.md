@@ -92,3 +92,17 @@ Si hace falta quitar o renombrar algo, se hace en dos despliegues: primero el c�
 - CSP (Content-Security-Policy): requiere la política específica de Clerk; se hará con dominio propio.
 - Exportación o borrado de datos de un usuario.
 - Retención de datos antiguos: no se borra nada automáticamente.
+
+## 11. Instalar la app (PWA)
+
+Yupi! se puede instalar desde el navegador (spec 011). No usa service worker: no guarda datos en el teléfono y se actualiza sola con cada despliegue, como abrir la web.
+
+**Comprobar el manifiesto:** abre `https://<tu-dominio>/manifest.webmanifest` sin sesión; debe mostrar el nombre "Yupi!", `display: standalone` y los tres iconos (`/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`).
+
+**Android (Chrome):** Ajustes → "Instalar Yupi!" → Instalar, o el menú del navegador → "Instalar aplicación". Al abrirla desde el icono no debe verse la barra del navegador.
+
+**iPhone (Safari):** Compartir → "Agregar a pantalla de inicio". Ajustes de la app muestra estos pasos.
+
+**Prueba pendiente en teléfono real:** el ingreso con Google dentro de la app instalada puede abrirse fuera de la ventana en algunos iPhone. Probarlo y anotar el resultado aquí.
+
+**Cambiar el icono:** los teléfonos tardan en reflejarlo; en iPhone hay que quitar la app y volver a instalarla.

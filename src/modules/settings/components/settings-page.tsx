@@ -4,11 +4,13 @@ import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
 
 import { settingsItems } from "../settings-items";
+import { InstallAppCard } from "./install-app-card";
 
 export function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Ajustes" description="Configura tu aplicación." />
+      <InstallAppCard />
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {settingsItems.map(({ href, title, description, icon: Icon }) => (
           <li key={href} className="min-w-0">

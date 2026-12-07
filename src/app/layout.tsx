@@ -6,7 +6,8 @@ import "./globals.css";
 import { CLERK_APPEARANCE } from "@/lib/clerk-appearance";
 import { clerkLocalization } from "@/lib/clerk-localization";
 import { ThemeProvider } from "@/components/shared/theme-provider";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { PWA_THEME_COLOR, PWA_THEME_COLOR_DARK } from "@/lib/pwa";
+import { BRAND_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { Toaster } from "@/components/ui/sonner";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} · Finanzas personales`, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  appleWebApp: { capable: true, title: BRAND_NAME, statusBarStyle: "default" },
   keywords: ["finanzas personales", "control de gastos", "presupuestos", "soles", "PEN"],
   openGraph: {
     type: "website",
@@ -42,7 +44,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PWA_THEME_COLOR },
+    { media: "(prefers-color-scheme: dark)", color: PWA_THEME_COLOR_DARK },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

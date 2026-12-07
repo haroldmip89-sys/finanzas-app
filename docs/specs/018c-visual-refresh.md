@@ -1,6 +1,6 @@
 # Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
-Estado: 018c-1, 018c-2 y 018c-3 hechas; 018c-4 detallada, por aprobar
+Estado: 018c-1, 018c-2 y 018c-3 hechas; 018c-4 aprobada
 
 ## Objetivo
 
