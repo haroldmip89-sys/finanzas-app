@@ -8,11 +8,13 @@ const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
 const bud = vi.hoisted(() => ({ listBudgetsAction: vi.fn() }));
 const tx = vi.hoisted(() => ({ listTransactionsAction: vi.fn() }));
 const weekly = vi.hoisted(() => ({ weeklySummaryAction: vi.fn() }));
+const cats = vi.hoisted(() => ({ listCategoriesAction: vi.fn() }));
 const quick = vi.hoisted(() => ({ open: vi.fn() }));
 const avoided = vi.hoisted(() => ({ listAvoidedAction: vi.fn(), listDueRemindersAction: vi.fn() }));
 const mind = vi.hoisted(() => ({ getMindfulSettingsAction: vi.fn(), saveMindfulSettingsAction: vi.fn() }));
 
 vi.mock("../actions/dashboard.actions", () => dash);
+vi.mock("@/modules/categories/actions/categories.actions", () => cats);
 vi.mock("@/modules/weekly-summary/actions/weekly.actions", () => weekly);
 vi.mock("@/modules/avoided-purchases/actions/avoided.actions", () => avoided);
 vi.mock("@/modules/mindful-purchase/actions/settings.actions", () => mind);
@@ -104,6 +106,10 @@ function setup(
       categories: [],
       avoided: { count: 0, cents: 0, postponedCount: 0, postponedCents: 0 },
     }),
+  );
+  // With accounts and budgets in place the "Empieza aquí" card has nothing left to ask.
+  cats.listCategoriesAction.mockResolvedValue(
+    ok([{ id: "c1", name: "Comida", kind: "expense", icon: null, archivedAt: null, systemKey: null }]),
   );
   mind.getMindfulSettingsAction.mockResolvedValue(
     ok({ enabled: true, thresholdCents: 10000, pauseMinutes: 1440 }),

@@ -5,6 +5,8 @@ export type GuideStatus = "done" | "pending" | "info";
 export type ProgressInput = {
   /** Active accounts whose balance is not zero. */
   accountsWithBalance: number;
+  /** Active categories of the person, the base ones that come with the app included. */
+  categories: number;
   /** Budgets of the current month. */
   budgetsThisMonth: number;
   /** Transactions of any date. */
@@ -24,13 +26,15 @@ export type GuideProgress = {
 
 /**
  * Where the person is in the guide, worked out from the data they already have:
- * nothing is saved for it. Only the steps the app needs count (accounts and
+ * nothing is saved for it. The steps the app needs count (accounts, categories and
  * budget); the others are shown as done when there is data, or as plain information.
+ * The categories come ready with the app, so that step is done from the start and
+ * the person never has to add one to move on.
  */
-export function computeProgress({ accountsWithBalance, budgetsThisMonth, transactions }: ProgressInput): GuideProgress {
+export function computeProgress({ accountsWithBalance, categories, budgetsThisMonth, transactions }: ProgressInput): GuideProgress {
   const statuses: Record<GuideStepId, GuideStatus> = {
     accounts: accountsWithBalance > 0 ? "done" : "pending",
-    categories: "info",
+    categories: categories > 0 ? "done" : "pending",
     budgets: budgetsThisMonth > 0 ? "done" : "pending",
     register: transactions > 0 ? "done" : "info",
     goals: "info",

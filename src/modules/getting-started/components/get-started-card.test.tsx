@@ -6,16 +6,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
 const bud = vi.hoisted(() => ({ listBudgetsAction: vi.fn() }));
 const tx = vi.hoisted(() => ({ listTransactionsAction: vi.fn() }));
+const cat = vi.hoisted(() => ({ listCategoriesAction: vi.fn() }));
 vi.mock("@/modules/accounts/actions/accounts.actions", () => acc);
 vi.mock("@/modules/budgets/actions/budgets.actions", () => bud);
 vi.mock("@/modules/transactions/actions/transactions.actions", () => tx);
+vi.mock("@/modules/categories/actions/categories.actions", () => cat);
 
 import { GET_STARTED_DISMISSED_KEY } from "../constants/guide";
 import { GetStartedCard } from "./get-started-card";
 
 const ok = <T,>(data: T) => ({ ok: true as const, data });
 
-function setup({ accountBalance = 0, budgets = 0 } = {}) {
+function setup({ accountBalance = 0, budgets = 0, categories = 3 } = {}) {
+  cat.listCategoriesAction.mockResolvedValue(
+    ok(Array.from({ length: categories }, (_, i) => ({ id: `c${i}`, name: `Categoría ${i}`, kind: "expense", icon: null, archivedAt: null, systemKey: null }))),
+  );
   acc.listAccountsAction.mockResolvedValue(
     ok(
       accountBalance
@@ -58,7 +63,7 @@ describe("GetStartedCard", () => {
 
     const card = await screen.findByRole("region", { name: "Empieza aquí" });
 
-    expect(card).toHaveTextContent("0 de 2 pasos");
+    expect(card).toHaveTextContent("1 de 3 pasos");
     expect(card).toHaveTextContent("Crea tus cuentas con su saldo");
     expect(screen.getByRole("link", { name: "Ir a Cuentas" })).toHaveAttribute("href", "/accounts");
   });
@@ -69,7 +74,7 @@ describe("GetStartedCard", () => {
 
     const card = await screen.findByRole("region", { name: "Empieza aquí" });
 
-    expect(card).toHaveTextContent("1 de 2 pasos");
+    expect(card).toHaveTextContent("2 de 3 pasos");
     expect(card).toHaveTextContent("Asigna tu presupuesto del mes");
     expect(screen.getByRole("link", { name: "Ir a Presupuestos" })).toHaveAttribute("href", "/analysis");
   });

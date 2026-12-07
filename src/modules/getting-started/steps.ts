@@ -37,7 +37,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     detail: "Las categorías ordenan tus gastos e ingresos y son la base de tus presupuestos.",
     href: "/categories",
     action: "Ir a Categorías",
-    tracked: false,
+    tracked: true,
   },
   {
     id: "budgets",

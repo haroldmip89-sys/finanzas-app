@@ -6,9 +6,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
 const bud = vi.hoisted(() => ({ listBudgetsAction: vi.fn() }));
 const tx = vi.hoisted(() => ({ listTransactionsAction: vi.fn() }));
+const cat = vi.hoisted(() => ({ listCategoriesAction: vi.fn() }));
 vi.mock("@/modules/accounts/actions/accounts.actions", () => acc);
 vi.mock("@/modules/budgets/actions/budgets.actions", () => bud);
 vi.mock("@/modules/transactions/actions/transactions.actions", () => tx);
+vi.mock("@/modules/categories/actions/categories.actions", () => cat);
 
 import { GET_STARTED_DISMISSED_KEY } from "../constants/guide";
 import { GuidePage } from "./guide-page";
@@ -24,7 +26,10 @@ const account = (balanceCents: number) => ({
   balanceCents,
 });
 
-function setup({ accounts = [] as ReturnType<typeof account>[], budgets = 0, transactions = 0 } = {}) {
+function setup({ accounts = [] as ReturnType<typeof account>[], budgets = 0, transactions = 0, categories = 3 } = {}) {
+  cat.listCategoriesAction.mockResolvedValue(
+    ok(Array.from({ length: categories }, (_, i) => ({ id: `c${i}`, name: `Categoría ${i}`, kind: "expense", icon: null, archivedAt: null, systemKey: null }))),
+  );
   acc.listAccountsAction.mockResolvedValue(ok(accounts));
   bud.listBudgetsAction.mockResolvedValue(
     ok({
@@ -75,17 +80,19 @@ describe("GuidePage", () => {
     setup({ accounts: [account(50000)] });
     renderPage();
 
-    expect(await screen.findByText("1 de 2 pasos")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "1 de 2 pasos" })).toHaveAttribute("aria-valuenow", "50");
-    expect(screen.getAllByText("Hecho")).toHaveLength(1);
+    expect(await screen.findByText("2 de 3 pasos")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "2 de 3 pasos" })).toHaveAttribute("aria-valuenow", "67");
+    // The accounts (they have a balance) and the categories (the base ones are there).
+    expect(screen.getAllByText("Hecho")).toHaveLength(2);
   });
 
   it("does not count an account without balance nor a budget of another month", async () => {
     setup({ accounts: [account(0)] });
     renderPage();
 
-    expect(await screen.findByText("0 de 2 pasos")).toBeInTheDocument();
-    expect(screen.queryByText("Hecho")).not.toBeInTheDocument();
+    expect(await screen.findByText("1 de 3 pasos")).toBeInTheDocument();
+    // Only the categories are done: nobody has to add one, the base ones come with the app.
+    expect(screen.getAllByText("Hecho")).toHaveLength(1);
   });
 
   it("opens a step with a tap: two lines more and the button to its screen", async () => {
@@ -127,7 +134,7 @@ describe("GuidePage", () => {
 
     expect(await screen.findByText("¡Listo para empezar!")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Yupi celebrando" })).toBeInTheDocument();
-    expect(screen.queryByText(/de 2 pasos/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/de 3 pasos/)).not.toBeInTheDocument();
   });
 
   it("brings back the card of Inicio when it was hidden", async () => {
@@ -149,6 +156,25 @@ describe("GuidePage", () => {
     setup({ accounts: [account(100)] });
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByText("1 de 2 pasos")).toBeInTheDocument();
+    expect(await screen.findByText("2 de 3 pasos")).toBeInTheDocument();
+  });
+
+  it("marks the categories as done without adding any: the base ones are enough", async () => {
+    setup({ categories: 12 });
+    renderPage();
+
+    const essential = await screen.findByRole("region", { name: "Para empezar" });
+    const categories = within(essential).getByRole("button", { name: /Revisa tus categorías/ });
+
+    expect(categories).toHaveTextContent("Hecho");
+  });
+
+  it("asks again for the categories only when none are left", async () => {
+    setup({ categories: 0 });
+    renderPage();
+
+    const essential = await screen.findByRole("region", { name: "Para empezar" });
+
+    expect(within(essential).getByRole("button", { name: /Revisa tus categorías/ })).not.toHaveTextContent("Hecho");
   });
 });

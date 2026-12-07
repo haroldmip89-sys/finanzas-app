@@ -82,3 +82,7 @@ Esta spec no se implementa hasta que se apruebe.
 - **Qué cuenta para el avance:** solo las cuentas con saldo y el presupuesto del mes (por eso se muestra "x de 2 pasos"). Las categorías son un paso de lectura y el registro diario se marca "Hecho" si ya hay movimientos, pero ninguno bloquea.
 - La tarjeta no se muestra mientras carga ni si hay un error, para no estorbar a las cifras reales. "Ahora no" se recuerda en el dispositivo (`localStorage`) y la tarjeta vuelve al abrir la guía.
 - Al completar lo esencial, la guía muestra a Yupi celebrando (sin confetti).
+
+## Ajuste posterior (diciembre 2026)
+
+El paso "Revisa tus categorías" ahora **se marca "Hecho" solo**: las categorías básicas vienen con la app, así que nadie tiene que agregar una para avanzar. Cuenta para el avance (se muestra "x de 3 pasos": cuentas con saldo, categorías y presupuesto del mes) y solo vuelve a pedirse si la persona se queda sin categorías activas.

@@ -3,43 +3,56 @@ import { describe, expect, it } from "vitest";
 import { computeProgress } from "./get-started-progress";
 import { GUIDE_STEPS, stepsOf } from "./steps";
 
-const NOTHING = { accountsWithBalance: 0, budgetsThisMonth: 0, transactions: 0 };
+const NOTHING = { accountsWithBalance: 0, categories: 0, budgetsThisMonth: 0, transactions: 0 };
 
 describe("computeProgress", () => {
   it("starts with nothing done and the accounts as the next step", () => {
     const progress = computeProgress(NOTHING);
 
-    expect(progress).toMatchObject({ doneCount: 0, total: 2, complete: false });
+    expect(progress).toMatchObject({ doneCount: 0, total: 3, complete: false });
     expect(progress.next?.id).toBe("accounts");
     expect(progress.statuses.accounts).toBe("pending");
     expect(progress.statuses.budgets).toBe("pending");
   });
 
-  it("marks the accounts done when there is one with a balance, and goes on to the budget", () => {
+  it("marks the accounts done when there is one with a balance, and goes on to the categories", () => {
     const progress = computeProgress({ ...NOTHING, accountsWithBalance: 1 });
 
     expect(progress.statuses.accounts).toBe("done");
     expect(progress.doneCount).toBe(1);
+    expect(progress.next?.id).toBe("categories");
+  });
+
+  it("marks the categories done from the start, because the base ones come with the app: nobody has to add one", () => {
+    const progress = computeProgress({ ...NOTHING, accountsWithBalance: 1, categories: 12 });
+
+    expect(progress.statuses.categories).toBe("done");
     expect(progress.next?.id).toBe("budgets");
   });
 
+  it("asks again for the categories only if there are none left", () => {
+    expect(computeProgress({ accountsWithBalance: 1, categories: 0, budgetsThisMonth: 1, transactions: 0 }).next?.id).toBe(
+      "categories",
+    );
+  });
+
   it("marks the budget done only with a budget in the month", () => {
-    const progress = computeProgress({ ...NOTHING, budgetsThisMonth: 2 });
+    const progress = computeProgress({ ...NOTHING, categories: 5, budgetsThisMonth: 2 });
 
     expect(progress.statuses.budgets).toBe("done");
     expect(progress.next?.id).toBe("accounts");
   });
 
-  it("is complete with the accounts and the budget, whatever else is or is not done", () => {
-    const progress = computeProgress({ accountsWithBalance: 3, budgetsThisMonth: 1, transactions: 0 });
+  it("is complete with the accounts, the categories and the budget, whatever else is or is not done", () => {
+    const progress = computeProgress({ accountsWithBalance: 3, categories: 12, budgetsThisMonth: 1, transactions: 0 });
 
-    expect(progress).toMatchObject({ doneCount: 2, total: 2, complete: true, next: null });
+    expect(progress).toMatchObject({ doneCount: 3, total: 3, complete: true, next: null });
   });
 
-  it("does not make the categories, the daily record or the optional steps block the progress", () => {
+  it("does not make the daily record or the optional steps block the progress", () => {
     const progress = computeProgress(NOTHING);
 
-    for (const id of ["categories", "register", "goals", "cards", "adjust"] as const) {
+    for (const id of ["register", "goals", "cards", "adjust"] as const) {
       expect(progress.statuses[id]).toBe("info");
     }
   });
