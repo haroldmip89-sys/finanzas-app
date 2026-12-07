@@ -86,3 +86,7 @@ Esta spec no se implementa hasta que se apruebe.
 ## Ajuste posterior (diciembre 2026)
 
 El paso "Revisa tus categorías" ahora **se marca "Hecho" solo**: las categorías básicas vienen con la app, así que nadie tiene que agregar una para avanzar. Cuenta para el avance (se muestra "x de 3 pasos": cuentas con saldo, categorías y presupuesto del mes) y solo vuelve a pedirse si la persona se queda sin categorías activas.
+
+## Ajuste posterior 2 (diciembre 2026)
+
+Los pasos **opcionales** se marcan **a mano**: al abrir uno aparece "Marcar como hecho" (y "Quitar la marca"). La marca se guarda en el dispositivo (`localStorage`), no en la base de datos, y nunca cuenta para el avance de los pasos esenciales. Los pasos esenciales no tienen ese botón: se marcan solos con los datos.

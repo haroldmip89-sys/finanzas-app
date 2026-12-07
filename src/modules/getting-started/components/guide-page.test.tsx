@@ -12,7 +12,7 @@ vi.mock("@/modules/budgets/actions/budgets.actions", () => bud);
 vi.mock("@/modules/transactions/actions/transactions.actions", () => tx);
 vi.mock("@/modules/categories/actions/categories.actions", () => cat);
 
-import { GET_STARTED_DISMISSED_KEY } from "../constants/guide";
+import { GET_STARTED_DISMISSED_KEY, GET_STARTED_OPTIONAL_KEY } from "../constants/guide";
 import { GuidePage } from "./guide-page";
 
 const ok = <T,>(data: T) => ({ ok: true as const, data });
@@ -176,5 +176,87 @@ describe("GuidePage", () => {
     const essential = await screen.findByRole("region", { name: "Para empezar" });
 
     expect(within(essential).getByRole("button", { name: /Revisa tus categorías/ })).not.toHaveTextContent("Hecho");
+  });
+
+  describe("the optional steps, marked by hand", () => {
+    async function openOptional(user: ReturnType<typeof userEvent.setup>) {
+      await screen.findByRole("region", { name: "Para empezar" });
+      await user.click(screen.getByRole("button", { name: "Ver lo opcional" }));
+      return screen.getByRole("region", { name: "Cuando quieras" });
+    }
+
+    it("start unmarked, with a button to mark them as done", async () => {
+      setup();
+      const user = userEvent.setup();
+      renderPage();
+      const optional = await openOptional(user);
+
+      await user.click(within(optional).getByRole("button", { name: /Ponte una meta de ahorro/ }));
+
+      expect(within(optional).queryByText("Hecho")).not.toBeInTheDocument();
+      expect(within(optional).getByRole("button", { name: "Marcar como hecho" })).toBeInTheDocument();
+    });
+
+    it("show Hecho once the person marks one, and it can be undone", async () => {
+      setup();
+      const user = userEvent.setup();
+      renderPage();
+      const optional = await openOptional(user);
+      const goals = within(optional).getByRole("button", { name: /Ponte una meta de ahorro/ });
+      await user.click(goals);
+
+      await user.click(within(optional).getByRole("button", { name: "Marcar como hecho" }));
+
+      expect(goals).toHaveTextContent("Hecho");
+      expect(within(optional).getAllByText("Hecho")).toHaveLength(1);
+      await user.click(within(optional).getByRole("button", { name: "Quitar la marca" }));
+      expect(goals).not.toHaveTextContent("Hecho");
+    });
+
+    it("are remembered on this device and not in the database", async () => {
+      setup();
+      const user = userEvent.setup();
+      renderPage();
+      const optional = await openOptional(user);
+      await user.click(within(optional).getByRole("button", { name: /Agrega tus tarjetas de crédito/ }));
+
+      await user.click(within(optional).getByRole("button", { name: "Marcar como hecho" }));
+
+      expect(JSON.parse(window.localStorage.getItem(GET_STARTED_OPTIONAL_KEY) ?? "[]")).toEqual(["cards"]);
+    });
+
+    it("come back marked in a new visit", async () => {
+      setup();
+      window.localStorage.setItem(GET_STARTED_OPTIONAL_KEY, JSON.stringify(["adjust"]));
+      const user = userEvent.setup();
+      renderPage();
+      const optional = await openOptional(user);
+
+      expect(within(optional).getByRole("button", { name: /Calibra o transfiere/ })).toHaveTextContent("Hecho");
+      expect(within(optional).getByRole("button", { name: /Ponte una meta/ })).not.toHaveTextContent("Hecho");
+    });
+
+    it("never change the progress of the steps the app needs", async () => {
+      setup();
+      const user = userEvent.setup();
+      renderPage();
+      const optional = await openOptional(user);
+      await user.click(within(optional).getByRole("button", { name: /Ponte una meta de ahorro/ }));
+
+      await user.click(within(optional).getByRole("button", { name: "Marcar como hecho" }));
+
+      expect(screen.getByText("1 de 3 pasos")).toBeInTheDocument();
+    });
+
+    it("only the optional steps have the button, not the essential ones", async () => {
+      setup();
+      const user = userEvent.setup();
+      renderPage();
+      const essential = await screen.findByRole("region", { name: "Para empezar" });
+
+      await user.click(within(essential).getByRole("button", { name: /Crea tus cuentas con su saldo/ }));
+
+      expect(within(essential).queryByRole("button", { name: "Marcar como hecho" })).not.toBeInTheDocument();
+    });
   });
 });

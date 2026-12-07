@@ -14,10 +14,21 @@ import { GUIDE_TEXTS, progressLabel } from "../constants/guide";
 import type { GuideProgress } from "../get-started-progress";
 import { useGetStarted } from "../hooks/use-get-started";
 import { showGuideCardAgain } from "../hooks/use-guide-dismissed";
+import { useOptionalChecks } from "../hooks/use-optional-checks";
 import { stepsOf, type GuideGroup } from "../steps";
 import { GuideStepItem } from "./guide-step-item";
 
-function StepGroup({ group, progress }: { group: GuideGroup; progress: GuideProgress }) {
+type OptionalChecks = ReturnType<typeof useOptionalChecks>;
+
+function StepGroup({
+  group,
+  progress,
+  checks,
+}: {
+  group: GuideGroup;
+  progress: GuideProgress;
+  checks: OptionalChecks;
+}) {
   return (
     <section aria-labelledby={`guide-${group}`} className="space-y-3">
       <h2 id={`guide-${group}`} className="text-[17px] font-semibold">
@@ -25,7 +36,13 @@ function StepGroup({ group, progress }: { group: GuideGroup; progress: GuideProg
       </h2>
       <ol className="space-y-3">
         {stepsOf(group).map((step) => (
-          <GuideStepItem key={step.id} step={step} status={progress.statuses[step.id]} />
+          <GuideStepItem
+            key={step.id}
+            step={step}
+            // An optional step is done when the person says so; it never counts for the progress.
+            status={step.group === "optional" && checks.isChecked(step.id) ? "done" : progress.statuses[step.id]}
+            onToggleDone={step.group === "optional" ? () => checks.toggle(step.id) : undefined}
+          />
         ))}
       </ol>
     </section>
@@ -36,6 +53,7 @@ function StepGroup({ group, progress }: { group: GuideGroup; progress: GuideProg
 export function GuidePage() {
   const guide = useGetStarted();
   const [showOptional, setShowOptional] = useState(false);
+  const checks = useOptionalChecks();
 
   // Opening the guide brings back the "Empieza aquí" card of Inicio if it was hidden.
   useEffect(() => {
@@ -79,8 +97,8 @@ export function GuidePage() {
             </div>
           )}
 
-          <StepGroup group="essential" progress={guide.progress} />
-          <StepGroup group="daily" progress={guide.progress} />
+          <StepGroup group="essential" progress={guide.progress} checks={checks} />
+          <StepGroup group="daily" progress={guide.progress} checks={checks} />
 
           <div className="space-y-3">
             <button
@@ -98,7 +116,7 @@ export function GuidePage() {
             </button>
             {showOptional && (
               <div id="guide-optional-steps">
-                <StepGroup group="optional" progress={guide.progress} />
+                <StepGroup group="optional" progress={guide.progress} checks={checks} />
               </div>
             )}
           </div>

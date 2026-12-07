@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { GUIDE_TEXTS } from "../constants/guide";
@@ -15,10 +15,12 @@ import type { GuideStep } from "../steps";
 type GuideStepItemProps = {
   step: GuideStep;
   status: GuideStatus;
+  /** Given only for the optional steps: the person marks them done by hand. */
+  onToggleDone?: () => void;
 };
 
 /** One step: its title and one line; a tap opens two lines more and the button to its screen. */
-export function GuideStepItem({ step, status }: GuideStepItemProps) {
+export function GuideStepItem({ step, status, onToggleDone }: GuideStepItemProps) {
   const [open, setOpen] = useState(false);
   const detailId = useId();
   const done = status === "done";
@@ -51,9 +53,16 @@ export function GuideStepItem({ step, status }: GuideStepItemProps) {
       {open && (
         <div id={detailId} className="space-y-3 px-4 pb-4 pl-[3.25rem]">
           <p className="text-sm text-muted-foreground">{step.detail}</p>
-          <Link href={step.href} className={buttonVariants({ variant: "outline" })}>
-            {step.action}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={step.href} className={buttonVariants({ variant: "outline" })}>
+              {step.action}
+            </Link>
+            {onToggleDone && (
+              <Button type="button" variant="ghost" onClick={onToggleDone}>
+                {done ? GUIDE_TEXTS.unmarkDone : GUIDE_TEXTS.markDone}
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </li>

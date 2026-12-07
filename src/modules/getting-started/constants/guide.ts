@@ -7,6 +7,8 @@ export const GUIDE_TEXTS = {
     optional: "Cuando quieras",
   },
   done: "Hecho",
+  markDone: "Marcar como hecho",
+  unmarkDone: "Quitar la marca",
   showOptional: "Ver lo opcional",
   hideOptional: "Ocultar lo opcional",
   loadError: "No pudimos cargar tu avance. Tus datos están a salvo.",
@@ -27,3 +29,6 @@ export function progressLabel(done: number, total: number): string {
 }
 
 export const GET_STARTED_DISMISSED_KEY = "yupi:hide-getting-started";
+
+/** The optional steps the person marked as done by hand, on this device. */
+export const GET_STARTED_OPTIONAL_KEY = "yupi:guide-optional-checked";
