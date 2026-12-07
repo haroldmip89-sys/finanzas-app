@@ -1,6 +1,6 @@
 # Identidad visual de Yupi: mascota, inicio, efectos y renovación de Movimientos
 
-Estado: 018c-1, 018c-2 y 018c-3 hechas; 018c-4 aprobada
+Estado: hecha (018c-1 a 018c-4; falta tu revisión con sesión de Movimientos y los formularios)
 
 ## Objetivo
 
@@ -214,3 +214,11 @@ Teclado numérico propio, cambios de datos, de filtros o de la hoja de detalle, 
 1. Agrupar por día con total (recomendado).
 2. Sin teclado numérico propio (recomendado).
 3. Cuadrícula de categorías en 3 columnas (recomendado).
+
+### Notas de implementación de 018c-4
+
+- Movimientos agrupados por día (`groupByDay` en `transactions-grouping.ts`): cabecera con "Hoy", "Ayer" o la fecha y el neto del día (ingresos menos gastos; los ajustes de saldo se muestran pero no suman). Las filas ya no repiten la fecha.
+- Icono en recuadro teñido: ingresos con `income`, ajustes neutros y gastos con el color de marca (`ResourceCard` ganó la prop `iconClassName`).
+- `CategoryChips` en cuadrícula de 3 columnas con icono sobre nombre.
+- Monto grande y centrado en el formulario de transacción y en el de transferencia (`LARGE_AMOUNT_INPUT_CLASS`); sin teclado propio, como se decidió.
+- Verificado en una página temporal (borrada) a 400 px en oscuro; la lista real necesita tu sesión.

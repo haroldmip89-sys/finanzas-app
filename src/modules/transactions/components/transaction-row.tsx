@@ -14,12 +14,15 @@ type TransactionRowProps = {
   onSelect: (transaction: TransactionListItem) => void;
 };
 
+/** Tint of the icon tile: green for an income, neutral for a balance adjustment, the brand colour for an expense. */
+function iconTint(transaction: TransactionListItem): string | undefined {
+  if (transaction.isAdjustment) return "bg-muted text-muted-foreground";
+  if (transaction.type === "income") return "bg-income/12 text-income dark:bg-income/15";
+  return undefined;
+}
+
 export function TransactionRow({ transaction, onEdit, onDelete, onSelect }: TransactionRowProps) {
   const isExpense = transaction.type === "expense";
-  const details = [
-    formatDate(transaction.date),
-    transaction.accountName,
-  ].filter(Boolean);
 
   // Balance adjustments cannot be edited (delete it and calibrate again).
   const actions: ResourceAction[] = [
@@ -33,7 +36,8 @@ export function TransactionRow({ transaction, onEdit, onDelete, onSelect }: Tran
     <ResourceCard
       icon={getCategoryIcon(transaction.categoryIcon)}
       title={transaction.categoryName}
-      subtitle={details.join(" · ")}
+      subtitle={transaction.accountName}
+      iconClassName={iconTint(transaction)}
       value={
         <span className={cn(!isExpense && "text-income")}>
           {isExpense ? "−" : "+"}

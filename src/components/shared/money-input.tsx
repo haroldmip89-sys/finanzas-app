@@ -5,6 +5,10 @@ import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { sanitizeMoneyInput } from "@/lib/money";
 
+/** Big, centred amount for the forms where the amount is the main thing to type. */
+export const LARGE_AMOUNT_INPUT_CLASS =
+  "h-16 rounded-2xl bg-background px-4 text-center text-4xl font-extrabold tracking-tight";
+
 type MoneyInputProps = Omit<
   ComponentProps<typeof Input>,
   "value" | "onChange" | "type"

@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { EntitySelect } from "@/components/shared/entity-select";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
-import { MoneyInput } from "@/components/shared/money-input";
+import { LARGE_AMOUNT_INPUT_CLASS, MoneyInput } from "@/components/shared/money-input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -151,6 +151,7 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
           render={({ field }) => (
             <MoneyInput
               id="tr-amount"
+              className={LARGE_AMOUNT_INPUT_CLASS}
               autoFocus={t.isPayingCard}
               value={field.value}
               onValueChange={field.onChange}

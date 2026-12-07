@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { EntitySelect } from "@/components/shared/entity-select";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
-import { MoneyInput } from "@/components/shared/money-input";
+import { LARGE_AMOUNT_INPUT_CLASS, MoneyInput } from "@/components/shared/money-input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -86,7 +86,7 @@ function TransactionForm({ transaction, defaultType, prefill, onClose }: Transac
           render={({ field }) => (
             <MoneyInput
               id="tx-amount"
-              className="h-16 rounded-2xl bg-background px-4 text-4xl font-extrabold tracking-tight"
+              className={LARGE_AMOUNT_INPUT_CLASS}
               ref={field.ref}
               autoFocus
               value={field.value}

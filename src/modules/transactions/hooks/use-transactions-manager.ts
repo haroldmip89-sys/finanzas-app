@@ -6,6 +6,7 @@ import { errorMessage } from "@/lib/action-result";
 import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 
+import { groupByDay } from "../transactions-grouping";
 import type { TransactionListItem } from "../types/transaction.types";
 import { useDeleteTransaction } from "./use-transaction-mutations";
 import { useTransactionFilters } from "./use-transaction-filters";
@@ -50,6 +51,7 @@ export function useTransactionsManager() {
     categoryOptions,
 
     items: page?.items ?? [],
+    groups: groupByDay(page?.items ?? []),
     totals: page?.totals ?? { incomeCents: 0, expenseCents: 0 },
     total: page?.total ?? 0,
     page: filters.page,

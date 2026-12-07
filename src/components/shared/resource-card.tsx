@@ -16,6 +16,8 @@ type ResourceCardProps = {
   /** Prominent value shown on the right, e.g. a balance. */
   value?: ReactNode;
   badge?: ReactNode;
+  /** Replaces the colours of the icon tile (e.g. green for an income). */
+  iconClassName?: string;
   archived?: boolean;
   actions: ResourceAction[];
   menuLabel: string;
@@ -31,6 +33,7 @@ export function ResourceCard({
   subtitle,
   value,
   badge,
+  iconClassName,
   archived,
   actions,
   menuLabel,
@@ -39,7 +42,12 @@ export function ResourceCard({
 }: ResourceCardProps) {
   const body = (
     <>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-primary/12 text-primary dark:bg-primary/15">
+      <span
+        className={cn(
+          "flex size-11 shrink-0 items-center justify-center rounded-[14px]",
+          iconClassName ?? "bg-primary/12 text-primary dark:bg-primary/15",
+        )}
+      >
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <span className="block min-w-0 flex-1">
