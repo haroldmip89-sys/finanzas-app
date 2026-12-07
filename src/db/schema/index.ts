@@ -4,6 +4,7 @@ export { avoidedPurchases } from "./avoided-purchases.table";
 export { budgets } from "./budgets.table";
 export { categories } from "./categories.table";
 export { entryBatches } from "./entry-batches.table";
+export { faqEntries } from "./faq-entries.table";
 export { goalContributions } from "./goal-contributions.table";
 export { goals } from "./goals.table";
 export { transactions } from "./transactions.table";

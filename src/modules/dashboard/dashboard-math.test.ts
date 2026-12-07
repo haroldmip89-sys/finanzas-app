@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { comparableRanges, groupTopCategories } from "./dashboard-math";
+import { comparableRanges, groupTopCategories, trendPose } from "./dashboard-math";
 
 describe("comparableRanges", () => {
   it("compares this month up to today with last month up to the same day", () => {
@@ -82,5 +82,13 @@ describe("groupTopCategories", () => {
 
     expect(result.map((r) => r.name)).toEqual(["A"]);
     expect(result[0].pct).toBe(100);
+  });
+});
+
+describe("trendPose", () => {
+  it("is celebrating when spending less than last month, worried when more, happy when equal", () => {
+    expect(trendPose(-100)).toBe("celebrating");
+    expect(trendPose(100)).toBe("worried");
+    expect(trendPose(0)).toBe("happy");
   });
 });

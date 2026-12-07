@@ -1,3 +1,4 @@
+import type { MascotPose } from "@/components/shared/mascot";
 import { addDays, currentMonthRange, previousMonthRange, todayInLima } from "@/lib/dates";
 
 /**
@@ -80,6 +81,13 @@ export function compareTrend(
     currentAvgCents: avg(currentCents, currentDaily.length),
     previousAvgCents: avg(previousCents, previousDaily.length),
   };
+}
+
+/** Yupi's mood for the spending trend: happy when spending less than last month, worried when more. */
+export function trendPose(diffCents: number): MascotPose {
+  if (diffCents < 0) return "celebrating";
+  if (diffCents > 0) return "worried";
+  return "happy";
 }
 
 /** Rounds a positive amount up to a tidy axis maximum (1, 2, 2.5, 5 or 10 times a power of ten). */

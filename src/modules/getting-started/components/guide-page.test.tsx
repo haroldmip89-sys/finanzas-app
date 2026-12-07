@@ -128,12 +128,20 @@ describe("GuidePage", () => {
     expect(screen.getByRole("button", { name: "Ocultar lo opcional" })).toBeInTheDocument();
   });
 
+  it("has the pig with money in the header and a link to the frequently asked questions", async () => {
+    setup({ accounts: [], budgets: 0, transactions: 0 });
+    const { container } = renderPage();
+
+    expect(await screen.findByRole("link", { name: /preguntas frecuentes/ })).toHaveAttribute("href", "/faq");
+    expect(container.querySelector('header svg[data-pose="rich"]')).toBeInTheDocument();
+  });
+
   it("celebrates when the accounts and the budget are done", async () => {
     setup({ accounts: [account(100)], budgets: 1, transactions: 3 });
     renderPage();
 
     expect(await screen.findByText("¡Listo para empezar!")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Yupi celebrando" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Yupi con gafas de sol y gorra" })).toBeInTheDocument();
     expect(screen.queryByText(/de 3 pasos/)).not.toBeInTheDocument();
   });
 

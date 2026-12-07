@@ -1,10 +1,9 @@
 import { useId } from "react";
 
+import { MASCOT_POSES, type MascotPose } from "@/lib/mascot-poses";
 import { cn } from "@/lib/utils";
 
-export type MascotPose = "happy" | "celebrating" | "thinking" | "worried" | "sleeping";
-
-export const MASCOT_POSES: readonly MascotPose[] = ["happy", "celebrating", "thinking", "worried", "sleeping"];
+export { MASCOT_POSES, type MascotPose };
 
 /** Below this size (in px) the mascot stays still: a small decoration must not draw attention. */
 export const MASCOT_ANIMATION_MIN_SIZE = 40;
@@ -59,8 +58,25 @@ function SleepEyes() {
   );
 }
 
+/** Dark sunglasses over the eyes (the "cool" pose). */
+function Sunglasses() {
+  return (
+    <g data-part="eyes">
+      <g {...line} strokeWidth={3}>
+        <path d="M64 77 L57 72" />
+        <path d="M136 77 L143 72" />
+        <path d="M96 77 Q100 73 104 77" />
+      </g>
+      <rect x={64} y={70} width={32} height={22} rx={8} fill={INK} />
+      <rect x={104} y={70} width={32} height={22} rx={8} fill={INK} />
+      <path d="M70 76 L78 76 M110 76 L118 76" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" opacity={0.55} />
+    </g>
+  );
+}
+
 function Eyes({ pose }: { pose: MascotPose }) {
-  if (pose === "happy" || pose === "celebrating") return <HappyEyes />;
+  if (pose === "cool") return <Sunglasses />;
+  if (pose === "happy" || pose === "celebrating" || pose === "rich") return <HappyEyes />;
   if (pose === "sleeping") return <SleepEyes />;
   return (
     <g data-part="eyes">
@@ -108,6 +124,7 @@ function OpenMouth({ d, tongue }: { d: string; tongue: { cx: number; cy: number;
 function Mouth({ pose }: { pose: MascotPose }) {
   switch (pose) {
     case "happy":
+    case "rich":
       return <OpenMouth d="M87 116 Q100 136 113 116 Z" tongue={{ cx: 100, cy: 124, rx: 7.5, ry: 5 }} />;
     case "celebrating":
       return <OpenMouth d="M83 114 Q100 146 117 114 Z" tongue={{ cx: 100, cy: 126, rx: 11, ry: 8 }} />;
@@ -117,6 +134,8 @@ function Mouth({ pose }: { pose: MascotPose }) {
       return <path data-part="mouth" d="M88 125 Q94 118 100 124 Q106 130 112 123" {...line} strokeWidth={3.5} />;
     case "sleeping":
       return <path data-part="mouth" d="M93 120 Q100 125 107 120" {...line} strokeWidth={3.5} />;
+    case "cool":
+      return <path data-part="mouth" d="M88 120 Q100 130 113 118" {...line} strokeWidth={3.5} />;
   }
 }
 
@@ -131,10 +150,21 @@ function Arms({ pose, fill }: { pose: MascotPose; fill: string }) {
 
   switch (pose) {
     case "happy":
+    case "cool":
       return (
         <g data-part="arms">
           <path d="M58 142 L51 166" {...arm} />
           <path d="M142 138 L160 104" {...arm} />
+          <circle cx={162} cy={97} r={11} fill={fill} />
+        </g>
+      );
+    case "rich":
+      return (
+        <g data-part="arms">
+          <path d="M58 142 L51 166" {...arm} />
+          <path d="M142 138 L160 104" {...arm} />
+          <rect x={142} y={62} width={40} height={24} rx={4} fill={GREEN} stroke={INK} strokeWidth={2.5} transform="rotate(-14 162 74)" />
+          <circle cx={162} cy={74} r={6} fill="none" stroke={INK} strokeWidth={2.5} />
           <circle cx={162} cy={97} r={11} fill={fill} />
         </g>
       );
@@ -193,6 +223,29 @@ function Extras({ pose }: { pose: MascotPose }) {
           stroke="#0EA5E9"
           strokeWidth={1.5}
         />
+      );
+    case "rich":
+      return (
+        <g data-part="extras" aria-hidden="true">
+          {[
+            { cx: 30, cy: 72, r: 13 },
+            { cx: 50, cy: 34, r: 10 },
+            { cx: 22, cy: 116, r: 9 },
+          ].map((coin) => (
+            <g key={`${coin.cx}-${coin.cy}`}>
+              <circle {...coin} fill={ORANGE} stroke={INK} strokeWidth={2} />
+              <circle cx={coin.cx} cy={coin.cy} r={coin.r - 4} fill="none" stroke={INK} strokeWidth={1.5} opacity={0.5} />
+            </g>
+          ))}
+        </g>
+      );
+    case "cool":
+      return (
+        <g data-part="extras" aria-hidden="true">
+          <path d="M58 64 Q56 22 100 22 Q144 22 142 64 Q100 54 58 64 Z" fill={VIOLET} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <path d="M126 56 Q160 52 176 66 Q150 72 126 64 Z" fill={VIOLET} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <circle cx={100} cy={22} r={4} fill={INK} />
+        </g>
       );
     case "sleeping":
       return (

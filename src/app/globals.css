@@ -579,3 +579,64 @@
 .mascot-animated[data-pose="sleeping"] [data-part="extras"] > :nth-child(2) {
   animation-delay: 1.2s;
 }
+
+@keyframes mascot-coins {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1);
+  }
+}
+@keyframes mascot-shades {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  10% {
+    transform: translateY(-14px);
+  }
+  22% {
+    transform: translateY(2px);
+  }
+  30% {
+    transform: translateY(0);
+  }
+}
+@keyframes mascot-nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+.mascot-animated[data-pose="rich"] [data-part="arms"] {
+  animation: mascot-wave 1.6s ease-in-out infinite;
+}
+.mascot-animated[data-pose="rich"] [data-part="extras"] > * {
+  animation: mascot-coins 2.4s ease-in-out infinite;
+}
+.mascot-animated[data-pose="rich"] [data-part="extras"] > :nth-child(2) {
+  animation-delay: 0.8s;
+}
+.mascot-animated[data-pose="rich"] [data-part="extras"] > :nth-child(3) {
+  animation-delay: 1.6s;
+}
+.mascot-animated[data-pose="cool"] [data-part="eyes"] {
+  animation: mascot-shades 6s ease-in-out infinite;
+}
+.mascot-animated[data-pose="cool"] [data-part="extras"] {
+  transform-origin: center bottom;
+  animation: mascot-nod 2.2s ease-in-out infinite;
+}
+.mascot-animated[data-pose="cool"] [data-part="arms"] {
+  animation: mascot-wave 1.6s ease-in-out infinite;
+}

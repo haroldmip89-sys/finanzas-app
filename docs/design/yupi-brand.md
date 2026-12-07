@@ -10,7 +10,7 @@ Decisiones de identidad de la spec 018c-1. El Artifact "Marca Yupi" muestra las 
 
 ## Mascota
 
-- Componente `src/components/shared/mascot.tsx`, prop `pose`: `happy`, `celebrating`, `thinking`, `worried`, `sleeping`.
+- Componente `src/components/shared/mascot.tsx`, prop `pose` (lista en `src/lib/mascot-poses.ts`): `happy`, `celebrating`, `thinking`, `worried`, `sleeping`, `rich` (con dinero) y `cool` (gafas de sol y gorra).
 - Dibujo plano con degradados suaves; rosa del icono actual y tinta `#331660` en ojos y boca. Cada parte lleva `data-part` (head, ears, eyes, mouth, arms...) que `globals.css` anima con CSS (ver "Animaciones y efectos").
 - Decorativa por defecto (oculta a lectores de pantalla); con `label` es una imagen con nombre.
 
@@ -21,6 +21,10 @@ Decisiones de identidad de la spec 018c-1. El Artifact "Marca Yupi" muestra las 
 | Pensando | Dentro de los globos de información (`InfoTip`) |
 | Preocupada | Aviso de compra grande (cuando el gasto supera el límite de Compra consciente) |
 | Durmiendo | Todos los estados vacíos (`EmptyState`) |
+| Con dinero (`rich`) | Cabecera de la guía de primeros pasos; preguntas frecuentes sobre dinero |
+| Gafas y gorra (`cool`) | Guía de primeros pasos cuando lo esencial está listo; cabecera de Preguntas frecuentes |
+
+Cada pregunta frecuente lleva la pose que dice su columna `pose` en la tabla `faq_entries` (32 px). La tarjeta "Evolución del gasto" de Inicio lleva el cerdito a la derecha (48 px): celebrando si gastas menos que el mes anterior, preocupado si gastas más, feliz si igual y durmiendo si aún no hay gastos.
 
 Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px a la derecha de los títulos de diálogo (el único tamaño pequeño que se anima, con `animated`; así el título no se mueve y la X de cerrar queda donde está). El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
 
@@ -39,6 +43,8 @@ Se anima desde 40 px (`MASCOT_ANIMATION_MIN_SIZE`); por debajo queda quieto, sal
 | Celebrando | Brazos suben y bajan; confeti (`extras`) titila |
 | Pensando | Parpadeo (`eye`); el "?" (`extras`) sube y baja |
 | Preocupada | Parpadeo; la gota (`extras`) resbala y se desvanece |
+| Con dinero | Brazo que saluda con el billete; las monedas (`extras`) suben y se desvanecen |
+| Gafas y gorra | Las gafas (`eyes`) bajan a la nariz cada pocos segundos; la gorra (`extras`) cabecea |
 | Durmiendo | Las "z" (`extras`) suben y se desvanecen |
 
 ### Efectos de la interfaz (`fx-*`)

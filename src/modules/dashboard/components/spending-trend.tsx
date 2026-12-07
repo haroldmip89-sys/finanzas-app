@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
+import { Mascot, type MascotPose } from "@/components/shared/mascot";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { formatPen } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-import { compareTrend, cumulative } from "../dashboard-math";
+import { compareTrend, cumulative, trendPose } from "../dashboard-math";
 import { useDailySpending } from "../hooks/use-daily-spending";
 import { previousMonthName } from "../month-labels";
 import { DashboardSection, SectionSkeleton } from "@/components/shared/dashboard-section";
@@ -14,8 +15,15 @@ import { TrendChart } from "./trend-chart";
 
 const TITLE = "Evolución del gasto";
 
+/** Size (px) of the mascot at the right of the title. */
+const TREND_MASCOT_SIZE = 48;
+
 function signed(cents: number): string {
   return cents < 0 ? `−${formatPen(-cents)}` : formatPen(cents);
+}
+
+function TrendMascot({ pose }: { pose: MascotPose }) {
+  return <Mascot pose={pose} size={TREND_MASCOT_SIZE} className="-my-2 self-center" />;
 }
 
 /** Running spending of the month against last month up to the same day. */
@@ -39,7 +47,7 @@ export function SpendingTrend() {
 
   if (total === 0) {
     return (
-      <DashboardSection title={TITLE}>
+      <DashboardSection title={TITLE} aside={<TrendMascot pose="sleeping" />}>
         <p className="text-sm text-muted-foreground">
           Aún no registras gastos este mes ni a esta altura de {month}.
         </p>
@@ -58,7 +66,7 @@ export function SpendingTrend() {
   const description = `Gasto acumulado hasta el día ${days}: este mes ${formatPen(trend.currentCents)}, ${month} ${formatPen(trend.previousCents)}.`;
 
   return (
-    <DashboardSection title={TITLE}>
+    <DashboardSection title={TITLE} aside={<TrendMascot pose={trendPose(trend.diffCents)} />}>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
         <li className="flex items-center gap-2">
           <svg aria-hidden="true" width="22" height="6" className="shrink-0">

@@ -1,4 +1,4 @@
-import { Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { CircleHelp, Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -14,6 +14,12 @@ export const settingsItems: SettingsItem[] = [
     title: "Primeros pasos",
     description: "El orden para empezar con Yupi!.",
     icon: Compass,
+  },
+  {
+    href: "/faq",
+    title: "Preguntas frecuentes",
+    description: "Cómo funciona Yupi!, en pocas líneas.",
+    icon: CircleHelp,
   },
   {
     href: "/categories",

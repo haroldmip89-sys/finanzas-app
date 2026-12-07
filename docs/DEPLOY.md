@@ -75,7 +75,7 @@ Si hace falta quitar o renombrar algo, se hace en dos despliegues: primero el c�
 ## 8. Prueba de humo en producción (manual)
 
 1. Crear una cuenta nueva y entrar; cerrar sesión y volver a entrar.
-2. Sin sesión, abrir `/dashboard`, `/accounts` y `/analysis`: deben llevar al login.
+2. Sin sesión, abrir `/dashboard`, `/accounts` y `/budgets`: deben llevar al login.
 3. Crear una cuenta, una categoría y un gasto: Inicio, saldo y presupuesto se actualizan.
 4. Hacer una transferencia, un pago de tarjeta y una calibración de saldo.
 5. Abrir una ruta inexistente: debe verse la página "Esta página no existe".

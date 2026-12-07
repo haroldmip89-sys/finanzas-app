@@ -27,6 +27,7 @@ describe("migrations", () => {
       "budgets",
       "categories",
       "entry_batches",
+      "faq_entries",
       "goal_contributions",
       "goals",
       "transactions",

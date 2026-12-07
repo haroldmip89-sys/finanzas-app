@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { MASCOT_ANIMATION_MIN_SIZE, MASCOT_POSES, Mascot } from "./mascot";
 
 describe("Mascot", () => {
-  it("has five poses", () => {
-    expect(MASCOT_POSES).toEqual(["happy", "celebrating", "thinking", "worried", "sleeping"]);
+  it("has seven poses", () => {
+    expect(MASCOT_POSES).toEqual(["happy", "celebrating", "thinking", "worried", "sleeping", "rich", "cool"]);
   });
 
   it.each(MASCOT_POSES)("draws the %s pose with its parts", (pose) => {
@@ -45,7 +45,7 @@ describe("Mascot", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("only the thinking, worried, celebrating and sleeping poses add extras", () => {
+  it("only the happy pose has no extras", () => {
     const extras = (pose: Parameters<typeof Mascot>[0]["pose"]) =>
       render(<Mascot pose={pose} />).container.querySelector('[data-part="extras"]') !== null;
 
@@ -54,6 +54,8 @@ describe("Mascot", () => {
     expect(extras("worried")).toBe(true);
     expect(extras("celebrating")).toBe(true);
     expect(extras("sleeping")).toBe(true);
+    expect(extras("rich")).toBe(true);
+    expect(extras("cool")).toBe(true);
   });
 });
 
@@ -78,7 +80,7 @@ describe("Mascot animation", () => {
     expect(container.querySelector("svg")).not.toHaveClass("mascot-animated");
   });
 
-  it.each(["sleeping", "celebrating", "worried", "thinking"] as const)("has the parts the %s animation moves", (pose) => {
+  it.each(["sleeping", "celebrating", "worried", "thinking", "rich", "cool"] as const)("has the parts the %s animation moves", (pose) => {
     const { container } = render(<Mascot pose={pose} />);
 
     for (const part of ["body", "shadow", "extras"]) {

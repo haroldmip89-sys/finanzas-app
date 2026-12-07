@@ -14,7 +14,8 @@ export const GUIDE_TEXTS = {
   loadError: "No pudimos cargar tu avance. Tus datos están a salvo.",
   allDoneTitle: "¡Listo para empezar!",
   allDoneText: "Ya tienes lo esencial. Ahora anota tus gastos e ingresos cada día.",
-  mascotLabel: "Yupi celebrando",
+  mascotLabel: "Yupi con gafas de sol y gorra",
+  faqLink: "¿Dudas? Mira las preguntas frecuentes",
 } as const;
 
 export const GET_STARTED_CARD_TEXTS = {

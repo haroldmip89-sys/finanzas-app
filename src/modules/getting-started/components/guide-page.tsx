@@ -1,12 +1,14 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ErrorMessage } from "@/components/shared/error-message";
 import { Mascot } from "@/components/shared/mascot";
 import { PageHeader } from "@/components/shared/page-header";
 import { ProgressBar } from "@/components/shared/progress-bar";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +64,7 @@ export function GuidePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={GUIDE_TEXTS.title} description={GUIDE_TEXTS.description} />
+      <PageHeader pose="rich" title={GUIDE_TEXTS.title} description={GUIDE_TEXTS.description} />
 
       {guide.isLoading ? (
         <div className="space-y-3">
@@ -79,7 +81,7 @@ export function GuidePage() {
               aria-label={GUIDE_TEXTS.allDoneTitle}
               className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4 text-card-foreground"
             >
-              <Mascot pose="celebrating" size={72} label={GUIDE_TEXTS.mascotLabel} />
+              <Mascot pose="cool" size={72} label={GUIDE_TEXTS.mascotLabel} />
               <div className="min-w-0 space-y-1">
                 <h2 className="text-[17px] font-semibold">{GUIDE_TEXTS.allDoneTitle}</h2>
                 <p className="text-sm text-muted-foreground">{GUIDE_TEXTS.allDoneText}</p>
@@ -120,6 +122,10 @@ export function GuidePage() {
               </div>
             )}
           </div>
+
+          <Link href="/faq" className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
+            {GUIDE_TEXTS.faqLink}
+          </Link>
         </>
       )}
     </div>

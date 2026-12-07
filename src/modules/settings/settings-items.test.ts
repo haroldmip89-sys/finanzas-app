@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { settingsItems } from "./settings-items";
 
 describe("settingsItems", () => {
-  it("lists the getting started guide first, before the categories", () => {
-    expect(settingsItems.map((item) => item.href).slice(0, 2)).toEqual(["/guide", "/categories"]);
+  it("lists the getting started guide and the FAQ before the categories", () => {
+    expect(settingsItems.map((item) => item.href).slice(0, 3)).toEqual(["/guide", "/faq", "/categories"]);
   });
 
   it("has a title, a description and a distinct route for each entry", () => {
