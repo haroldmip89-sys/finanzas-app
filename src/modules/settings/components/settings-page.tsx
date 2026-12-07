@@ -7,6 +7,7 @@ import { DeleteAccountSection } from "@/modules/account-deletion/components/dele
 import { settingsItems } from "../settings-items";
 import { ContactSection } from "./contact-section";
 import { InstallAppCard } from "./install-app-card";
+import { PoweredBySection } from "./powered-by-section";
 
 export function SettingsPage() {
   return (
@@ -36,6 +37,7 @@ export function SettingsPage() {
       </ul>
       <ContactSection />
       <DeleteAccountSection />
+      <PoweredBySection />
     </div>
   );
 }

@@ -31,11 +31,12 @@ describe("StickyTotalsBar", () => {
     expect(bar).toHaveClass("bg-popover", "z-10");
   });
 
-  it("has a violet border and a violet shadow on top", () => {
+  it("has a violet border and a small shadow on top that changes colour", () => {
     const { container } = render(<StickyTotalsBar>x</StickyTotalsBar>);
     const bar = container.firstElementChild as HTMLElement;
 
-    expect(bar).toHaveClass("border-t", "border-primary/40");
-    expect(bar.className).toContain("shadow-[0_-12px_24px_-12px_color-mix(in_oklab,var(--primary)_60%,transparent)]");
+    expect(bar).toHaveClass("border-t", "border-primary/40", "fx-bar-glow");
+    // The old big shadow is gone.
+    expect(bar.className).not.toContain("shadow-[");
   });
 });

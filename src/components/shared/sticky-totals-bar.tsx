@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * the offsets below (the padding of the sheet, with the phone's bottom inset) push
  * the bar down to the real bottom edge of the sheet, so nothing shows under it.
  * It also cancels the side padding to reach the edges, has a solid background and a
- * violet shadow on top.
+ * small shadow on top that passes through the colours of the brand (`fx-bar-glow`).
  */
 export function StickyTotalsBar({ children }: { children: ReactNode }) {
   return (
@@ -19,7 +19,8 @@ export function StickyTotalsBar({ children }: { children: ReactNode }) {
         // Bottom edge: mobile sheet padding (1rem + inset), desktop dialog padding (1.5rem).
         "-bottom-[calc(1rem+env(safe-area-inset-bottom))] -mb-[calc(1rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mb-6",
         "pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6",
-        "shadow-[0_-12px_24px_-12px_color-mix(in_oklab,var(--primary)_60%,transparent)]",
+        // A small shadow on top whose colours slowly change, like the border of the cards.
+        "fx-bar-glow",
       )}
     >
       {children}

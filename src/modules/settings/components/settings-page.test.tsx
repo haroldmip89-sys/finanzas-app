@@ -44,4 +44,16 @@ describe("SettingsPage", () => {
     expect(hrefOf(/GitHub/)).toBe("https://github.com/haroldmip89-sys");
     expect(within(contact).getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("rel", "noopener noreferrer");
   });
+
+  it("ends with the Powered by Claude Code section", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SettingsPage />
+      </QueryClientProvider>,
+    );
+
+    const zone = screen.getByRole("region", { name: "Zona de peligro" });
+    const powered = screen.getByRole("region", { name: "Hecho con Claude Code" });
+    expect(Boolean(zone.compareDocumentPosition(powered) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
 });

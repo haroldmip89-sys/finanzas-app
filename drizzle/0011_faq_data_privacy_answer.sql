@@ -1,0 +1,2 @@
+-- Corrige la respuesta sobre quién puede ver los datos: decir la verdad.
+UPDATE "faq_entries" SET "answer" = 'Tus datos se guardan ligados solo a tu identificador y no se venden ni se comparten. Ojo: no están cifrados de punta a punta, así que el administrador de la base de datos podría verlos técnicamente; se compromete a no mirarlos, y el código de la app es público para que lo revises. Y sí, puedes instalar Yupi! en tu teléfono desde el menú del navegador (Añadir a la pantalla de inicio).' WHERE "position" = 10;

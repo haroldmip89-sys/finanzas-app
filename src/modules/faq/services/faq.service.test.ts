@@ -31,6 +31,9 @@ describe("faq service", () => {
       // Reserved money is an account switched off, not a goal.
       expect(items[1].answer).not.toMatch(/metas/i);
       expect(items.every((i) => i.answer.length > 0)).toBe(true);
+      // Honest about who can see the data.
+      expect(items[9].answer).toMatch(/administrador/);
+      expect(items[9].answer).not.toMatch(/nadie más/);
       expect(new Set(items.map((i) => i.pose))).toContain("rich");
       expect(new Set(items.map((i) => i.pose))).toContain("cool");
     });

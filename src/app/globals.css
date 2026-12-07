@@ -654,3 +654,22 @@
 .mascot-animated[data-pose="cool"] [data-part="arms"] {
   animation: mascot-wave 1.6s ease-in-out infinite;
 }
+
+/* A small shadow above the totals bar of the sheets; its colour passes through the brand colours. */
+@keyframes fx-bar-glow {
+  0%,
+  100% {
+    box-shadow: 0 -4px 10px -5px color-mix(in oklab, var(--primary) 75%, transparent);
+  }
+  33% {
+    box-shadow: 0 -4px 10px -5px color-mix(in oklab, var(--chart-5) 75%, transparent);
+  }
+  66% {
+    box-shadow: 0 -4px 10px -5px color-mix(in oklab, var(--chart-4) 75%, transparent);
+  }
+}
+.fx-bar-glow {
+  /* The first colour is also its resting state, so it looks right without motion. */
+  box-shadow: 0 -4px 10px -5px color-mix(in oklab, var(--primary) 75%, transparent);
+  animation: fx-bar-glow 6s ease-in-out infinite;
+}

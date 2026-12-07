@@ -49,4 +49,21 @@ describe("LegalPage", () => {
 
     expect(screen.getByText(/solo tu nombre, tu correo y tu foto de perfil/)).toBeInTheDocument();
   });
+
+  it("says honestly that the administrator could technically see the data, and that he commits not to look", () => {
+    render(<LegalPage document={PRIVACY} other={other} />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Quién puede ver tus datos" })).toBeInTheDocument();
+    expect(screen.getByText(/el administrador podría acceder a ellos/)).toBeInTheDocument();
+    expect(screen.getByText(/se compromete a no mirar tus datos/)).toBeInTheDocument();
+    expect(screen.getByText(/El código de Yupi! es público/)).toBeInTheDocument();
+  });
+
+  it("no longer promises that only the person can see the data", () => {
+    const { container } = render(<LegalPage document={PRIVACY} other={other} />);
+    const terms = render(<LegalPage document={TERMS} other={other} />);
+
+    expect(container.textContent).not.toMatch(/solo tuyas|solo tú los ves/);
+    expect(terms.container.textContent).not.toMatch(/solo tú los ves/);
+  });
 });

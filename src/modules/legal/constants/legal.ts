@@ -28,7 +28,7 @@ export const LEGAL_TEXTS = {
 
 export const PRIVACY: LegalDocument = {
   title: "Política de privacidad",
-  intro: "En Yupi! tus cifras son solo tuyas. Aquí te explicamos, en pocas líneas, qué datos usamos y para qué.",
+  intro: "En Yupi! tus cifras son tuyas. Aquí te explicamos, con honestidad, qué datos usamos, para qué y quién podría verlos.",
   sections: [
     {
       id: "datos",
@@ -36,6 +36,15 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         "Tu nombre y tu correo, que guarda nuestro servicio de inicio de sesión (Clerk) cuando entras con tu correo o con Google.",
         "Lo que registras en Yupi!: cuentas, categorías, movimientos, presupuestos, metas y compras evitadas. Se guarda en una base de datos ligada a un identificador tuyo, sin tu correo.",
+      ],
+    },
+    {
+      id: "quien-ve",
+      title: "Quién puede ver tus datos",
+      paragraphs: [
+        "Tus registros se guardan en una base de datos que administra quien mantiene Yupi!. Eso significa que, técnicamente, el administrador podría acceder a ellos: Yupi! no los cifra de punta a punta, porque la app necesita leerlos para calcular tus saldos, presupuestos y gráficos.",
+        "El administrador se compromete a no mirar tus datos ni tus importes, salvo que tú le pidas ayuda con un problema.",
+        "El código de Yupi! es público: puedes revisar en github.com/haroldmip89-sys/finanzas-app qué hace la app con tus datos.",
       ],
     },
     {
@@ -104,7 +113,7 @@ export const TERMS: LegalDocument = {
       id: "cuenta",
       title: "Tu cuenta y lo que registras",
       paragraphs: [
-        "Eres responsable de la información que registras y de cuidar el acceso a tu cuenta. Tus datos son tuyos y solo tú los ves.",
+        "Eres responsable de la información que registras y de cuidar el acceso a tu cuenta. Tus datos son tuyos: no los vendemos ni los compartimos. Quién podría verlos técnicamente está explicado, con honestidad, en la política de privacidad.",
       ],
     },
     {
