@@ -30,7 +30,7 @@ Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras
 
 ## Alcancía virtual
 
-- Dos tarjetas para elegir el modo en `/piggy` (borde dorado y fondo dorado suave en la elegida). La tarjeta dorada de Ahorros → Cuentas en modo virtual muestra "Reserva virtual", el saldo apartado y los botones Reservar (con brillo) y Liberar.
+- Dos tarjetas para elegir el modo en `/piggy` (los movimientos se abren como modal al tocar la tarjeta dorada, últimos 15) (borde dorado y fondo dorado suave en la elegida). La tarjeta dorada de Ahorros → Cuentas en modo virtual muestra "Reserva virtual", el saldo apartado y los botones Reservar (con brillo) y Liberar.
 - Cerditos: con dinero al reservar, feliz al liberar, preocupado (32 px) en la nota "Lo reservado supera tu dinero líquido", durmiendo en la lista vacía de movimientos.
 
 ## Glosario y acordeón con cerdito

@@ -232,6 +232,38 @@ describe("PiggyAccountCard", () => {
       expect(await screen.findByRole("heading", { name: "Liberar de la Alcancía" })).toBeInTheDocument();
     });
 
+    it("opens the latest movements in a modal when the card is clicked, and not before", async () => {
+      pg.piggyMovementsAction.mockResolvedValue(
+        ok([
+          { id: "1", kind: "reserve", amountCents: 40000, date: "2026-12-05", note: null, fromClosing: true },
+          { id: "2", kind: "release", amountCents: 5000, date: "2026-12-06", note: null, fromClosing: false },
+        ]),
+      );
+      const user = userEvent.setup();
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      const card = await screen.findByRole("region", { name: "Alcancía" });
+      expect(pg.piggyMovementsAction).not.toHaveBeenCalled();
+      await user.click(within(card).getByRole("button", { name: "Ver los movimientos de la Alcancía" }));
+
+      expect(await screen.findByRole("heading", { name: "Movimientos de la Alcancía" })).toBeInTheDocument();
+      const list = await screen.findByRole("list", { name: "Movimientos de la Alcancía" });
+      expect(within(list).getByText("Reservado")).toBeInTheDocument();
+      expect(within(list).getByText("Liberado")).toBeInTheDocument();
+      expect(list).toHaveTextContent(/Cierre del período/);
+      expect(list).toHaveTextContent(/\+S\/\s400\.00/);
+    });
+
+    it("says there are no movements yet when nothing was set apart", async () => {
+      pg.piggyMovementsAction.mockResolvedValue(ok([]));
+      const user = userEvent.setup();
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      await user.click(await screen.findByRole("button", { name: "Ver los movimientos de la Alcancía" }));
+
+      expect(await screen.findByText(/Aún no apartaste dinero/)).toBeInTheDocument();
+    });
+
     it("cannot release when nothing is set apart", async () => {
       pg.virtualBalanceAction.mockResolvedValue(ok(0));
       renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);

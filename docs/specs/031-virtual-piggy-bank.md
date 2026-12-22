@@ -103,3 +103,5 @@ No hay rutas nuevas. Se modifican estas:
 - `useAvailableCents` (módulo `available-money`) calcula el disponible en el cliente con el saldo virtual; el servidor lo recalcula con `availableNow` dentro de la misma transacción antes de reservar.
 - El servicio de cierres usa `createPiggyService` para el tope; no se reescribió. `ReserveDialog` se extendió con la prop `mode` ("account", "reserve", "release").
 - Se quitó la validación de Zod que exigía cuenta de origen en el cierre: ahora la exige el servicio solo con la Alcancía de cuenta real.
+- Cambio pedido después: el historial de movimientos de la Alcancía virtual **ya no está en `/piggy`**: se abre como un modal al tocar la tarjeta dorada (Ahorros → Cuentas) y muestra los **últimos 15** movimientos (antes 10). Con cuenta real no hay modal: sus movimientos son transacciones y transferencias de esa cuenta.
+- Migración `0017`: preguntas frecuentes nuevas (cierre del período, deshacer un cierre, campana, movimientos de la Alcancía, color de cuenta, filtros y total, glosario, eliminar cuenta) y se actualizan la respuesta del dinero disponible y su término del glosario.

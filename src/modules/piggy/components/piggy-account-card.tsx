@@ -16,6 +16,7 @@ import { computeAvailableMoney } from "@/modules/available-money/available-money
 
 import { KIND_TEXTS, PIGGY_TEXTS } from "../constants/piggy";
 import { usePiggySettings, useVirtualBalance } from "../hooks/use-piggy";
+import { PiggyMovementsDialog } from "./piggy-movements-dialog";
 import { ReserveDialog, type ReserveDialogMode } from "./reserve-dialog";
 
 const CARD_CLASS =
@@ -76,6 +77,7 @@ function VirtualPiggyCard() {
   const balance = useVirtualBalance();
   const { hidden } = useBalanceVisibility();
   const [mode, setMode] = useState<ReserveDialogMode | null>(null);
+  const [showMovements, setShowMovements] = useState(false);
 
   // What is set apart is more than the money that is left in the accounts: worth a note.
   const money = accounts.data ? computeAvailableMoney(accounts.data, new Date(), balance) : null;
@@ -84,14 +86,24 @@ function VirtualPiggyCard() {
   return (
     <section aria-label={PIGGY_TEXTS.title} className={CARD_CLASS}>
       <FloatingLabel />
-      <PiggyBankArt size={72} />
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="truncate text-[15px] font-semibold">{KIND_TEXTS.virtualOn}</p>
-        <p className="truncate text-[13px] text-muted-foreground">{KIND_TEXTS.inPiggy}</p>
-        <p className="text-[26px] leading-8 font-extrabold tracking-tight break-words">
-          {hidden ? MASKED_AMOUNT : formatPen(balance)}
-        </p>
-        <div className="mt-1 flex flex-wrap gap-2">
+      <div className="min-w-0 flex-1 space-y-2">
+        {/* The body of the card opens the movements; the buttons below stay apart from it. */}
+        <button
+          type="button"
+          aria-label={KIND_TEXTS.seeMovements}
+          onClick={() => setShowMovements(true)}
+          className="-m-1 flex w-full min-w-0 items-center gap-3 rounded-2xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <PiggyBankArt size={72} />
+          <span className="block min-w-0 flex-1 space-y-0.5">
+            <span className="block truncate text-[15px] font-semibold">{KIND_TEXTS.virtualOn}</span>
+            <span className="block truncate text-[13px] text-muted-foreground">{KIND_TEXTS.inPiggy}</span>
+            <span className="block text-[26px] leading-8 font-extrabold tracking-tight break-words">
+              {hidden ? MASKED_AMOUNT : formatPen(balance)}
+            </span>
+          </span>
+        </button>
+        <div className="flex flex-wrap gap-2">
           <Button type="button" onClick={() => setMode("reserve")} className="fx-shine">
             {PIGGY_TEXTS.reserve}
           </Button>
@@ -107,6 +119,7 @@ function VirtualPiggyCard() {
         )}
       </div>
       {mode && <ReserveDialog open mode={mode} onClose={() => setMode(null)} />}
+      <PiggyMovementsDialog open={showMovements} onClose={() => setShowMovements(false)} />
     </section>
   );
 }

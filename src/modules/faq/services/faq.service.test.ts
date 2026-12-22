@@ -25,12 +25,16 @@ describe("faq service", () => {
     it("lists the published questions in their order, each with its pose", async () => {
       const items = await service.list();
 
-      expect(items).toHaveLength(24);
+      expect(items).toHaveLength(32);
       expect(items.map((i) => i.question)).toContain("¿Qué es una meta de ahorro y mueve mi dinero?");
       expect(items[0].question).toBe("¿Por dónde empiezo?");
-      expect(items.at(-1)?.question).toBe("¿Aparto mi ahorro en otra cuenta o de forma virtual?");
+      expect(items.map((i) => i.question)).toContain("¿Aparto mi ahorro en otra cuenta o de forma virtual?");
+      expect(items.at(-1)?.question).toBe("¿Qué pasa si elimino mi cuenta de Yupi!?");
+      // The available money now says what is set apart in the virtual piggy bank.
+      expect(items[1].answer).toMatch(/Alcancía virtual/);
+      expect(items[1].answer).toMatch(/Las metas no lo cambian/);
       // Reserved money is an account switched off, not a goal.
-      expect(items[1].answer).not.toMatch(/metas/i);
+      expect(items[1].answer).not.toMatch(/reservado en metas/i);
       expect(items.every((i) => i.answer.length > 0)).toBe(true);
       // Honest about who can see the data.
       expect(items[9].answer).toMatch(/administrador/);

@@ -247,17 +247,17 @@ describe("piggy service", () => {
       expect((await piggy.get(USER_A)).piggyKind).toBe("account");
     });
 
-    it("lists the latest 10 movements, newest first, and keeps each person apart", async () => {
+    it("lists the latest 15 movements, newest first, and keeps each person apart", async () => {
       await account(USER_A, "BCP", "bank", 1000000);
       await piggy.save(USER_A, VIRTUAL, NOW);
-      for (let i = 1; i <= 12; i++) await piggy.reserveVirtual(USER_A, { amountCents: i * 100 }, new Date(`2026-12-${String(i).padStart(2, "0")}T15:00:00Z`));
+      for (let i = 1; i <= 17; i++) await piggy.reserveVirtual(USER_A, { amountCents: i * 100 }, new Date(`2026-12-${String(i).padStart(2, "0")}T15:00:00Z`));
       await piggy.release(USER_A, { amountCents: 100 }, new Date("2026-12-20T15:00:00Z"));
 
       const items = await piggy.movements(USER_A);
 
-      expect(items).toHaveLength(10);
+      expect(items).toHaveLength(15);
       expect(items[0]).toMatchObject({ kind: "release", amountCents: 100, fromClosing: false });
-      expect(items[1]).toMatchObject({ kind: "reserve", amountCents: 1200 });
+      expect(items[1]).toMatchObject({ kind: "reserve", amountCents: 1700 });
       expect(await piggy.movements(USER_B)).toEqual([]);
       expect(await piggy.virtualBalance(USER_B)).toBe(0);
     });

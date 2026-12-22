@@ -25,7 +25,7 @@ import {
 const OFF: PiggySettings = { piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
 
 /** How many movements of the virtual piggy bank the page lists. */
-const MOVEMENTS_LIMIT = 10;
+const MOVEMENTS_LIMIT = 15;
 
 type Executor = Pick<Database, "select" | "insert">;
 

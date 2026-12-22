@@ -211,29 +211,13 @@ describe("PiggyPage", () => {
       );
     });
 
-    it("lists the latest movements when it is the virtual one", async () => {
+    it("does not list the movements here: they open from the card of the piggy bank", async () => {
       pg.getPiggySettingsAction.mockResolvedValue(ok({ ...off, piggyEnabled: true, piggyKind: "virtual" }));
-      pg.piggyMovementsAction.mockResolvedValue(
-        ok([
-          { id: "1", kind: "reserve", amountCents: 40000, date: "2026-12-05", note: null, fromClosing: true },
-          { id: "2", kind: "release", amountCents: 5000, date: "2026-12-06", note: null, fromClosing: false },
-        ]),
-      );
       renderPage();
 
-      const list = await screen.findByRole("region", { name: "Movimientos de la Alcancía" });
-      expect(await within(list).findByText("Reservado")).toBeInTheDocument();
-      expect(within(list).getByText("Liberado")).toBeInTheDocument();
-      expect(list).toHaveTextContent(/Cierre del período/);
-      expect(list).toHaveTextContent(/\+S\/\s400\.00/);
-    });
-
-    it("does not list movements with a real account piggy bank", async () => {
-      pg.getPiggySettingsAction.mockResolvedValue(ok(on));
-      renderPage();
-
-      await screen.findByRole("switch", { name: "Usar Alcancía" });
-      expect(screen.queryByRole("region", { name: "Movimientos de la Alcancía" })).not.toBeInTheDocument();
+      await screen.findByRole("radio", { name: /Reserva virtual/ });
+      expect(screen.queryByText("Movimientos de la Alcancía")).not.toBeInTheDocument();
+      expect(pg.piggyMovementsAction).not.toHaveBeenCalled();
     });
   });
 });

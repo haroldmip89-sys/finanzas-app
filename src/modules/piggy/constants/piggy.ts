@@ -31,6 +31,8 @@ export const KIND_TEXTS = {
   virtualOn: "Reserva virtual",
   release: "Liberar",
   movementsTitle: "Movimientos de la Alcancía",
+  movementsDescription: "Lo que apartaste y liberaste, lo más reciente primero (los últimos 15).",
+  seeMovements: "Ver los movimientos de la Alcancía",
   movementsEmpty: "Aún no apartaste dinero. Cuando reserves o liberes, lo verás aquí.",
   reserved: "Reservado",
   released: "Liberado",

@@ -19,7 +19,6 @@ import { KIND_TEXTS, PIGGY_TEXTS } from "../constants/piggy";
 import { usePiggyForm } from "../hooks/use-piggy-form";
 import { usePiggySettings } from "../hooks/use-piggy";
 import type { PiggyKind, PiggySettings } from "../schemas/piggy.schema";
-import { PiggyMovementsList } from "./piggy-movements-list";
 
 function SwitchRow({
   id,
@@ -175,10 +174,7 @@ export function PiggyPage() {
           <Skeleton className="h-20 rounded-2xl" />
         </div>
       ) : (
-        <>
-          <PiggyForm saved={piggy.settings} />
-          {piggy.settings.piggyEnabled && piggy.settings.piggyKind === "virtual" && <PiggyMovementsList />}
-        </>
+        <PiggyForm saved={piggy.settings} />
       )}
     </div>
   );
