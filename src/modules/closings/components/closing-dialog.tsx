@@ -61,7 +61,22 @@ function ClosingForm({ next, onClose }: { next: NextClosing; onClose: () => void
         <Row label={CLOSING_TEXTS.balance} value={signedPen(next.balanceCents)} strong />
       </dl>
 
-      {c.canReserve ? (
+      {c.canReserve && c.isVirtual ? (
+        <FormField
+          label={CLOSING_TEXTS.amountLabel}
+          htmlFor="closing-amount"
+          hint={`${CLOSING_TEXTS.amountHint} ${CLOSING_TEXTS.virtualHint}`}
+          error={c.errorText}
+        >
+          <MoneyInput
+            id="closing-amount"
+            className={LARGE_AMOUNT_INPUT_CLASS}
+            value={c.amount}
+            onValueChange={c.setAmount}
+            aria-invalid={Boolean(c.errorText)}
+          />
+        </FormField>
+      ) : c.canReserve ? (
         c.sources.length === 0 ? (
           <p className="rounded-2xl bg-muted p-4 text-sm text-muted-foreground">Necesitas otra cuenta con saldo para reservar.</p>
         ) : (

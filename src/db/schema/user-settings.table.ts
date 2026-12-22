@@ -25,6 +25,8 @@ export const userSettings = pgTable(
     // The piggy bank (spec 028a): a real account that holds the saving. Off by default.
     piggyEnabled: boolean("piggy_enabled").notNull().default(false),
     piggyAccountId: uuid("piggy_account_id"),
+    // How the saving is kept (spec 031): in a real account, or as a virtual reservation (no account).
+    piggyKind: text("piggy_kind").notNull().default("account"),
     // Keep the history of period closings (and show the bell). Off by default.
     closingEnabled: boolean("closing_enabled").notNull().default(false),
     // Day it was turned on: only the periods that end after it are offered for closing.
@@ -43,7 +45,14 @@ export const userSettings = pgTable(
       columns: [t.piggyAccountId, t.userId],
       foreignColumns: [accounts.id, accounts.userId],
     }).onDelete("restrict"),
-    check("user_settings_piggy_needs_account", sql`${t.piggyEnabled} = false or ${t.piggyAccountId} is not null`),
+    check("user_settings_piggy_kind_allowed", sql`${t.piggyKind} in ('account', 'virtual')`),
+    // An account piggy bank has its account; a virtual one has none.
+    check(
+      "user_settings_piggy_matches_kind",
+      sql`${t.piggyEnabled} = false
+        or (${t.piggyKind} = 'account' and ${t.piggyAccountId} is not null)
+        or (${t.piggyKind} = 'virtual' and ${t.piggyAccountId} is null)`,
+    ),
     check("user_settings_threshold_positive", sql`${t.mindfulThresholdCents} > 0`),
     check("user_settings_pause_allowed", sql`${t.mindfulPauseMinutes} in (10, 1440)`),
     check("user_settings_period_start_day_range", sql`${t.periodStartDay} between 1 and 28`),

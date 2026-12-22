@@ -32,6 +32,7 @@ describe("migrations", () => {
       "goal_contributions",
       "goals",
       "period_closings",
+      "piggy_movements",
       "transactions",
       "transfers",
       "user_settings",

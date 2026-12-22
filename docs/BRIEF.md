@@ -223,6 +223,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 24 | 028b | Metas de ahorro respaldadas por la Alcancía (asignaciones; migrar aportes y retiros de la spec 019) | P2 | Pendiente (después de la 028a) |
 | 25 | 029 | Color de las cuentas (migración 0012), selector de cuenta con botones (más usadas primero) en todos los formularios, categorías con botones al editar y texto de ayuda en Nueva cuenta | P1 | Hecha (migración 0012 sin aplicar; falta tu revisión con sesión) |
 | 26 | 030 | Glosario en Ajustes (tabla y migración, cerditos animados), total al filtrar movimientos junto al título de Filtros y campana siempre visible | P1 | Hecha (migración 0014 sin aplicar; falta tu revisión con sesión) |
+| 27 | 031 | Alcancía virtual: apartar un importe sin mover dinero entre cuentas (reservar y liberar), descuenta del disponible y funciona con el cierre del período | P1 | Hecha (migraciones 0015 y 0016 sin aplicar; falta tu revisión con sesión) |
 
 Cambios respecto al v0.2: se añade 006b, que el v0.2 pide (navegación) pero no numera; las tarjetas pasan a una **versión ligera** (007a-1: sin fechas, límite ni cuotas, porque el usuario no quiere registrar ese detalle) y las cuotas (007a-2) quedan pospuestas; la spec 009a (dinero disponible) se construye **antes** que el dashboard, porque este lo muestra primero; y la compra consciente recibe el id 010c, porque el v0.2 no le asigna uno.
 

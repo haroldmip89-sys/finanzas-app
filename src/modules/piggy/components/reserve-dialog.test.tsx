@@ -3,7 +3,16 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const pg = vi.hoisted(() => ({ getPiggySettingsAction: vi.fn(), savePiggySettingsAction: vi.fn(), reservePiggyAction: vi.fn() }));
+const pg = vi.hoisted(() => ({
+  getPiggySettingsAction: vi.fn(),
+  savePiggySettingsAction: vi.fn(),
+  reservePiggyAction: vi.fn(),
+  reserveVirtualAction: vi.fn(),
+  releaseVirtualAction: vi.fn(),
+  virtualBalanceAction: vi.fn(),
+  piggyMovementsAction: vi.fn(),
+  incomeAccountIdsAction: vi.fn(),
+}));
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("../actions/piggy.actions", () => pg);
@@ -20,8 +29,8 @@ const accounts = [
   { id: aid(2), name: "Ahorros", type: "bank", color: "green", archivedAt: null, balanceCents: 25000, includeInAvailable: false, initialBalanceCents: 0 },
   { id: aid(3), name: "Visa", type: "card", color: "red", archivedAt: null, balanceCents: -5000, includeInAvailable: true, initialBalanceCents: 0 },
 ];
-const off = { piggyEnabled: false, piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
-const on = { piggyEnabled: true, piggyAccountId: aid(2), closingEnabled: true, closingEnabledAt: "2026-10-01" };
+const off = { piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
+const on = { piggyEnabled: true, piggyKind: "account", piggyAccountId: aid(2), closingEnabled: true, closingEnabledAt: "2026-10-01" };
 
 function renderWith(node: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -153,5 +162,89 @@ describe("PiggyAccountCard", () => {
     expect(screen.queryByRole("menuitem", { name: /Archivar|Eliminar/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Editar" }));
     expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
+  describe("the virtual piggy bank", () => {
+    const virtual = { piggyEnabled: true, piggyKind: "virtual", piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
+    // BCP 100000 is available; Ahorros is out of it; Visa owes 5000: 95000 can be set apart.
+    beforeEach(() => {
+      pg.getPiggySettingsAction.mockResolvedValue(ok(virtual));
+      pg.virtualBalanceAction.mockResolvedValue(ok(30000));
+      pg.reserveVirtualAction.mockResolvedValue(ok({ id: "m1" }));
+      pg.releaseVirtualAction.mockResolvedValue(ok({ id: "m2" }));
+    });
+
+    it("reserves an amount with no account to choose, and says how much is available", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderWith(<ReserveDialog open mode="reserve" onClose={onClose} />);
+
+      expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+      expect(await screen.findByText(/Disponible: S\/\s650\.00/)).toBeInTheDocument();
+      await user.type(screen.getByLabelText(/Importe/), "200");
+      await user.click(screen.getByRole("button", { name: "Reservar" }));
+
+      await waitFor(() => expect(pg.reserveVirtualAction).toHaveBeenCalledWith({ amountCents: 20000 }));
+      expect(pg.reservePiggyAction).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it("does not let reserve more than the money available", async () => {
+      const user = userEvent.setup();
+      renderWith(<ReserveDialog open mode="reserve" onClose={vi.fn()} />);
+
+      await screen.findByText(/Disponible: S\/\s650\.00/);
+      await user.type(screen.getByLabelText(/Importe/), "650.01");
+
+      expect(screen.getByText("El importe supera tu dinero disponible.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Reservar" })).toBeDisabled();
+    });
+
+    it("releases an amount, never more than the piggy bank holds", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderWith(<ReserveDialog open mode="release" onClose={onClose} />);
+
+      expect(await screen.findByRole("heading", { name: "Liberar de la Alcancía" })).toBeInTheDocument();
+      expect(await screen.findByText(/En tu Alcancía: S\/\s300\.00/)).toBeInTheDocument();
+      await user.type(screen.getByLabelText(/Importe/), "300.01");
+      expect(screen.getByText("El importe supera lo que tienes en la Alcancía.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Liberar" })).toBeDisabled();
+
+      await user.clear(screen.getByLabelText(/Importe/));
+      await user.type(screen.getByLabelText(/Importe/), "100");
+      await user.click(screen.getByRole("button", { name: "Liberar" }));
+
+      await waitFor(() => expect(pg.releaseVirtualAction).toHaveBeenCalledWith({ amountCents: 10000 }));
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it("the card shows what is set apart, with Reservar and Liberar, and no menu of account", async () => {
+      const user = userEvent.setup();
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      const card = await screen.findByRole("region", { name: "Alcancía" });
+      expect(card).toHaveTextContent("Reserva virtual");
+      expect(await within(card).findByText(/S\/\s300\.00/)).toBeInTheDocument();
+      expect(within(card).queryByRole("button", { name: /Acciones de/ })).not.toBeInTheDocument();
+
+      await user.click(within(card).getByRole("button", { name: "Liberar" }));
+      expect(await screen.findByRole("heading", { name: "Liberar de la Alcancía" })).toBeInTheDocument();
+    });
+
+    it("cannot release when nothing is set apart", async () => {
+      pg.virtualBalanceAction.mockResolvedValue(ok(0));
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      const card = await screen.findByRole("region", { name: "Alcancía" });
+      expect(within(card).getByRole("button", { name: "Liberar" })).toBeDisabled();
+    });
+
+    it("warns, without blocking, when what is set apart is more than the money left in the accounts", async () => {
+      pg.virtualBalanceAction.mockResolvedValue(ok(500000));
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      expect(await screen.findByText(/Lo reservado supera tu dinero líquido/)).toBeInTheDocument();
+    });
   });
 });

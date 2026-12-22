@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { unwrapResult } from "@/lib/action-result";
-import { closingsKey } from "@/lib/query-keys";
+import { closingsKey, piggyKey } from "@/lib/query-keys";
 import { accountsKey } from "@/modules/accounts/hooks/use-accounts";
 import { transfersKey } from "@/modules/transfers/hooks/use-transfers";
 
@@ -53,6 +53,8 @@ function useRefreshAll() {
       client.invalidateQueries({ queryKey: closingsKey }),
       client.invalidateQueries({ queryKey: accountsKey }),
       client.invalidateQueries({ queryKey: transfersKey }),
+      // A virtual reservation changes the balance of the piggy bank and the money available.
+      client.invalidateQueries({ queryKey: piggyKey }),
     ]);
 }
 

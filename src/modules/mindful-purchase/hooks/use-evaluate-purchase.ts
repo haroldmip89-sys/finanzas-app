@@ -12,6 +12,7 @@ import { useSaveAvoided } from "@/modules/avoided-purchases/hooks/use-avoided-mu
 import { computeAvailableMoney } from "@/modules/available-money/available-money";
 import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
+import { useVirtualBalance } from "@/modules/piggy/hooks/use-piggy";
 import type { ExpensePrefill } from "@/modules/quick-add/hooks/use-quick-add";
 
 import {
@@ -33,6 +34,7 @@ type Options = {
 /** State and actions of the "Evaluar una compra" sheet. */
 export function useEvaluatePurchase({ onBuy, onClose }: Options) {
   const accounts = useAccounts(false);
+  const virtualReservedCents = useVirtualBalance();
   const budgets = useBudgets(currentMonthKey());
   const categories = useCategories(false);
   const settings = useMindfulSettings();
@@ -63,7 +65,7 @@ export function useEvaluatePurchase({ onBuy, onClose }: Options) {
           amountCents,
           categoryId: categoryId || null,
           categoryName,
-          availableCents: accounts.data ? computeAvailableMoney(accounts.data).availableCents : null,
+          availableCents: accounts.data ? computeAvailableMoney(accounts.data, new Date(), virtualReservedCents).availableCents : null,
           budgets: budgets.data ? budgets.data.items : null,
         });
 

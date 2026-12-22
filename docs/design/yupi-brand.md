@@ -28,6 +28,11 @@ Cada pregunta frecuente lleva la pose que dice su columna `pose` en la tabla `fa
 
 Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px a la derecha de los títulos de diálogo (el único tamaño pequeño que se anima, con `animated`; así el título no se mueve y la X de cerrar queda donde está). El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
 
+## Alcancía virtual
+
+- Dos tarjetas para elegir el modo en `/piggy` (borde dorado y fondo dorado suave en la elegida). La tarjeta dorada de Ahorros → Cuentas en modo virtual muestra "Reserva virtual", el saldo apartado y los botones Reservar (con brillo) y Liberar.
+- Cerditos: con dinero al reservar, feliz al liberar, preocupado (32 px) en la nota "Lo reservado supera tu dinero líquido", durmiendo en la lista vacía de movimientos.
+
 ## Glosario y acordeón con cerdito
 
 - `PigAccordion` (compartido): título con un cerdito animado de 32 px a la izquierda, una respuesta abierta a la vez. Lo usan Preguntas frecuentes (`cool` en la cabecera) y el Glosario (`thinking` en la cabecera); cada término lleva la pose de la tabla.

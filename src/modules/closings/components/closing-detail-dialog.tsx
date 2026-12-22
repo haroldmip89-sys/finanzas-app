@@ -48,12 +48,14 @@ export function ClosingDetailDialog({ closing, canUndo, onClose }: ClosingDetail
           { label: CLOSING_TEXTS.balance, value: signedPen(closing.balanceCents) },
           { label: CLOSING_TEXTS.reserve, value: formatPen(closing.reservedCents) },
           { label: CLOSING_TEXTS.unreserved, value: formatPen(closing.unreservedCents) },
-          ...(closing.reservedCents > 0
-            ? [
+          ...(closing.reservedCents > 0 && closing.reservedVirtual
+            ? [{ label: CLOSING_TEXTS.piggy, value: CLOSING_TEXTS.piggyVirtual }]
+            : closing.reservedCents > 0
+              ? [
                 { label: CLOSING_TEXTS.from, value: nameOf(closing.sourceAccountId) },
                 { label: CLOSING_TEXTS.piggy, value: nameOf(closing.piggyAccountId) },
               ]
-            : []),
+              : []),
         ]}
         actions={
           canUndo && !reverted ? (

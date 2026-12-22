@@ -175,3 +175,4 @@ El modo no es un campo: sale de dos interruptores independientes. Así se puede 
 - Cuentas lleva un cerdito feliz en la cabecera.
 - La cuenta Alcancía tiene su propia tarjeta dorada en Ahorros → Cuentas (degradado dorado, borde dorado animado, etiqueta "Alcancía" flotando sobre el borde, nombre, tipo, saldo y Reservar) y ya no se repite entre las cuentas normales. Menú: solo Editar y Calibrar saldo.
 - La palabra "Estimado" salió de la tarjeta de dinero disponible: queda solo el icono de información con su globo.
+- Aviso en Ajustes → Alcancía: si la cuenta elegida recibió ingresos en los últimos 90 días (sin contar ajustes de saldo), sale una nota con el cerdito preocupado: "La Alcancía funciona mejor con una cuenta aparte". Solo avisa, no bloquea. Servicio `incomeAccountIds`.

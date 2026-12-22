@@ -17,7 +17,44 @@ export const PIGGY_TEXTS = {
   balanceLabel: "Saldo de la Alcancía",
   reserve: "Reservar",
   badge: "Alcancía",
+  receivesIncome:
+    "Esta cuenta recibe ingresos (por ejemplo tu sueldo). La Alcancía funciona mejor con una cuenta aparte: queda fuera del dinero disponible, así que esos ingresos no se contarían.",
   lockedInclude: "Esta cuenta es tu Alcancía: queda fuera del dinero disponible.",
+} as const;
+
+export const KIND_TEXTS = {
+  label: "Cómo apartas tu ahorro",
+  accountTitle: "Cuenta aparte",
+  accountHint: "El dinero vive en otra cuenta tuya. Reservar es una transferencia real a esa cuenta.",
+  virtualTitle: "Reserva virtual",
+  virtualHint: "El dinero sigue en tus cuentas. Reservar solo lo aparta: baja tu dinero disponible, sin mover nada.",
+  virtualOn: "Reserva virtual",
+  release: "Liberar",
+  movementsTitle: "Movimientos de la Alcancía",
+  movementsEmpty: "Aún no apartaste dinero. Cuando reserves o liberes, lo verás aquí.",
+  reserved: "Reservado",
+  released: "Liberado",
+  fromClosing: "Cierre del período",
+  inPiggy: "En tu Alcancía",
+  overLiquid: "Lo reservado supera tu dinero líquido: revisa tus cuentas.",
+} as const;
+
+export const VIRTUAL_MOVE_TEXTS = {
+  reserveTitle: "Reservar en la Alcancía",
+  reserveDescription: "Aparta un importe sin mover dinero entre cuentas. Baja tu dinero disponible.",
+  releaseTitle: "Liberar de la Alcancía",
+  releaseDescription: "Devuelve dinero de tu Alcancía a tu dinero disponible. No mueve dinero entre cuentas.",
+  amountLabel: "Importe (S/)",
+  availableLabel: "Disponible",
+  inPiggyLabel: "En tu Alcancía",
+  reserveConfirm: "Reservar",
+  reserving: "Reservando...",
+  releaseConfirm: "Liberar",
+  releasing: "Liberando...",
+  reserveSuccess: "Reservado en tu Alcancía",
+  releaseSuccess: "Liberado de tu Alcancía",
+  tooMuchAvailable: "El importe supera tu dinero disponible.",
+  tooMuchPiggy: "El importe supera lo que tienes en la Alcancía.",
 } as const;
 
 export const RESERVE_TEXTS = {
@@ -30,6 +67,7 @@ export const RESERVE_TEXTS = {
   noSources: "Necesitas otra cuenta con saldo para reservar.",
   success: "Reservado en tu Alcancía",
   note: "Reserva a la Alcancía",
+  releaseNote: "Liberado de la Alcancía",
 } as const;
 
 export const PIGGY_MESSAGES = {
@@ -38,6 +76,11 @@ export const PIGGY_MESSAGES = {
   accountInvalid: "Esa cuenta no sirve como Alcancía: elige una cuenta activa que no sea una tarjeta de crédito.",
   sourceInvalid: "Elige otra cuenta de origen: activa, que no sea una tarjeta de crédito ni la Alcancía.",
   notEnoughBalance: "La cuenta de origen no tiene saldo suficiente para reservar ese importe.",
+  notVirtual: "Activa la Alcancía virtual para reservar o liberar sin mover dinero.",
+  notEnoughAvailable: "El importe supera tu dinero disponible.",
+  notEnoughInPiggy: "El importe supera lo que tienes en la Alcancía.",
+  /** Changing the way of saving, or turning the piggy bank off, with money still set apart. */
+  releaseFirst: (formatted: string) => `Libera primero tu Alcancía (${formatted}) antes de cambiar o apagarla.`,
   cannotArchive: "No se puede archivar la cuenta Alcancía mientras esté activa.",
   cannotDelete: "No se puede eliminar la cuenta Alcancía mientras esté activa.",
 } as const;

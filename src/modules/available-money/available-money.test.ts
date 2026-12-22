@@ -132,4 +132,32 @@ describe("computeAvailableMoney", () => {
     expect(result.periodEnd).toBe("2026-11-30");
     expect(result.daysLeft).toBe(1);
   });
+
+  describe("with the virtual piggy bank (spec 031)", () => {
+    it("takes what is set apart off the available money, without touching the balances", () => {
+      const result = computeAvailableMoney([account({ balanceCents: 100000 })], NOW, 30000);
+
+      expect(result).toMatchObject({ liquidCents: 100000, reservedCents: 0, virtualReservedCents: 30000, availableCents: 70000 });
+    });
+
+    it("works together with the reserved accounts and the debt of the cards", () => {
+      const result = computeAvailableMoney(
+        [account({ balanceCents: 100000 }), account({ balanceCents: 20000, includeInAvailable: false }), account({ type: "card", balanceCents: -10000 })],
+        NOW,
+        15000,
+      );
+
+      expect(result.availableCents).toBe(120000 - 20000 - 15000 - 10000);
+    });
+
+    it("can leave the available money negative when more is set apart than there is", () => {
+      expect(computeAvailableMoney([account({ balanceCents: 10000 })], NOW, 25000).availableCents).toBe(-15000);
+    });
+
+    it("is the same as before when nothing is set apart", () => {
+      const result = computeAvailableMoney([account({ balanceCents: 50000 })], NOW);
+
+      expect(result).toMatchObject({ virtualReservedCents: 0, availableCents: 50000 });
+    });
+  });
 });

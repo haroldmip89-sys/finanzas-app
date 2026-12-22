@@ -6,6 +6,7 @@ import { useBalanceVisibility } from "@/hooks/use-balance-visibility";
 import { currentMonthKey } from "@/lib/dates";
 import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useBudgets } from "@/modules/budgets/hooks/use-budgets";
+import { useVirtualBalance } from "@/modules/piggy/hooks/use-piggy";
 
 import { computeAvailableMoney } from "../available-money";
 import { computeBudgetAllocation } from "../budget-allocation";
@@ -16,6 +17,7 @@ export function AvailableMoneyCard() {
   const accounts = useAccounts(false);
   const budgets = useBudgets(currentMonthKey());
   const { hidden, toggle } = useBalanceVisibility();
+  const virtualReservedCents = useVirtualBalance();
 
   if (accounts.isPending) {
     return (
@@ -36,7 +38,7 @@ export function AvailableMoneyCard() {
     );
   }
 
-  const money = computeAvailableMoney(accounts.data);
+  const money = computeAvailableMoney(accounts.data, new Date(), virtualReservedCents);
   // Until the budgets are known there is no per-day or "unassigned" figure:
   // showing one without them could invite spending money that is earmarked.
   const allocation = budgets.data

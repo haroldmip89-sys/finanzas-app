@@ -9,6 +9,8 @@ export const CLOSING_MESSAGES = {
   nothingToClose: "No hay períodos por cerrar.",
   oldestFirst: "Cierra primero el período más antiguo.",
   reserveTooBig: "El importe a reservar no puede superar el balance positivo del período.",
+  notEnoughAvailable: "El importe supera tu dinero disponible.",
+  sourceRequired: "Elige la cuenta de origen.",
   reserveNeedsPiggy: "Activa la Alcancía para reservar dinero.",
   sourceInvalid: "Elige otra cuenta de origen: activa, que no sea una tarjeta de crédito ni la Alcancía.",
   notEnoughBalance: "La cuenta de origen no tiene saldo suficiente para reservar ese importe.",
@@ -20,6 +22,9 @@ export const CLOSING_MESSAGES = {
 export const CLOSING_TRANSFER_NOTE = "Reserva del cierre del período";
 
 export const CLOSING_TEXTS = {
+  tooMuchAvailable: "El importe supera tu dinero disponible.",
+  virtualHint: "Con la Alcancía virtual el dinero no se mueve: solo baja tu dinero disponible.",
+  piggyVirtual: "Alcancía virtual",
   cardTitle: "Cierra tu período",
   cardMore: (count: number) => (count === 1 ? "Hay 1 período más por cerrar." : `Hay ${count} períodos más por cerrar.`),
   cardButton: "Revisar y cerrar",

@@ -7,6 +7,7 @@ import { errorMessage } from "@/lib/action-result";
 import { celebrate } from "@/lib/confetti";
 import { penToCents } from "@/lib/money";
 import { useAccountsByUse } from "@/modules/accounts/hooks/use-accounts-by-use";
+import { useAvailableCents } from "@/modules/available-money/hooks/use-available-cents";
 import { usePiggySettings } from "@/modules/piggy/hooks/use-piggy";
 
 import { CLOSING_TEXTS } from "../constants/closings";
@@ -18,12 +19,15 @@ export function useClosingForm({ next, onSuccess }: { next: NextClosing; onSucce
   const accounts = useAccountsByUse();
   const { settings } = usePiggySettings();
   const close = useClosePeriod();
+  const availableCents = useAvailableCents();
   const [sourceId, setSourceId] = useState("");
   const [amount, setAmount] = useState("");
   const [submitError, setSubmitError] = useState<string>();
 
   const positiveCents = Math.max(next.balanceCents, 0);
   const canReserve = settings.piggyEnabled && positiveCents > 0;
+  // With the virtual piggy bank no account is chosen: the money stays where it is.
+  const isVirtual = settings.piggyEnabled && settings.piggyKind === "virtual";
   // Any active account that is not a card and is not the piggy bank, the most used first.
   const sources = (accounts.data ?? []).filter((a) => a.type !== "card" && a.id !== settings.piggyAccountId);
   const chosen = sources.find((a) => a.id === sourceId) ?? sources[0];
@@ -35,9 +39,11 @@ export function useClosingForm({ next, onSuccess }: { next: NextClosing; onSucce
       ? "Ingresa un monto válido, ej. 100.00"
       : reservedCents > positiveCents
         ? CLOSING_TEXTS.tooMuchBalance
-        : chosen && reservedCents > chosen.balanceCents
-          ? CLOSING_TEXTS.tooMuchSource
-          : undefined;
+        : isVirtual && availableCents !== null && reservedCents > Math.max(availableCents, 0)
+          ? CLOSING_TEXTS.tooMuchAvailable
+          : !isVirtual && chosen && reservedCents > chosen.balanceCents
+            ? CLOSING_TEXTS.tooMuchSource
+            : undefined;
 
   async function submit() {
     setSubmitError(undefined);
@@ -45,7 +51,7 @@ export function useClosingForm({ next, onSuccess }: { next: NextClosing; onSucce
       await close.mutateAsync({
         from: next.from,
         reservedCents,
-        sourceAccountId: reservedCents > 0 ? (chosen?.id ?? null) : null,
+        sourceAccountId: reservedCents > 0 && !isVirtual ? (chosen?.id ?? null) : null,
       });
       toast.success(CLOSING_TEXTS.closed);
       if (reservedCents > 0) void celebrate();
@@ -59,6 +65,8 @@ export function useClosingForm({ next, onSuccess }: { next: NextClosing; onSucce
     positive: next.balanceCents > 0,
     canReserve,
     hasPiggy: settings.piggyEnabled,
+    isVirtual,
+    availableCents,
     sources: sources.map((a) => ({ id: a.id, name: a.name, color: a.color })),
     chosenId: chosen?.id ?? "",
     chosenBalanceCents: chosen?.balanceCents ?? 0,
@@ -69,7 +77,7 @@ export function useClosingForm({ next, onSuccess }: { next: NextClosing; onSucce
     // Only a positive balance can leave something without reserving.
     unreservedCents: positiveCents - reservedCents,
     errorText,
-    canSubmit: errorText === undefined && !close.isPending && (reservedCents === 0 || Boolean(chosen)),
+    canSubmit: errorText === undefined && !close.isPending && (reservedCents === 0 || isVirtual || Boolean(chosen)),
     isPending: close.isPending,
     submit,
     submitError,

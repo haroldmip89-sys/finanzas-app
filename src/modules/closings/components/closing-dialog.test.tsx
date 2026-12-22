@@ -7,7 +7,7 @@ const cl = vi.hoisted(() => ({
   pendingClosingsAction: vi.fn(),
   closePeriodAction: vi.fn(),
 }));
-const pg = vi.hoisted(() => ({ getPiggySettingsAction: vi.fn() }));
+const pg = vi.hoisted(() => ({ getPiggySettingsAction: vi.fn(), virtualBalanceAction: vi.fn() }));
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
 const confetti = vi.hoisted(() => ({ celebrate: vi.fn() }));
 vi.mock("../actions/closings.actions", () => cl);
@@ -22,7 +22,7 @@ import { PendingClosingCard } from "./pending-closing-card";
 const ok = <T,>(data: T) => ({ ok: true as const, data });
 const aid = (n: number) => `11111111-1111-4111-8111-11111111111${n}`;
 const accounts = [
-  { id: aid(1), name: "BCP", type: "bank", color: "blue", archivedAt: null, balanceCents: 100000 },
+  { id: aid(1), name: "BCP", type: "bank", color: "blue", archivedAt: null, balanceCents: 100000, includeInAvailable: true },
   { id: aid(2), name: "Ahorros", type: "bank", color: "green", archivedAt: null, balanceCents: 25000 },
   { id: aid(3), name: "Visa", type: "card", color: "red", archivedAt: null, balanceCents: -5000 },
 ];
@@ -49,6 +49,7 @@ const closingItem = (overrides: Record<string, unknown> = {}) => ({
 
 const settings = (overrides: Record<string, unknown> = {}) => ({
   piggyEnabled: true,
+  piggyKind: "account",
   piggyAccountId: aid(2),
   closingEnabled: true,
   closingEnabledAt: "2026-10-01",
@@ -68,6 +69,7 @@ describe("ClosingDialog", () => {
     pg.getPiggySettingsAction.mockResolvedValue(ok(settings()));
     acc.listAccountsAction.mockResolvedValue(ok(accounts));
     acc.accountUsageAction.mockResolvedValue(ok([]));
+    pg.virtualBalanceAction.mockResolvedValue(ok(0));
     cl.pendingClosingsAction.mockResolvedValue(pending(60000));
     cl.closePeriodAction.mockResolvedValue(ok(closingItem()));
   });
@@ -203,5 +205,45 @@ describe("PendingClosingCard", () => {
     await waitFor(() => expect(pg.getPiggySettingsAction).toHaveBeenCalled());
     expect(cl.pendingClosingsAction).not.toHaveBeenCalled();
     expect(screen.queryByRole("region", { name: "Cierra tu período" })).not.toBeInTheDocument();
+  });
+});
+
+describe("ClosingDialog with the virtual piggy bank", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    pg.getPiggySettingsAction.mockResolvedValue(ok(settings({ piggyKind: "virtual", piggyAccountId: null })));
+    pg.virtualBalanceAction.mockResolvedValue(ok(0));
+    acc.listAccountsAction.mockResolvedValue(ok(accounts));
+    acc.accountUsageAction.mockResolvedValue(ok([]));
+    cl.pendingClosingsAction.mockResolvedValue(pending(60000));
+    cl.closePeriodAction.mockResolvedValue(ok(closingItem({ reservedVirtual: true, sourceAccountId: null, piggyAccountId: null, transferId: null })));
+  });
+
+  it("asks only for the amount: no account to choose, and sends no account", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWith(<ClosingDialog open onClose={onClose} />);
+
+    await user.type(await screen.findByLabelText(/Importe a reservar/), "400");
+    expect(screen.queryByRole("radiogroup", { name: "Reservar desde" })).not.toBeInTheDocument();
+    expect(screen.getByText(/el dinero no se mueve/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cerrar período" }));
+
+    await waitFor(() =>
+      expect(cl.closePeriodAction).toHaveBeenCalledWith({ from: "2026-11-01", reservedCents: 40000, sourceAccountId: null }),
+    );
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("does not let reserve more than the money available", async () => {
+    const user = userEvent.setup();
+    // 95000 is available; the balance of the period is 100000.
+    cl.pendingClosingsAction.mockResolvedValue(pending(100000));
+    renderWith(<ClosingDialog open onClose={vi.fn()} />);
+
+    await user.type(await screen.findByLabelText(/Importe a reservar/), "960");
+
+    expect(await screen.findByText("El importe supera tu dinero disponible.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cerrar período" })).toBeDisabled();
   });
 });

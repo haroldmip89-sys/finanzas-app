@@ -72,6 +72,10 @@ Dos interruptores independientes en Ajustes → Alcancía:
 
 La cuenta Alcancía queda fuera del dinero disponible. **Disponible sin reservar** no se guarda: es el balance positivo menos lo reservado.
 
+## Alcancía virtual (spec 031)
+
+La Alcancía puede ser una **cuenta aparte** o una **reserva virtual**. En la virtual, **Reservar** y **Liberar** no mueven dinero entre cuentas: anotan un importe apartado, que se calcula sumando sus movimientos (reservado − liberado) y se descuenta del dinero disponible. El cierre del período puede reservar en cualquiera de los dos modos. Para cambiar de modo o apagar la Alcancía hay que liberar antes lo apartado.
+
 ## 2. Cómo se relacionan los conceptos
 
 - **Saldo de cuentas** describe dónde está el dinero (o la deuda).

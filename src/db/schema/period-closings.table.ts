@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   date,
   foreignKey,
@@ -9,6 +10,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -41,6 +43,8 @@ export const periodClosings = pgTable(
     piggyAccountId: uuid("piggy_account_id"),
     // The real transfer that set the money apart (null when nothing was reserved or it was undone).
     transferId: uuid("transfer_id"),
+    // The reservation went to the virtual piggy bank (spec 031): no transfer and no accounts.
+    reservedVirtual: boolean("reserved_virtual").notNull().default(false),
     seenAt: timestamp("seen_at", { withTimezone: true }),
     // When the notice was taken off the bell; the closing itself stays in the history.
     notificationDismissedAt: timestamp("notification_dismissed_at", { withTimezone: true }),
@@ -73,11 +77,15 @@ export const periodClosings = pgTable(
     // A reservation has its transfer (until it is undone) and both accounts.
     check(
       "period_closings_transfer_matches",
-      sql`(${t.reservedCents} > 0) = (${t.transferId} is not null) or ${t.revertedAt} is not null`,
+      sql`(${t.reservedCents} > 0 and not ${t.reservedVirtual}) = (${t.transferId} is not null) or ${t.revertedAt} is not null`,
     ),
     check(
       "period_closings_accounts_when_reserved",
-      sql`${t.reservedCents} = 0 or (${t.sourceAccountId} is not null and ${t.piggyAccountId} is not null)`,
+      sql`${t.reservedCents} = 0 or ${t.reservedVirtual} or (${t.sourceAccountId} is not null and ${t.piggyAccountId} is not null)`,
     ),
+    // A virtual reservation never has a transfer.
+    check("period_closings_virtual_no_transfer", sql`not ${t.reservedVirtual} or ${t.transferId} is null`),
+    // Lets the movements of the virtual piggy bank point at their closing with a composite key.
+    unique("period_closings_id_user_unique").on(t.id, t.userId),
   ],
 );

@@ -13,6 +13,7 @@ import {
   goalContributions,
   goals,
   periodClosings,
+  piggyMovements,
   transactions,
   transfers,
   userSettings,
@@ -58,6 +59,7 @@ async function seed(t: TestDb, userId: string) {
     expenseCents: 60000,
     balanceCents: 40000,
   });
+  await t.db.insert(piggyMovements).values({ userId, kind: "reserve", amountCents: 5000, date: "2026-12-01" });
 }
 
 async function rowsOf(t: TestDb, userId: string) {
@@ -90,7 +92,7 @@ describe("account deletion service", () => {
     vi.clearAllMocks();
     deleteIdentity.mockResolvedValue(undefined);
     await t.client.exec(
-      "TRUNCATE period_closings, transactions, transfers, budgets, avoided_purchases, goal_contributions, entry_batches, goals, accounts, categories, user_settings RESTART IDENTITY CASCADE",
+      "TRUNCATE piggy_movements, period_closings, transactions, transfers, budgets, avoided_purchases, goal_contributions, entry_batches, goals, accounts, categories, user_settings RESTART IDENTITY CASCADE",
     );
   });
 

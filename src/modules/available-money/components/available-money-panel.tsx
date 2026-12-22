@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 import type { AvailableMoney } from "../available-money";
 import type { BudgetAllocation } from "../budget-allocation";
-import { BUDGET_LINE_LABEL, UNASSIGNED_LINE_LABEL } from "../constants/budget-line";
+import { BUDGET_LINE_LABEL, PIGGY_LINE_LABEL, UNASSIGNED_LINE_LABEL } from "../constants/budget-line";
 import { ESTIMATE_LABEL, ESTIMATE_NOTE } from "../constants/estimate-note";
 import { MONEY_MASCOT_SIZE } from "../constants/money-mascot";
 
@@ -107,6 +107,9 @@ export function AvailableMoneyPanel({ money, allocation, hidden, onToggleHidden 
           <Row label="Saldo en cuentas" value={show(formatPen(money.liquidCents))} />
           {money.reservedCents > 0 && (
             <Row label="Reservado" value={show(`−${formatPen(money.reservedCents)}`)} />
+          )}
+          {money.virtualReservedCents > 0 && (
+            <Row label={PIGGY_LINE_LABEL} value={show(`−${formatPen(money.virtualReservedCents)}`)} />
           )}
           {money.cardDebtCents > 0 && (
             <Row label="Deuda de tarjetas" value={show(`−${formatPen(money.cardDebtCents)}`)} />

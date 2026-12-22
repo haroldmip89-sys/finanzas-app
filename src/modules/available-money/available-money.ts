@@ -15,9 +15,11 @@ export type AvailableMoney = {
   liquidCents: number;
   /** Balances of liquid accounts set aside ("incluir en dinero disponible" off). */
   reservedCents: number;
+  /** Set apart in the virtual piggy bank: it stays in the accounts but is not available (spec 031). */
+  virtualReservedCents: number;
   /** Total owed on cards. */
   cardDebtCents: number;
-  /** liquid - reserved - card debt. May be negative. */
+  /** liquid - reserved - virtual piggy bank - card debt. May be negative. */
   availableCents: number;
   /** Last day of the planning period (end of the current month, Lima). */
   periodEnd: string;
@@ -35,6 +37,7 @@ export type AvailableMoney = {
 export function computeAvailableMoney(
   accounts: AvailableAccount[],
   now: Date = new Date(),
+  virtualReservedCents = 0,
 ): AvailableMoney {
   const active = accounts.filter((a) => a.archivedAt === null);
   const liquid = active.filter((a) => isLiquidAccount(a.type));
@@ -44,7 +47,7 @@ export function computeAvailableMoney(
     .filter((a) => !a.includeInAvailable)
     .reduce((sum, a) => sum + a.balanceCents, 0);
   const cardDebtCents = sumCardDebt(accounts);
-  const availableCents = liquidCents - reservedCents - cardDebtCents;
+  const availableCents = liquidCents - reservedCents - virtualReservedCents - cardDebtCents;
 
   const periodEnd = currentMonthRange(now).to;
   const daysLeft = Number(periodEnd.slice(8)) - Number(todayInLima(now).slice(8)) + 1;
@@ -52,6 +55,7 @@ export function computeAvailableMoney(
   return {
     liquidCents,
     reservedCents,
+    virtualReservedCents,
     cardDebtCents,
     availableCents,
     periodEnd,

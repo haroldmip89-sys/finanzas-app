@@ -3,7 +3,14 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const pg = vi.hoisted(() => ({ getPiggySettingsAction: vi.fn(), savePiggySettingsAction: vi.fn(), reservePiggyAction: vi.fn() }));
+const pg = vi.hoisted(() => ({
+  getPiggySettingsAction: vi.fn(),
+  savePiggySettingsAction: vi.fn(),
+  reservePiggyAction: vi.fn(),
+  incomeAccountIdsAction: vi.fn(),
+  piggyMovementsAction: vi.fn(),
+  virtualBalanceAction: vi.fn(),
+}));
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("../actions/piggy.actions", () => pg);
@@ -19,8 +26,8 @@ const accounts = [
   { id: aid(2), name: "Ahorros", type: "bank", color: "green", archivedAt: null, balanceCents: 25000, includeInAvailable: false, initialBalanceCents: 0 },
   { id: aid(3), name: "Visa", type: "card", color: "red", archivedAt: null, balanceCents: -5000, includeInAvailable: true, initialBalanceCents: 0 },
 ];
-const off = { piggyEnabled: false, piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
-const on = { piggyEnabled: true, piggyAccountId: aid(2), closingEnabled: true, closingEnabledAt: "2026-10-01" };
+const off = { piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
+const on = { piggyEnabled: true, piggyKind: "account", piggyAccountId: aid(2), closingEnabled: true, closingEnabledAt: "2026-10-01" };
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -36,6 +43,9 @@ describe("PiggyPage", () => {
     vi.clearAllMocks();
     pg.getPiggySettingsAction.mockResolvedValue(ok(off));
     pg.savePiggySettingsAction.mockImplementation(async (input: unknown) => ok({ ...(input as object), closingEnabledAt: null }));
+    pg.incomeAccountIdsAction.mockResolvedValue(ok([]));
+    pg.piggyMovementsAction.mockResolvedValue(ok([]));
+    pg.virtualBalanceAction.mockResolvedValue(ok(0));
     acc.listAccountsAction.mockResolvedValue(ok(accounts));
     acc.accountUsageAction.mockResolvedValue(ok([{ accountId: aid(1), uses: 4 }]));
   });
@@ -73,7 +83,7 @@ describe("PiggyPage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
-      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: true, piggyAccountId: aid(2), closingEnabled: true }),
+      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: true, piggyKind: "account", piggyAccountId: aid(2), closingEnabled: true }),
     );
     expect(toastMock.success).toHaveBeenCalledWith("Alcancía guardada");
   });
@@ -86,7 +96,7 @@ describe("PiggyPage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
-      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: false, piggyAccountId: null, closingEnabled: true }),
+      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: true }),
     );
   });
 
@@ -104,7 +114,7 @@ describe("PiggyPage", () => {
     expect(pg.savePiggySettingsAction).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Cambiar cuenta" }));
     await waitFor(() =>
-      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: true, piggyAccountId: aid(1), closingEnabled: true }),
+      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: true, piggyKind: "account", piggyAccountId: aid(1), closingEnabled: true }),
     );
   });
 
@@ -117,7 +127,7 @@ describe("PiggyPage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
-      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: false, piggyAccountId: null, closingEnabled: true }),
+      expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({ piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: true }),
     );
   });
 
@@ -152,5 +162,78 @@ describe("PiggyPage", () => {
     await user.click(await screen.findByRole("button", { name: "Reintentar" }));
 
     expect(await screen.findByRole("switch", { name: "Usar Alcancía" })).toBeInTheDocument();
+  });
+
+  it("warns when the chosen account already receives income, and not otherwise", async () => {
+    pg.getPiggySettingsAction.mockResolvedValue(ok({ ...off, piggyEnabled: true, piggyAccountId: aid(1) }));
+    pg.incomeAccountIdsAction.mockResolvedValue(ok([aid(1)]));
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText(/Esta cuenta recibe ingresos/)).toBeInTheDocument();
+
+    // Another account that does not receive income: the warning goes away.
+    await user.click(within(screen.getByRole("radiogroup", { name: "Cuenta Alcancía" })).getByRole("radio", { name: /Ahorros/ }));
+    expect(screen.queryByText(/Esta cuenta recibe ingresos/)).not.toBeInTheDocument();
+  });
+
+  describe("the virtual piggy bank", () => {
+    it("offers the two ways of keeping the saving, and the virtual one asks for no account", async () => {
+      pg.getPiggySettingsAction.mockResolvedValue(ok({ ...off, piggyEnabled: true, piggyKind: "account", piggyAccountId: aid(2) }));
+      const user = userEvent.setup();
+      renderPage();
+
+      const group = await screen.findByRole("radiogroup", { name: "Cómo apartas tu ahorro" });
+      expect(within(group).getByRole("radio", { name: /Cuenta aparte/ })).toHaveAttribute("aria-checked", "true");
+      expect(within(group).getByRole("radio", { name: /Reserva virtual/ })).toHaveAttribute("aria-checked", "false");
+
+      await user.click(within(group).getByRole("radio", { name: /Reserva virtual/ }));
+
+      expect(screen.queryByRole("radiogroup", { name: "Cuenta Alcancía" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    });
+
+    it("saves the virtual mode without an account", async () => {
+      pg.getPiggySettingsAction.mockResolvedValue(ok(on));
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("radio", { name: /Reserva virtual/ }));
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() =>
+        expect(pg.savePiggySettingsAction).toHaveBeenCalledWith({
+          piggyEnabled: true,
+          piggyKind: "virtual",
+          piggyAccountId: null,
+          closingEnabled: true,
+        }),
+      );
+    });
+
+    it("lists the latest movements when it is the virtual one", async () => {
+      pg.getPiggySettingsAction.mockResolvedValue(ok({ ...off, piggyEnabled: true, piggyKind: "virtual" }));
+      pg.piggyMovementsAction.mockResolvedValue(
+        ok([
+          { id: "1", kind: "reserve", amountCents: 40000, date: "2026-12-05", note: null, fromClosing: true },
+          { id: "2", kind: "release", amountCents: 5000, date: "2026-12-06", note: null, fromClosing: false },
+        ]),
+      );
+      renderPage();
+
+      const list = await screen.findByRole("region", { name: "Movimientos de la Alcancía" });
+      expect(await within(list).findByText("Reservado")).toBeInTheDocument();
+      expect(within(list).getByText("Liberado")).toBeInTheDocument();
+      expect(list).toHaveTextContent(/Cierre del período/);
+      expect(list).toHaveTextContent(/\+S\/\s400\.00/);
+    });
+
+    it("does not list movements with a real account piggy bank", async () => {
+      pg.getPiggySettingsAction.mockResolvedValue(ok(on));
+      renderPage();
+
+      await screen.findByRole("switch", { name: "Usar Alcancía" });
+      expect(screen.queryByRole("region", { name: "Movimientos de la Alcancía" })).not.toBeInTheDocument();
+    });
   });
 });

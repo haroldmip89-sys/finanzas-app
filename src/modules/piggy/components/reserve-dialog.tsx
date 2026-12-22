@@ -18,6 +18,7 @@ import { formatPen } from "@/lib/money";
 
 import { RESERVE_TEXTS } from "../constants/piggy";
 import { useReserveForm } from "../hooks/use-reserve-form";
+import { VirtualMoveForm } from "./virtual-move-form";
 
 function ReserveForm({ onClose }: { onClose: () => void }) {
   const r = useReserveForm({ onSuccess: onClose });
@@ -78,15 +79,18 @@ function ReserveForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-type ReserveDialogProps = { open: boolean; onClose: () => void };
+/** "account": a real transfer to the account piggy bank. "reserve" / "release": the virtual piggy bank (spec 031). */
+export type ReserveDialogMode = "account" | "reserve" | "release";
 
-/** "Reservar": a real transfer from an account to the piggy bank. */
-export function ReserveDialog({ open, onClose }: ReserveDialogProps) {
+type ReserveDialogProps = { open: boolean; onClose: () => void; mode?: ReserveDialogMode };
+
+/** "Reservar" and "Liberar": a real transfer to the piggy bank account, or an amount set apart virtually. */
+export function ReserveDialog({ open, onClose, mode = "account" }: ReserveDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         {/* Mounted only while open, so it always starts empty. */}
-        <ReserveForm onClose={onClose} />
+        {mode === "account" ? <ReserveForm onClose={onClose} /> : <VirtualMoveForm kind={mode} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );

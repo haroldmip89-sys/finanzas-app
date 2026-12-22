@@ -1,6 +1,7 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { accounts, categories, periodClosings, transactions, transfers, userSettings } from "@/db/schema";
+import { accounts, categories, periodClosings, piggyMovements, transactions, transfers, userSettings } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
 import type { Database } from "@/db/types";
 import { AppError } from "@/lib/errors";
@@ -48,7 +49,7 @@ describe("closings service", () => {
 
   beforeEach(async () => {
     await t.client.exec(
-      "TRUNCATE period_closings, transactions, transfers, user_settings, categories, accounts RESTART IDENTITY CASCADE",
+      "TRUNCATE piggy_movements, period_closings, transactions, transfers, user_settings, categories, accounts RESTART IDENTITY CASCADE",
     );
   });
 
@@ -64,10 +65,12 @@ describe("closings service", () => {
   const move = (userId: string, accountId: string, categoryId: string, type: "income" | "expense", amountCents: number, date: string) =>
     t.db.insert(transactions).values({ userId, accountId, categoryId, type, amountCents, date });
 
-  async function enable(userId = USER_A, options: { piggy?: string; startDay?: number } = {}) {
+  async function enable(userId = USER_A, options: { piggy?: string; virtual?: boolean; startDay?: number } = {}) {
     await piggy.save(
       userId,
-      { piggyEnabled: Boolean(options.piggy), piggyAccountId: options.piggy ?? null, closingEnabled: true },
+      options.virtual
+        ? { piggyEnabled: true, piggyKind: "virtual", piggyAccountId: null, closingEnabled: true }
+        : { piggyEnabled: Boolean(options.piggy), piggyAccountId: options.piggy ?? null, closingEnabled: true },
       ON_DAY,
     );
     if (options.startDay) await t.db.update(userSettings).set({ periodStartDay: options.startDay });
@@ -264,6 +267,83 @@ describe("closings service", () => {
 
       expect(next.from).toBe("2026-12-01");
       expect(next.to).toBe("2026-12-14");
+    });
+  });
+
+  describe("a closing with the virtual piggy bank", () => {
+    async function monthWithBalance() {
+      const base = await seed();
+      await enable(USER_A, { virtual: true });
+      await move(USER_A, base.source.id, base.income.id, "income", 250000, "2026-11-05");
+      await move(USER_A, base.source.id, base.expense.id, "expense", 190000, "2026-11-20");
+      return base;
+    }
+
+    it("reserves without an account and without a transfer, and the money is set apart", async () => {
+      await monthWithBalance();
+
+      const closing = await closings.close(USER_A, { from: "2026-11-01", reservedCents: 40000, sourceAccountId: null }, NOW);
+
+      expect(closing).toMatchObject({
+        reservedCents: 40000,
+        unreservedCents: 20000,
+        reservedVirtual: true,
+        sourceAccountId: null,
+        piggyAccountId: null,
+        transferId: null,
+      });
+      expect(await t.db.select().from(transfers)).toHaveLength(0);
+      const [movement] = await t.db.select().from(piggyMovements);
+      expect(movement).toMatchObject({ kind: "reserve", amountCents: 40000, closingId: closing.id });
+      expect(await piggy.virtualBalance(USER_A)).toBe(40000);
+    });
+
+    it("never reserves more than the positive balance or more than the money available", async () => {
+      const { source } = await monthWithBalance();
+
+      await expectAppError(closings.close(USER_A, { from: "2026-11-01", reservedCents: 60001, sourceAccountId: null }, NOW), "VALIDATION");
+      // The money in the accounts goes down: the balance is 60000 but only 50000 is available.
+      await t.db.update(accounts).set({ initialBalanceCents: -50000 + 0 }).where(eq(accounts.id, source.id));
+      await t.db.insert(accounts).values({ userId: USER_A, name: "Tarjeta", type: "card", initialBalanceCents: 0 });
+      const error = await expectAppError(closings.close(USER_A, { from: "2026-11-01", reservedCents: 60000, sourceAccountId: null }, NOW), "VALIDATION");
+      expect(error.message).toMatch(/disponible/);
+      expect(await t.db.select().from(periodClosings)).toHaveLength(0);
+      expect(await t.db.select().from(piggyMovements)).toHaveLength(0);
+    });
+
+    it("can close without reserving: no movement is made", async () => {
+      await monthWithBalance();
+
+      const closing = await closings.close(USER_A, { from: "2026-11-01", reservedCents: 0, sourceAccountId: null }, NOW);
+
+      expect(closing).toMatchObject({ reservedCents: 0, reservedVirtual: false });
+      expect(await t.db.select().from(piggyMovements)).toHaveLength(0);
+    });
+
+    it("undoing the last closing deletes its reservation and marks it reverted", async () => {
+      await monthWithBalance();
+      const closing = await closings.close(USER_A, { from: "2026-11-01", reservedCents: 40000, sourceAccountId: null }, NOW);
+
+      const undone = await closings.undo(USER_A, closing.id, NOW);
+
+      expect(undone.revertedAt).not.toBeNull();
+      expect(await t.db.select().from(piggyMovements)).toHaveLength(0);
+      expect(await piggy.virtualBalance(USER_A)).toBe(0);
+      expect(await t.db.select().from(periodClosings)).toHaveLength(1);
+    });
+
+    it("with a real account piggy bank the origin account is still required", async () => {
+      const { savings, source, income } = await seed();
+      await enable(USER_A, { piggy: savings.id });
+      await move(USER_A, source.id, income.id, "income", 250000, "2026-11-05");
+
+      await expectAppError(closings.close(USER_A, { from: "2026-11-01", reservedCents: 1000, sourceAccountId: null }, NOW), "VALIDATION");
+    });
+
+    it("the database rejects a virtual reservation with a transfer and a virtual flag without the reservation", async () => {
+      const row = { userId: USER_A, periodFrom: "2026-11-01", periodTo: "2026-11-30", startDay: 1, incomeCents: 1000, expenseCents: 0, balanceCents: 1000 };
+      await t.db.insert(periodClosings).values({ ...row, reservedCents: 500, reservedVirtual: true });
+      await expect(t.db.insert(periodClosings).values({ ...row, periodFrom: "2026-12-01", periodTo: "2026-12-31", reservedCents: 500 })).rejects.toThrow();
     });
   });
 

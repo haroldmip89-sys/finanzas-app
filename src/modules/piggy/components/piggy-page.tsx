@@ -4,6 +4,7 @@ import { AccountPicker } from "@/components/shared/account-picker";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
+import { Mascot } from "@/components/shared/mascot";
 import { PageHeader } from "@/components/shared/page-header";
 import { PiggyBankArt } from "@/components/shared/piggy-bank-art";
 import { Button } from "@/components/ui/button";
@@ -11,12 +12,14 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { formatPen } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { SAVING_LABEL } from "@/lib/ui-texts";
 
-import { PIGGY_TEXTS } from "../constants/piggy";
+import { KIND_TEXTS, PIGGY_TEXTS } from "../constants/piggy";
 import { usePiggyForm } from "../hooks/use-piggy-form";
 import { usePiggySettings } from "../hooks/use-piggy";
-import type { PiggySettings } from "../schemas/piggy.schema";
+import type { PiggyKind, PiggySettings } from "../schemas/piggy.schema";
+import { PiggyMovementsList } from "./piggy-movements-list";
 
 function SwitchRow({
   id,
@@ -42,6 +45,37 @@ function SwitchRow({
   );
 }
 
+function KindOption({
+  value,
+  current,
+  title,
+  hint,
+  onSelect,
+}: {
+  value: PiggyKind;
+  current: PiggyKind;
+  title: string;
+  hint: string;
+  onSelect: (value: PiggyKind) => void;
+}) {
+  const selected = value === current;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={() => onSelect(value)}
+      className={cn(
+        "min-h-11 min-w-0 rounded-2xl border p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected ? "border-gold bg-gold/15" : "border-border bg-card",
+      )}
+    >
+      <span className="block text-[15px] font-semibold">{title}</span>
+      <span className="block text-[13px] text-muted-foreground">{hint}</span>
+    </button>
+  );
+}
+
 function PiggyForm({ saved }: { saved: PiggySettings }) {
   const p = usePiggyForm(saved);
 
@@ -62,7 +96,17 @@ function PiggyForm({ saved }: { saved: PiggySettings }) {
         onChange={p.setPiggyEnabled}
       />
 
+      {p.piggyEnabled && (
+        <FormField label={KIND_TEXTS.label} htmlFor="piggy-kind">
+          <div role="radiogroup" aria-label={KIND_TEXTS.label} className="grid gap-2 sm:grid-cols-2">
+            <KindOption value="account" current={p.kind} title={KIND_TEXTS.accountTitle} hint={KIND_TEXTS.accountHint} onSelect={p.setKind} />
+            <KindOption value="virtual" current={p.kind} title={KIND_TEXTS.virtualTitle} hint={KIND_TEXTS.virtualHint} onSelect={p.setKind} />
+          </div>
+        </FormField>
+      )}
+
       {p.piggyEnabled &&
+        p.kind === "account" &&
         (p.isLoadingAccounts ? (
           <Skeleton className="h-24 rounded-2xl" />
         ) : p.eligible.length === 0 ? (
@@ -74,6 +118,12 @@ function PiggyForm({ saved }: { saved: PiggySettings }) {
               <p className="mt-2 text-[13px] text-muted-foreground">
                 {PIGGY_TEXTS.balanceLabel}: {formatPen(p.chosenBalanceCents)}
               </p>
+            )}
+            {p.receivesIncome && (
+              <div role="note" className="mt-3 flex items-center gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-3">
+                <Mascot pose="worried" size={40} />
+                <p className="text-[13px]">{PIGGY_TEXTS.receivesIncome}</p>
+              </div>
             )}
           </FormField>
         ))}
@@ -125,7 +175,10 @@ export function PiggyPage() {
           <Skeleton className="h-20 rounded-2xl" />
         </div>
       ) : (
-        <PiggyForm saved={piggy.settings} />
+        <>
+          <PiggyForm saved={piggy.settings} />
+          {piggy.settings.piggyEnabled && piggy.settings.piggyKind === "virtual" && <PiggyMovementsList />}
+        </>
       )}
     </div>
   );

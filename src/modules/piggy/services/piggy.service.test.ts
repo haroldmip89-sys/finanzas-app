@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { accounts, categories, transactions, transfers, userSettings } from "@/db/schema";
+import { accounts, categories, piggyMovements, transactions, transfers, userSettings } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
 import type { Database } from "@/db/types";
 import { AppError } from "@/lib/errors";
@@ -43,7 +43,7 @@ describe("piggy service", () => {
 
   beforeEach(async () => {
     await t.client.exec(
-      "TRUNCATE period_closings, transactions, transfers, user_settings, categories, accounts RESTART IDENTITY CASCADE",
+      "TRUNCATE piggy_movements, period_closings, transactions, transfers, user_settings, categories, accounts RESTART IDENTITY CASCADE",
     );
   });
 
@@ -52,7 +52,7 @@ describe("piggy service", () => {
 
   describe("settings", () => {
     it("is off by default, without creating a row", async () => {
-      expect(await piggy.get(USER_A)).toEqual({ piggyEnabled: false, piggyAccountId: null, closingEnabled: false, closingEnabledAt: null });
+      expect(await piggy.get(USER_A)).toEqual({ piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: false, closingEnabledAt: null });
       expect(await t.db.select().from(userSettings)).toHaveLength(0);
     });
 
@@ -129,6 +129,153 @@ describe("piggy service", () => {
       await expectAppError(accountsService.remove(USER_A, savings.id), "CONFLICT");
       const updated = await accountsService.update(USER_A, savings.id, { name: "Ahorros", type: "bank", initialBalanceCents: 0, includeInAvailable: true });
       expect(updated.includeInAvailable).toBe(false);
+    });
+  });
+
+  describe("the accounts that receive income", () => {
+    async function income(userId: string, accountId: string, date: string, systemKey: string | null = null) {
+      const [category] = await t.db
+        .insert(categories)
+        .values({ userId, name: systemKey ?? `Sueldo ${date}`, kind: "income", icon: "tag", systemKey })
+        .returning();
+      await t.db.insert(transactions).values({ userId, accountId, categoryId: category.id, type: "income", amountCents: 100000, date });
+    }
+
+    it("lists the accounts with income in the last 90 days, without repeating them", async () => {
+      const salary = await account(USER_A, "Sueldo");
+      const other = await account(USER_A, "Otra");
+      await income(USER_A, salary.id, "2026-12-01");
+      await income(USER_A, salary.id, "2026-11-01");
+
+      expect(await piggy.incomeAccountIds(USER_A, NOW)).toEqual([salary.id]);
+      expect(await piggy.incomeAccountIds(USER_A, NOW)).not.toContain(other.id);
+    });
+
+    it("ignores income older than 90 days, expenses, balance adjustments and other people", async () => {
+      const old = await account(USER_A, "Vieja");
+      const spender = await account(USER_A, "Gastos");
+      const adjusted = await account(USER_A, "Ajustada");
+      const theirs = await account(USER_B, "Ajena");
+      await income(USER_A, old.id, "2026-06-01");
+      const [category] = await t.db.insert(categories).values({ userId: USER_A, name: "Comida", kind: "expense", icon: "tag" }).returning();
+      await t.db.insert(transactions).values({ userId: USER_A, accountId: spender.id, categoryId: category.id, type: "expense", amountCents: 5000, date: "2026-12-01" });
+      await income(USER_A, adjusted.id, "2026-12-02", "adjustment_income");
+      await income(USER_B, theirs.id, "2026-12-01");
+
+      expect(await piggy.incomeAccountIds(USER_A, NOW)).toEqual([]);
+    });
+  });
+
+  describe("the virtual piggy bank", () => {
+    const VIRTUAL = { piggyEnabled: true, piggyKind: "virtual", piggyAccountId: null, closingEnabled: false } as const;
+
+    it("is turned on without an account, and no account changes", async () => {
+      const bcp = await account(USER_A, "BCP", "bank", 100000);
+
+      const saved = await piggy.save(USER_A, VIRTUAL, NOW);
+
+      expect(saved).toMatchObject({ piggyEnabled: true, piggyKind: "virtual", piggyAccountId: null });
+      const [row] = await t.db.select().from(accounts);
+      expect(row).toMatchObject({ id: bcp.id, includeInAvailable: true });
+    });
+
+    it("ignores an account that comes with it", async () => {
+      const bcp = await account(USER_A, "BCP");
+
+      const saved = await piggy.save(USER_A, { ...VIRTUAL, piggyAccountId: bcp.id }, NOW);
+
+      expect(saved.piggyAccountId).toBeNull();
+    });
+
+    it("sets money apart and releases it, with the balance worked out from the movements", async () => {
+      await account(USER_A, "BCP", "bank", 100000);
+      await piggy.save(USER_A, VIRTUAL, NOW);
+
+      await piggy.reserveVirtual(USER_A, { amountCents: 30000 }, NOW);
+      await piggy.reserveVirtual(USER_A, { amountCents: 20000 }, NOW);
+      await piggy.release(USER_A, { amountCents: 5000 }, NOW);
+
+      expect(await piggy.virtualBalance(USER_A)).toBe(45000);
+      // No transfer was made and the balance of the account did not change.
+      expect(await t.db.select().from(transfers)).toHaveLength(0);
+      expect(await piggy.availableNow(USER_A)).toBe(55000);
+    });
+
+    it("never reserves more than the money available, and never releases more than it holds", async () => {
+      await account(USER_A, "BCP", "bank", 100000);
+      await piggy.save(USER_A, VIRTUAL, NOW);
+
+      await expectAppError(piggy.reserveVirtual(USER_A, { amountCents: 100001 }, NOW), "VALIDATION");
+      await piggy.reserveVirtual(USER_A, { amountCents: 100000 }, NOW);
+      // Everything is set apart: nothing more can be.
+      await expectAppError(piggy.reserveVirtual(USER_A, { amountCents: 1 }, NOW), "VALIDATION");
+      await expectAppError(piggy.release(USER_A, { amountCents: 100001 }, NOW), "VALIDATION");
+      expect(await piggy.virtualBalance(USER_A)).toBe(100000);
+    });
+
+    it("counts the debt of the cards when it works out the money available", async () => {
+      await account(USER_A, "BCP", "bank", 100000);
+      await account(USER_A, "Visa", "card", -30000);
+      await piggy.save(USER_A, VIRTUAL, NOW);
+
+      await expectAppError(piggy.reserveVirtual(USER_A, { amountCents: 70001 }, NOW), "VALIDATION");
+      await piggy.reserveVirtual(USER_A, { amountCents: 70000 }, NOW);
+    });
+
+    it("needs the virtual mode: it does not work with a real account piggy bank or with it off", async () => {
+      const savings = await account(USER_A, "Ahorros", "bank", 100000);
+      await expectAppError(piggy.reserveVirtual(USER_A, { amountCents: 100 }, NOW), "VALIDATION");
+
+      await piggy.save(USER_A, { piggyEnabled: true, piggyAccountId: savings.id, closingEnabled: false }, NOW);
+      await expectAppError(piggy.reserveVirtual(USER_A, { amountCents: 100 }, NOW), "VALIDATION");
+      await expectAppError(piggy.release(USER_A, { amountCents: 100 }, NOW), "VALIDATION");
+    });
+
+    it("cannot be turned off or changed while it holds money, and can once it is released", async () => {
+      const savings = await account(USER_A, "Ahorros", "bank", 100000);
+      await piggy.save(USER_A, VIRTUAL, NOW);
+      await piggy.reserveVirtual(USER_A, { amountCents: 25000 }, NOW);
+
+      const off = await expectAppError(piggy.save(USER_A, { piggyEnabled: false, piggyAccountId: null, closingEnabled: false }, NOW), "VALIDATION");
+      expect(off.message).toMatch(/Libera primero/);
+      await expectAppError(piggy.save(USER_A, { piggyEnabled: true, piggyKind: "account", piggyAccountId: savings.id, closingEnabled: false }, NOW), "VALIDATION");
+      // Staying virtual (for example only changing the history) is fine.
+      await piggy.save(USER_A, { ...VIRTUAL, closingEnabled: true }, NOW);
+
+      await piggy.release(USER_A, { amountCents: 25000 }, NOW);
+      await piggy.save(USER_A, { piggyEnabled: true, piggyKind: "account", piggyAccountId: savings.id, closingEnabled: false }, NOW);
+      expect((await piggy.get(USER_A)).piggyKind).toBe("account");
+    });
+
+    it("lists the latest 10 movements, newest first, and keeps each person apart", async () => {
+      await account(USER_A, "BCP", "bank", 1000000);
+      await piggy.save(USER_A, VIRTUAL, NOW);
+      for (let i = 1; i <= 12; i++) await piggy.reserveVirtual(USER_A, { amountCents: i * 100 }, new Date(`2026-12-${String(i).padStart(2, "0")}T15:00:00Z`));
+      await piggy.release(USER_A, { amountCents: 100 }, new Date("2026-12-20T15:00:00Z"));
+
+      const items = await piggy.movements(USER_A);
+
+      expect(items).toHaveLength(10);
+      expect(items[0]).toMatchObject({ kind: "release", amountCents: 100, fromClosing: false });
+      expect(items[1]).toMatchObject({ kind: "reserve", amountCents: 1200 });
+      expect(await piggy.movements(USER_B)).toEqual([]);
+      expect(await piggy.virtualBalance(USER_B)).toBe(0);
+    });
+
+    it("the database rejects an amount that is not positive, an unknown kind and a release from a closing", async () => {
+      const row = { userId: USER_A, date: "2026-12-01" };
+      await expect(t.db.insert(piggyMovements).values({ ...row, kind: "reserve", amountCents: 0 })).rejects.toThrow();
+      await expect(t.db.insert(piggyMovements).values({ ...row, kind: "steal", amountCents: 100 })).rejects.toThrow();
+      await t.db.insert(piggyMovements).values({ ...row, kind: "reserve", amountCents: 100 });
+    });
+
+    it("the database rejects a virtual piggy bank with an account and an account one without it", async () => {
+      const bcp = await account(USER_A, "BCP");
+      await expect(
+        t.db.insert(userSettings).values({ userId: USER_A, piggyEnabled: true, piggyKind: "virtual", piggyAccountId: bcp.id }),
+      ).rejects.toThrow();
+      await expect(t.db.insert(userSettings).values({ userId: USER_B, piggyEnabled: true, piggyKind: "account" })).rejects.toThrow();
+      await expect(t.db.insert(userSettings).values({ userId: USER_B, piggyKind: "other" })).rejects.toThrow();
     });
   });
 

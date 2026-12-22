@@ -22,12 +22,12 @@ describe("glossary service", () => {
   });
 
   describe("with the terms that come with the migration", () => {
-    it("lists the 18 published terms in their order, each with its pose", async () => {
+    it("lists the 20 published terms in their order, each with its pose", async () => {
       const items = await service.list();
 
-      expect(items).toHaveLength(18);
+      expect(items).toHaveLength(20);
       expect(items[0].term).toBe("Saldo de una cuenta");
-      expect(items.map((i) => i.term)).toEqual(expect.arrayContaining(["Alcancía", "Reservar", "Cierre del período", "Calibrar saldo"]));
+      expect(items.map((i) => i.term)).toEqual(expect.arrayContaining(["Alcancía", "Alcancía virtual", "Liberar", "Reservar", "Cierre del período", "Calibrar saldo"]));
       expect(items.every((i) => i.definition.length > 0)).toBe(true);
       expect(new Set(items.map((i) => i.pose))).toContain("rich");
     });

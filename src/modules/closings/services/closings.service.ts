@@ -1,11 +1,12 @@
 import { and, desc, eq, gte, isNull, lte, max } from "drizzle-orm";
 
 import { db as defaultDb } from "@/db/client";
-import { accounts, periodClosings, transactions, transfers, userSettings } from "@/db/schema";
+import { accounts, periodClosings, piggyMovements, transactions, transfers, userSettings } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { addDays, periodRangeFor, todayInLima } from "@/lib/dates";
 import { AppError, PG_UNIQUE_VIOLATION, pgErrorCode } from "@/lib/errors";
 import { accountBalanceSql } from "@/modules/accounts/services/account-balance";
+import { createPiggyService } from "@/modules/piggy/services/piggy.service";
 import { aggregateTransactions } from "@/modules/transactions/services/transaction-totals";
 
 import { BELL_LIMIT, CLOSING_MESSAGES, CLOSING_TRANSFER_NOTE, MAX_PENDING_PERIODS } from "../constants/closings";
@@ -20,6 +21,8 @@ const withUnreserved = (row: ClosingRow): ClosingItem => ({
 
 /** Period closings (spec 028a): the balance of each finished period, kept as a history. */
 export function createClosingsService(db: Database) {
+  const piggy = createPiggyService(db);
+
   async function settingsOf(userId: string) {
     const [row] = await db
       .select({
@@ -28,10 +31,11 @@ export function createClosingsService(db: Database) {
         closingEnabledAt: userSettings.closingEnabledAt,
         piggyEnabled: userSettings.piggyEnabled,
         piggyAccountId: userSettings.piggyAccountId,
+        piggyKind: userSettings.piggyKind,
       })
       .from(userSettings)
       .where(eq(userSettings.userId, userId));
-    return row ?? { startDay: 1, closingEnabled: false, closingEnabledAt: null, piggyEnabled: false, piggyAccountId: null };
+    return row ?? { startDay: 1, closingEnabled: false, closingEnabledAt: null, piggyEnabled: false, piggyAccountId: null, piggyKind: "account" };
   }
 
   /**
@@ -110,11 +114,25 @@ export function createClosingsService(db: Database) {
         let transferId: string | null = null;
         let piggyAccountId: string | null = null;
 
+        const isVirtual = settings.piggyEnabled && settings.piggyKind === "virtual";
+
         if (data.reservedCents > 0) {
-          if (!settings.piggyEnabled || !settings.piggyAccountId) throw new AppError("VALIDATION", CLOSING_MESSAGES.reserveNeedsPiggy);
+          if (!settings.piggyEnabled || (!isVirtual && !settings.piggyAccountId)) throw new AppError("VALIDATION", CLOSING_MESSAGES.reserveNeedsPiggy);
           if (data.reservedCents > Math.max(result.balanceCents, 0)) {
             throw new AppError("VALIDATION", CLOSING_MESSAGES.reserveTooBig, { reservedCents: CLOSING_MESSAGES.reserveTooBig });
           }
+        }
+
+        if (data.reservedCents > 0 && isVirtual) {
+          // Virtual: no account and no transfer; never more than the money available now.
+          if (data.reservedCents > Math.max(await piggy.availableNow(userId, tx), 0)) {
+            throw new AppError("VALIDATION", CLOSING_MESSAGES.notEnoughAvailable, { reservedCents: CLOSING_MESSAGES.notEnoughAvailable });
+          }
+        } else if (data.reservedCents > 0) {
+          if (!data.sourceAccountId) {
+            throw new AppError("VALIDATION", CLOSING_MESSAGES.sourceRequired, { sourceAccountId: CLOSING_MESSAGES.sourceRequired });
+          }
+          if (!settings.piggyAccountId) throw new AppError("VALIDATION", CLOSING_MESSAGES.reserveNeedsPiggy);
           const [source] = await tx
             .select({ type: accounts.type, archivedAt: accounts.archivedAt, balanceCents: accountBalanceSql })
             .from(accounts)
@@ -151,11 +169,22 @@ export function createClosingsService(db: Database) {
             expenseCents: result.expenseCents,
             balanceCents: result.balanceCents,
             reservedCents: data.reservedCents,
-            sourceAccountId: data.reservedCents > 0 ? data.sourceAccountId : null,
+            sourceAccountId: data.reservedCents > 0 && !isVirtual ? data.sourceAccountId : null,
             piggyAccountId,
             transferId,
+            reservedVirtual: data.reservedCents > 0 && isVirtual,
           })
           .returning();
+        if (data.reservedCents > 0 && isVirtual) {
+          await tx.insert(piggyMovements).values({
+            userId,
+            kind: "reserve",
+            amountCents: data.reservedCents,
+            date: todayInLima(now),
+            note: CLOSING_TRANSFER_NOTE,
+            closingId: row.id,
+          });
+        }
         return withUnreserved(row);
       });
     } catch (error) {
@@ -171,7 +200,7 @@ export function createClosingsService(db: Database) {
     }
   }
 
-  /** Undoes the last closing: its transfer is deleted and it is marked as reverted (it stays in the history). */
+  /** Undoes the last closing: its transfer (or virtual reservation) is deleted and it is marked as reverted (it stays in the history). */
   async function undo(userId: string, id: string, now: Date = new Date()): Promise<ClosingItem> {
     const closing = await findOwned(userId, id);
     if (closing.revertedAt) return withUnreserved(closing);
@@ -190,6 +219,8 @@ export function createClosingsService(db: Database) {
         .set({ transferId: null, revertedAt: now })
         .where(and(eq(periodClosings.userId, userId), eq(periodClosings.id, id)))
         .returning();
+      // A virtual reservation goes with its closing.
+      await tx.delete(piggyMovements).where(and(eq(piggyMovements.userId, userId), eq(piggyMovements.closingId, id)));
       if (closing.transferId) {
         await tx.delete(transfers).where(and(eq(transfers.userId, userId), eq(transfers.id, closing.transferId)));
       }

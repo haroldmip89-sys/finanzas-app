@@ -11,6 +11,7 @@ import {
   goalContributions,
   goals,
   periodClosings,
+  piggyMovements,
   transactions,
   transfers,
   userSettings,
@@ -26,6 +27,7 @@ import { IDENTITY_FAILED_MESSAGE } from "../constants/account-deletion";
  * that no table with a `user_id` column is missing here.
  */
 export const USER_DATA_TABLES = [
+  piggyMovements,
   periodClosings,
   transactions,
   transfers,
