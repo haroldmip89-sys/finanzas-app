@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ActionsMenu, type ResourceAction } from "@/components/shared/actions-menu";
 import { Mascot } from "@/components/shared/mascot";
 import { PiggyBankArt } from "@/components/shared/piggy-bank-art";
-import { Button } from "@/components/ui/button";
 import { useBalanceVisibility } from "@/hooks/use-balance-visibility";
 import { MASKED_AMOUNT } from "@/lib/balance-privacy";
 import { formatPen } from "@/lib/money";
@@ -16,6 +15,7 @@ import { computeAvailableMoney } from "@/modules/available-money/available-money
 
 import { KIND_TEXTS, PIGGY_TEXTS } from "../constants/piggy";
 import { usePiggyOverview, usePiggySettings, useVirtualBalance } from "../hooks/use-piggy";
+import { PiggyActions } from "./piggy-actions";
 import { PiggyMovementsDialog } from "./piggy-movements-dialog";
 import { ReserveDialog, type ReserveDialogMode } from "./reserve-dialog";
 
@@ -91,11 +91,7 @@ function AccountPiggyCard({ accountId, onEdit, onCalibrate }: PiggyAccountCardPr
           {hidden ? MASKED_AMOUNT : formatPen(account.balanceCents)}
         </p>
         <GoalsLines />
-        <div className="mt-1 flex justify-center">
-          <Button type="button" onClick={() => setOpen(true)} className="fx-shine">
-            {PIGGY_TEXTS.reserve}
-          </Button>
-        </div>
+        <PiggyActions onReserve={() => setOpen(true)} />
       </div>
       <ActionsMenu actions={actions} label={`Acciones de ${account.name}`} />
       <ReserveDialog open={open} onClose={() => setOpen(false)} />
@@ -136,14 +132,11 @@ function VirtualPiggyCard() {
           </span>
         </button>
         <GoalsLines />
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button type="button" onClick={() => setMode("reserve")} className="fx-shine">
-            {PIGGY_TEXTS.reserve}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => setMode("release")} disabled={balance <= 0}>
-            {KIND_TEXTS.release}
-          </Button>
-        </div>
+        <PiggyActions
+          onReserve={() => setMode("reserve")}
+          onRelease={() => setMode("release")}
+          releaseDisabled={balance <= 0}
+        />
         {overLiquid && (
           <p role="note" className="mt-2 flex items-center gap-2 rounded-xl bg-background/60 p-2 text-[13px]">
             <Mascot pose="worried" size={32} />
