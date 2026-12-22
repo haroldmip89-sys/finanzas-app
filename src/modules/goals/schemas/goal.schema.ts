@@ -42,6 +42,8 @@ export const goalInputSchema = z.object({
 /** Server contract of a contribution (positive) or a withdrawal (negative). */
 export const contributionInputSchema = z.object({
   amountCents: contributionCents,
+  // Assigned from the piggy bank (only when it is on); not editable once saved.
+  fromPiggy: z.boolean().optional(),
   date: dateString,
   note,
 });
@@ -89,10 +91,11 @@ export function toGoalInput(values: GoalFormValues): GoalInput {
   };
 }
 
-export function toContributionInput(values: ContributionFormValues): ContributionInput {
+export function toContributionInput(values: ContributionFormValues, fromPiggy = false): ContributionInput {
   const cents = penToCents(values.amount) ?? 0;
   return {
     amountCents: values.kind === "withdraw" ? -cents : cents,
+    fromPiggy,
     date: values.date,
     note: values.note || null,
   };

@@ -11,6 +11,7 @@ import {
   getPiggySettingsAction,
   incomeAccountIdsAction,
   piggyMovementsAction,
+  piggyOverviewAction,
   releaseVirtualAction,
   reservePiggyAction,
   reserveVirtualAction,
@@ -105,3 +106,14 @@ function useVirtualMove(action: (input: VirtualMoveInput) => Promise<Awaited<Ret
 
 export const useReserveVirtual = () => useVirtualMove(reserveVirtualAction);
 export const useReleaseVirtual = () => useVirtualMove(releaseVirtualAction);
+
+/** Total, assigned to goals and free: null until they are known. Off when the piggy bank is off. */
+export function usePiggyOverview() {
+  const { settings } = usePiggySettings();
+  const query = useQuery({
+    queryKey: [...piggyKey, "overview"],
+    queryFn: async () => unwrapResult(await piggyOverviewAction()),
+    enabled: settings.piggyEnabled,
+  });
+  return { enabled: settings.piggyEnabled, overview: settings.piggyEnabled ? (query.data ?? null) : null };
+}

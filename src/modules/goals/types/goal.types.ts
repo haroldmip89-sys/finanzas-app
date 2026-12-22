@@ -27,6 +27,8 @@ export type GoalItem = {
   /** Contributions minus withdrawals dated this month. */
   monthNetCents: number;
   contributionCount: number;
+  /** Part of the progress that was assigned from the piggy bank (contributions minus withdrawals). */
+  fromPiggyCents: number;
   pace: GoalPace;
 };
 

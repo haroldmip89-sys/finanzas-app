@@ -16,7 +16,12 @@ const g = vi.hoisted(() => ({
   deleteContributionAction: vi.fn(),
 }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const pg = vi.hoisted(() => ({
+  getPiggySettingsAction: vi.fn(),
+  piggyOverviewAction: vi.fn(),
+}));
 vi.mock("../actions/goals.actions", () => g);
+vi.mock("@/modules/piggy/actions/piggy.actions", () => pg);
 vi.mock("sonner", () => ({ toast: toastMock }));
 
 import { GoalsPage } from "./goals-page";
@@ -61,6 +66,9 @@ function renderPage() {
   );
 }
 
+const PIGGY_OFF = { piggyEnabled: false, piggyKind: "account", piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
+const PIGGY_ON = { ...PIGGY_OFF, piggyEnabled: true, piggyKind: "virtual" };
+
 describe("GoalsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,6 +76,8 @@ describe("GoalsPage", () => {
     vi.setSystemTime(new Date("2026-12-06T15:00:00Z"));
     window.localStorage.clear();
     g.listContributionsAction.mockResolvedValue({ ok: true, data: [] });
+    pg.getPiggySettingsAction.mockResolvedValue({ ok: true, data: PIGGY_OFF });
+    pg.piggyOverviewAction.mockResolvedValue({ ok: true, data: { totalCents: 0, assignedCents: 0, freeCents: 0 } });
   });
 
   afterEach(() => {
@@ -190,7 +200,7 @@ describe("GoalsPage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
-      expect(g.addContributionAction).toHaveBeenCalledWith(item.id, { amountCents: 15000, date: "2026-12-06", note: null }),
+      expect(g.addContributionAction).toHaveBeenCalledWith(item.id, { amountCents: 15000, fromPiggy: false, date: "2026-12-06", note: null }),
     );
 
     await user.click(await screen.findByRole("button", { name: "Aportar" }));
@@ -199,7 +209,7 @@ describe("GoalsPage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
-      expect(g.addContributionAction).toHaveBeenLastCalledWith(item.id, { amountCents: -2000, date: "2026-12-06", note: null }),
+      expect(g.addContributionAction).toHaveBeenLastCalledWith(item.id, { amountCents: -2000, fromPiggy: false, date: "2026-12-06", note: null }),
     );
   });
 
@@ -273,5 +283,101 @@ describe("GoalsPage", () => {
     await user.click(await screen.findByRole("button", { name: "Eliminar" }));
 
     await waitFor(() => expect(g.deleteGoalAction).toHaveBeenCalledWith(empty.id));
+  });
+
+  describe("contributing from the piggy bank", () => {
+    it("offers the Alcancía as the source when it is on and has something free, and sends it", async () => {
+      const item = goal();
+      g.listGoalsAction.mockResolvedValue(overview([item]));
+      g.addContributionAction.mockResolvedValue({ ok: true, data: {} });
+      pg.getPiggySettingsAction.mockResolvedValue({ ok: true, data: PIGGY_ON });
+      pg.piggyOverviewAction.mockResolvedValue({ ok: true, data: { totalCents: 50000, assignedCents: 10000, freeCents: 40000 } });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: "Aportar" }));
+      expect(await screen.findByRole("tab", { name: "Desde la Alcancía" })).toHaveAttribute("aria-selected", "true");
+      expect(screen.getByText(/Libre en la Alcancía: S\/\s400\.00/)).toBeInTheDocument();
+      await user.type(screen.getByLabelText("Monto (S/)"), "150");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() =>
+        expect(g.addContributionAction).toHaveBeenCalledWith(item.id, { amountCents: 15000, fromPiggy: true, date: "2026-12-06", note: null }),
+      );
+    });
+
+    it("can contribute without taking it from the Alcancía, with no limit", async () => {
+      const item = goal();
+      g.listGoalsAction.mockResolvedValue(overview([item]));
+      g.addContributionAction.mockResolvedValue({ ok: true, data: {} });
+      pg.getPiggySettingsAction.mockResolvedValue({ ok: true, data: PIGGY_ON });
+      pg.piggyOverviewAction.mockResolvedValue({ ok: true, data: { totalCents: 50000, assignedCents: 0, freeCents: 50000 } });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: "Aportar" }));
+      await user.click(await screen.findByRole("tab", { name: "Sin descontar de la Alcancía" }));
+      await user.type(screen.getByLabelText("Monto (S/)"), "9000");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() =>
+        expect(g.addContributionAction).toHaveBeenCalledWith(item.id, { amountCents: 900000, fromPiggy: false, date: "2026-12-06", note: null }),
+      );
+    });
+
+    it("does not let take from the Alcancía more than what is free", async () => {
+      g.listGoalsAction.mockResolvedValue(overview([goal()]));
+      pg.getPiggySettingsAction.mockResolvedValue({ ok: true, data: PIGGY_ON });
+      pg.piggyOverviewAction.mockResolvedValue({ ok: true, data: { totalCents: 50000, assignedCents: 10000, freeCents: 40000 } });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: "Aportar" }));
+      await screen.findByRole("tab", { name: "Desde la Alcancía" });
+      await user.type(screen.getByLabelText("Monto (S/)"), "400.01");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      expect(await screen.findByText("El importe supera lo que tienes libre en la Alcancía.")).toBeInTheDocument();
+      expect(g.addContributionAction).not.toHaveBeenCalled();
+    });
+
+    it("does not offer the source when the Alcancía is off or nothing is free", async () => {
+      g.listGoalsAction.mockResolvedValue(overview([goal()]));
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: "Aportar" }));
+      await screen.findByLabelText("Monto (S/)");
+
+      expect(screen.queryByRole("tab", { name: "Desde la Alcancía" })).not.toBeInTheDocument();
+    });
+
+    it("on a withdrawal offers to give it back to the Alcancía when the goal holds some", async () => {
+      const item = goal({ fromPiggyCents: 30000 });
+      g.listGoalsAction.mockResolvedValue(overview([item]));
+      g.addContributionAction.mockResolvedValue({ ok: true, data: {} });
+      pg.getPiggySettingsAction.mockResolvedValue({ ok: true, data: PIGGY_ON });
+      pg.piggyOverviewAction.mockResolvedValue({ ok: true, data: { totalCents: 50000, assignedCents: 30000, freeCents: 20000 } });
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: "Aportar" }));
+      await user.click(await screen.findByRole("tab", { name: "Retiro" }));
+      expect(await screen.findByRole("tab", { name: "Devolver a la Alcancía" })).toHaveAttribute("aria-selected", "true");
+      expect(screen.getByText(/Aportado desde la Alcancía: S\/\s300\.00/)).toBeInTheDocument();
+      await user.type(screen.getByLabelText("Monto (S/)"), "100");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() =>
+        expect(g.addContributionAction).toHaveBeenLastCalledWith(item.id, { amountCents: -10000, fromPiggy: true, date: "2026-12-06", note: null }),
+      );
+    });
+
+    it("shows how much of the goal comes from the Alcancía on the card", async () => {
+      g.listGoalsAction.mockResolvedValue(overview([goal({ fromPiggyCents: 30000 })]));
+      renderPage();
+
+      expect(await screen.findByText(/De tu Alcancía: S\/\s300\.00/)).toBeInTheDocument();
+    });
   });
 });

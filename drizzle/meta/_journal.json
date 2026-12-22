@@ -127,6 +127,20 @@
       "when": 1797919461125,
       "tag": "0017_faq_new_logic",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797920085336,
+      "tag": "0018_goal_contributions_from_piggy",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797920265571,
+      "tag": "0019_goals_backed_texts",
+      "breakpoints": true
     }
   ]
 }

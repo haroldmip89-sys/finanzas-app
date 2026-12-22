@@ -1,0 +1,1 @@
+ALTER TABLE "goal_contributions" ADD COLUMN "from_piggy" boolean DEFAULT false NOT NULL;

@@ -9,6 +9,7 @@ import {
   reserveInputSchema,
   virtualMoveSchema,
   type PiggyMovement,
+  type PiggyOverview,
   type PiggySettings,
 } from "../schemas/piggy.schema";
 import { piggyService } from "../services/piggy.service";
@@ -66,5 +67,12 @@ export async function piggyMovementsAction(): Promise<ActionResult<PiggyMovement
   return runAction(async () => {
     const userId = await requireUserId();
     return piggyService.movements(userId);
+  });
+}
+
+export async function piggyOverviewAction(): Promise<ActionResult<PiggyOverview>> {
+  return runAction(async () => {
+    const userId = await requireUserId();
+    return piggyService.overview(userId);
   });
 }

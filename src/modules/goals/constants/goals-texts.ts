@@ -31,6 +31,20 @@ export const GOAL_FORM_TEXTS = {
   noteLabel: "Nota (opcional)",
 } as const;
 
+export const SOURCE_TEXTS = {
+  label: "De dónde sale",
+  fromPiggyAdd: "Desde la Alcancía",
+  manualAdd: "Sin descontar de la Alcancía",
+  fromPiggyWithdraw: "Devolver a la Alcancía",
+  manualWithdraw: "Solo registrar el retiro",
+  freeHint: "Libre en la Alcancía",
+  heldHint: "Aportado desde la Alcancía",
+  tooMuchFree: "El importe supera lo que tienes libre en la Alcancía.",
+  fixedNote: "Este movimiento salió de la Alcancía: no se cambia de dónde sale.",
+  fromPiggy: "De tu Alcancía",
+  badge: "De la Alcancía",
+} as const;
+
 export const CONTRIBUTION_FORM_TEXTS = {
   addTitle: "Aportar a la meta",
   editTitle: "Editar movimiento",

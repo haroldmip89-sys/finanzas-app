@@ -1,6 +1,6 @@
 # Metas respaldadas por la Alcancía (028b)
 
-Estado: aprobada
+Estado: hecha (migraciones 0018 y 0019 sin aplicar a Neon; falta tu revisión con sesión)
 
 Referencias: spec 019 (metas simples), 028a (Alcancía y cierre del período), 031 (Alcancía virtual), `docs/GLOSSARY.md`, `docs/refactor-nextjs-neon.md`.
 
@@ -90,3 +90,11 @@ No hay rutas nuevas.
 ## Decisiones aprobadas
 
 - Aprobada por el usuario **con todas las recomendaciones**: marca `from_piggy` en cada aporte (sin movimientos nuevos ni cambios en el dinero disponible); "Desde la Alcancía" como opción por defecto cuando hay algo libre; archivar una meta devuelve su parte a lo libre; apagar la Alcancía o cambiar de modo con dinero en metas se bloquea; los aportes sin la Alcancía siguen sin tope; el diálogo de aportes se extiende con la opción y no se reescribe el servicio de metas.
+
+## Notas de la implementación
+
+- Migración `0018`: `from_piggy` en `goal_contributions`. Migración `0019`: pregunta frecuente nueva ("¿Puedo aportar a mis metas con el dinero de mi Alcancía?"), término "Libre en la Alcancía" y una frase más en la pregunta y el término de las metas.
+- Lo asignado y lo libre se calculan (`piggyService.assignedToGoals`, `totalOf`, `free`, `overview`) y se leen en la tarjeta con `usePiggyOverview`.
+- **Archivar** una meta pone `from_piggy` en falso en sus aportes (devuelve lo asignado a lo libre y desarchivar no lo vuelve a asignar). Por eso el detalle de esos aportes pierde la marca "De la Alcancía".
+- El bloqueo al apagar o cambiar de modo se revisa **antes** que el de "libera primero", para que el mensaje sea el de las metas.
+- El diálogo de aportes guarda la elección de origen en el hook (no en el formulario) para poder poner por defecto "Desde la Alcancía" cuando ya se sabe cuánto hay libre.

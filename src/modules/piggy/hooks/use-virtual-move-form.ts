@@ -8,7 +8,7 @@ import { formatPen, penToCents } from "@/lib/money";
 import { useAvailableCents } from "@/modules/available-money/hooks/use-available-cents";
 
 import { VIRTUAL_MOVE_TEXTS } from "../constants/piggy";
-import { useReleaseVirtual, useReserveVirtual, useVirtualBalance } from "./use-piggy";
+import { usePiggyOverview, useReleaseVirtual, useReserveVirtual, useVirtualBalance } from "./use-piggy";
 
 export type VirtualMoveKind = "reserve" | "release";
 
@@ -16,6 +16,7 @@ export type VirtualMoveKind = "reserve" | "release";
 export function useVirtualMoveForm({ kind, onSuccess }: { kind: VirtualMoveKind; onSuccess: () => void }) {
   const available = useAvailableCents();
   const balance = useVirtualBalance();
+  const { overview } = usePiggyOverview();
   const reserve = useReserveVirtual();
   const release = useReleaseVirtual();
   const mutation = kind === "reserve" ? reserve : release;
@@ -23,7 +24,9 @@ export function useVirtualMoveForm({ kind, onSuccess }: { kind: VirtualMoveKind;
   const [submitError, setSubmitError] = useState<string>();
 
   // What can be moved: the money available when setting apart, what the piggy bank holds when releasing.
-  const maxCents = kind === "reserve" ? Math.max(available ?? 0, 0) : balance;
+  // What goals hold from the piggy bank stays set apart: only the free part can be released.
+  const freeCents = overview ? Math.max(overview.freeCents, 0) : balance;
+  const maxCents = kind === "reserve" ? Math.max(available ?? 0, 0) : freeCents;
   const amountCents = penToCents(amount);
   const tooMuch = amountCents !== null && amountCents > maxCents;
 

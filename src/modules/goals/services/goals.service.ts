@@ -5,9 +5,11 @@ import { goalContributions, goals } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { currentMonthRange, todayInLima } from "@/lib/dates";
 import { AppError } from "@/lib/errors";
+import { createPiggyService } from "@/modules/piggy/services/piggy.service";
 
 import {
   CONTRIBUTION_NOT_FOUND_MESSAGE,
+  FROM_PIGGY_MESSAGES,
   GOAL_ARCHIVED_MESSAGE,
   GOAL_HAS_CONTRIBUTIONS_MESSAGE,
   GOAL_NOT_FOUND_MESSAGE,
@@ -34,6 +36,7 @@ function validationError(field: string, message: string): AppError {
  * this service never touches transactions, balances, budgets or available money.
  */
 export function createGoalsService(db: Database) {
+  const piggy = createPiggyService(db);
   const ownedGoal = (userId: string, id: string) =>
     and(eq(goals.userId, userId), eq(goals.id, id));
   const ownedContribution = (userId: string, id: string) =>
@@ -55,6 +58,28 @@ export function createGoalsService(db: Database) {
       .from(goalContributions)
       .where(and(eq(goalContributions.userId, userId), eq(goalContributions.goalId, goalId)));
     return row?.net ?? 0;
+  }
+
+  /** What the goal holds from the piggy bank: contributions minus withdrawals marked as coming from it. */
+  async function backedNetOf(tx: Executor, userId: string, goalId: string): Promise<number> {
+    const [row] = await tx
+      .select({ net: sql<number>`coalesce(sum(${goalContributions.amountCents}), 0)::float8` })
+      .from(goalContributions)
+      .where(and(eq(goalContributions.userId, userId), eq(goalContributions.goalId, goalId), eq(goalContributions.fromPiggy, true)));
+    return row?.net ?? 0;
+  }
+
+  /**
+   * A change of `delta` cents in what a goal holds from the piggy bank: it never goes below 0 for the
+   * goal, and what is added never passes what the piggy bank has free. Normal contributions have no cap.
+   */
+  async function assertBacked(tx: Executor, userId: string, goalId: string, delta: number) {
+    if ((await backedNetOf(tx, userId, goalId)) + delta < 0) {
+      throw validationError("amount", FROM_PIGGY_MESSAGES.givesBackTooMuch);
+    }
+    if (delta > 0 && delta > Math.max(await piggy.free(userId, tx), 0)) {
+      throw validationError("amount", FROM_PIGGY_MESSAGES.notEnoughFree);
+    }
   }
 
   async function loadGoal(tx: Executor, userId: string, id: string): Promise<Goal> {
@@ -83,6 +108,7 @@ export function createGoalsService(db: Database) {
         net: sql<number>`coalesce(sum(${goalContributions.amountCents}), 0)::float8`,
         monthNet: sql<number>`coalesce(sum(${goalContributions.amountCents}) filter (where ${goalContributions.date} >= ${month.from}::date and ${goalContributions.date} <= ${month.to}::date), 0)::float8`,
         count: sql<number>`count(${goalContributions.id})::int`,
+        fromPiggy: sql<number>`coalesce(sum(${goalContributions.amountCents}) filter (where ${goalContributions.fromPiggy}), 0)::float8`,
       })
       .from(goals)
       .leftJoin(goalContributions, eq(goalContributions.goalId, goals.id))
@@ -90,7 +116,7 @@ export function createGoalsService(db: Database) {
       .groupBy(goals.id)
       .orderBy(desc(goals.createdAt));
 
-    const items: GoalItem[] = rows.map(({ goal, net, monthNet, count }) => {
+    const items: GoalItem[] = rows.map(({ goal, net, monthNet, count, fromPiggy }) => {
       const progressCents = progressOf(net);
       return {
         id: goal.id,
@@ -104,6 +130,7 @@ export function createGoalsService(db: Database) {
         remainingCents: remainingOf(progressCents, goal.targetCents),
         monthNetCents: monthNet,
         contributionCount: count,
+        fromPiggyCents: Math.max(fromPiggy, 0),
         pace: paceOf(progressCents, goal.targetCents, goal.targetDate, today),
       };
     });
@@ -144,14 +171,17 @@ export function createGoalsService(db: Database) {
     });
   }
 
+  /** Archiving gives back to the piggy bank what the goal held from it; coming back does not assign it again. */
   async function archive(userId: string, id: string): Promise<Goal> {
-    const [row] = await db
-      .update(goals)
-      .set({ status: "archived" })
-      .where(ownedGoal(userId, id))
-      .returning();
-    if (!row) throw new AppError("NOT_FOUND", GOAL_NOT_FOUND_MESSAGE);
-    return row;
+    return db.transaction(async (tx) => {
+      const [row] = await tx.update(goals).set({ status: "archived" }).where(ownedGoal(userId, id)).returning();
+      if (!row) throw new AppError("NOT_FOUND", GOAL_NOT_FOUND_MESSAGE);
+      await tx
+        .update(goalContributions)
+        .set({ fromPiggy: false })
+        .where(and(eq(goalContributions.userId, userId), eq(goalContributions.goalId, id), eq(goalContributions.fromPiggy, true)));
+      return row;
+    });
   }
 
   async function unarchive(userId: string, id: string): Promise<Goal> {
@@ -201,10 +231,14 @@ export function createGoalsService(db: Database) {
 
       const net = await netOf(tx, userId, goalId);
       if (net + data.amountCents < 0) throw validationError("amount", WITHDRAWAL_TOO_BIG_MESSAGE);
+      if (data.fromPiggy) {
+        if (!(await piggy.get(userId, tx)).piggyEnabled) throw validationError("fromPiggy", FROM_PIGGY_MESSAGES.piggyOff);
+        await assertBacked(tx, userId, goalId, data.amountCents);
+      }
 
       const [row] = await tx
         .insert(goalContributions)
-        .values({ userId, goalId, ...data })
+        .values({ userId, goalId, ...data, fromPiggy: data.fromPiggy === true })
         .returning();
       await syncStatus(tx, userId, goal);
       return row;
@@ -232,9 +266,12 @@ export function createGoalsService(db: Database) {
       if (net - current.amountCents + data.amountCents < 0) {
         throw validationError("amount", WITHDRAWAL_TOO_BIG_MESSAGE);
       }
+      // The source cannot be changed afterwards: only the amount, the date and the note.
+      if (current.fromPiggy) await assertBacked(tx, userId, goal.id, data.amountCents - current.amountCents);
+      const changes = { amountCents: data.amountCents, date: data.date, note: data.note };
       const [row] = await tx
         .update(goalContributions)
-        .set(data)
+        .set(changes)
         .where(ownedContribution(userId, id))
         .returning();
       await syncStatus(tx, userId, goal);
@@ -255,6 +292,7 @@ export function createGoalsService(db: Database) {
       if (net - current.amountCents < 0) {
         throw new AppError("CONFLICT", REMOVE_CONTRIBUTION_BELOW_ZERO_MESSAGE);
       }
+      if (current.fromPiggy) await assertBacked(tx, userId, goal.id, -current.amountCents);
       await tx.delete(goalContributions).where(ownedContribution(userId, id));
       await syncStatus(tx, userId, goal);
     });

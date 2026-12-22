@@ -12,6 +12,7 @@ const pg = vi.hoisted(() => ({
   virtualBalanceAction: vi.fn(),
   piggyMovementsAction: vi.fn(),
   incomeAccountIdsAction: vi.fn(),
+  piggyOverviewAction: vi.fn(),
 }));
 const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -170,6 +171,7 @@ describe("PiggyAccountCard", () => {
     beforeEach(() => {
       pg.getPiggySettingsAction.mockResolvedValue(ok(virtual));
       pg.virtualBalanceAction.mockResolvedValue(ok(30000));
+      pg.piggyOverviewAction.mockResolvedValue(ok({ totalCents: 30000, assignedCents: 0, freeCents: 30000 }));
       pg.reserveVirtualAction.mockResolvedValue(ok({ id: "m1" }));
       pg.releaseVirtualAction.mockResolvedValue(ok({ id: "m2" }));
     });
@@ -206,9 +208,9 @@ describe("PiggyAccountCard", () => {
       renderWith(<ReserveDialog open mode="release" onClose={onClose} />);
 
       expect(await screen.findByRole("heading", { name: "Liberar de la Alcancía" })).toBeInTheDocument();
-      expect(await screen.findByText(/En tu Alcancía: S\/\s300\.00/)).toBeInTheDocument();
+      expect(await screen.findByText(/Libre en tu Alcancía: S\/\s300\.00/)).toBeInTheDocument();
       await user.type(screen.getByLabelText(/Importe/), "300.01");
-      expect(screen.getByText("El importe supera lo que tienes en la Alcancía.")).toBeInTheDocument();
+      expect(screen.getByText("El importe supera lo que tienes libre en la Alcancía.")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Liberar" })).toBeDisabled();
 
       await user.clear(screen.getByLabelText(/Importe/));
@@ -262,6 +264,28 @@ describe("PiggyAccountCard", () => {
       await user.click(await screen.findByRole("button", { name: "Ver los movimientos de la Alcancía" }));
 
       expect(await screen.findByText(/Aún no apartaste dinero/)).toBeInTheDocument();
+    });
+
+    it("shows what goals hold and what is free, and releases only the free part", async () => {
+      pg.piggyOverviewAction.mockResolvedValue(ok({ totalCents: 30000, assignedCents: 20000, freeCents: 10000 }));
+      const user = userEvent.setup();
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      const card = await screen.findByRole("region", { name: "Alcancía" });
+      expect(await within(card).findByText("En metas")).toBeInTheDocument();
+      expect(card).toHaveTextContent(/Libre\s*S\/\s100\.00/);
+
+      await user.click(within(card).getByRole("button", { name: "Liberar" }));
+      await user.type(await screen.findByLabelText(/Importe/), "100.01");
+      expect(screen.getByText("El importe supera lo que tienes libre en la Alcancía.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Liberar" })).toBeDisabled();
+    });
+
+    it("warns when what goals hold is more than the Alcancía has", async () => {
+      pg.piggyOverviewAction.mockResolvedValue(ok({ totalCents: 10000, assignedCents: 30000, freeCents: -20000 }));
+      renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
+
+      expect(await screen.findByText(/Lo asignado a tus metas supera el dinero de la Alcancía/)).toBeInTheDocument();
     });
 
     it("cannot release when nothing is set apart", async () => {

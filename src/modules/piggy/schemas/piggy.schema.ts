@@ -61,3 +61,6 @@ export type PiggyMovement = {
   /** Made by a period closing. */
   fromClosing: boolean;
 };
+
+/** The three figures of the piggy bank: its total, what goals hold and what is free. */
+export type PiggyOverview = { totalCents: number; assignedCents: number; freeCents: number };

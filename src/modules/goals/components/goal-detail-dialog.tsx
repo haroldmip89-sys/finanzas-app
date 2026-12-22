@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/dates";
 
-import { GOALS_TEXTS } from "../constants/goals-texts";
+import { GOALS_TEXTS, SOURCE_TEXTS } from "../constants/goals-texts";
 import type { GoalContribution, GoalItem } from "../types/goal.types";
 
 type GoalDetailDialogProps = {
@@ -55,6 +55,7 @@ export function GoalDetailDialog({
     { label: "Objetivo", value: show(goal.targetCents) },
     { label: "Llevas", value: `${show(goal.progressCents)} · ${goal.percent} %` },
     { label: "Te falta", value: show(goal.remainingCents) },
+    ...(goal.fromPiggyCents > 0 ? [{ label: SOURCE_TEXTS.fromPiggy, value: show(goal.fromPiggyCents) }] : []),
     ...(goal.targetDate ? [{ label: "Fecha objetivo", value: formatDate(goal.targetDate) }] : []),
   ];
 
@@ -103,6 +104,7 @@ export function GoalDetailDialog({
                     <span className="block truncate font-medium">{item.note ?? label}</span>
                     <span className="block text-[13px] text-muted-foreground">
                       {formatDate(item.date)} · {label}
+                      {item.fromPiggy ? ` · ${SOURCE_TEXTS.badge}` : ""}
                     </span>
                   </span>
                   <span className="shrink-0 font-semibold tabular-nums">

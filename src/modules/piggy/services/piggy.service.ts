@@ -1,7 +1,7 @@
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
 
 import { db as defaultDb } from "@/db/client";
-import { accounts, categories, piggyMovements, transactions, transfers, userSettings } from "@/db/schema";
+import { accounts, categories, goalContributions, goals, piggyMovements, transactions, transfers, userSettings } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { addDays, todayInLima } from "@/lib/dates";
 import { AppError } from "@/lib/errors";
@@ -16,6 +16,7 @@ import {
   reserveInputSchema,
   virtualMoveSchema,
   type PiggyMovement,
+  type PiggyOverview,
   type PiggySettings,
   type PiggySettingsInput,
   type ReserveInput,
@@ -31,8 +32,8 @@ type Executor = Pick<Database, "select" | "insert">;
 
 /** The piggy bank: a real account that holds the saving, and the reservations into it (spec 028a). */
 export function createPiggyService(db: Database) {
-  async function get(userId: string): Promise<PiggySettings> {
-    const [row] = await db
+  async function get(userId: string, exec: Executor = db): Promise<PiggySettings> {
+    const [row] = await exec
       .select({
         piggyEnabled: userSettings.piggyEnabled,
         piggyKind: userSettings.piggyKind,
@@ -54,6 +55,43 @@ export function createPiggyService(db: Database) {
       .from(piggyMovements)
       .where(eq(piggyMovements.userId, userId));
     return row?.total ?? 0;
+  }
+
+  /**
+   * What the person assigned from the piggy bank to goals that are not archived (spec 028b):
+   * contributions minus withdrawals marked as coming from it. Derived, never stored.
+   */
+  async function assignedToGoals(userId: string, exec: Executor = db): Promise<number> {
+    const [row] = await exec
+      .select({ total: sql<number>`coalesce(sum(${goalContributions.amountCents}), 0)`.mapWith(Number) })
+      .from(goalContributions)
+      .innerJoin(goals, and(eq(goals.id, goalContributions.goalId), eq(goals.userId, goalContributions.userId)))
+      .where(and(eq(goalContributions.userId, userId), eq(goalContributions.fromPiggy, true), ne(goals.status, "archived")));
+    return row?.total ?? 0;
+  }
+
+  /** The total of the piggy bank: what is set apart (virtual) or the balance of its account. 0 when it is off. */
+  async function totalOf(userId: string, exec: Executor = db): Promise<number> {
+    const settings = await get(userId, exec);
+    if (!settings.piggyEnabled) return 0;
+    if (settings.piggyKind === "virtual") return virtualBalance(userId, exec);
+    if (!settings.piggyAccountId) return 0;
+    const [row] = await exec
+      .select({ balanceCents: accountBalanceSql })
+      .from(accounts)
+      .where(and(eq(accounts.userId, userId), eq(accounts.id, settings.piggyAccountId)));
+    return row?.balanceCents ?? 0;
+  }
+
+  /** What can still be assigned or released: the total minus what goals already hold. May be negative. */
+  async function free(userId: string, exec: Executor = db): Promise<number> {
+    return (await totalOf(userId, exec)) - (await assignedToGoals(userId, exec));
+  }
+
+  /** The three figures of the piggy bank for its card. */
+  async function overview(userId: string): Promise<PiggyOverview> {
+    const [totalCents, assignedCents] = await Promise.all([totalOf(userId), assignedToGoals(userId)]);
+    return { totalCents, assignedCents, freeCents: totalCents - assignedCents };
   }
 
   /** The money available now (what the main card shows), worked out inside the same transaction. */
@@ -93,6 +131,10 @@ export function createPiggyService(db: Database) {
     if (accountId) await assertEligiblePiggy(userId, accountId);
 
     const current = await get(userId);
+    // Goals that hold money from the piggy bank keep it: turning it off or changing the way needs it back first.
+    if (current.piggyEnabled && (!data.piggyEnabled || kind !== current.piggyKind) && (await assignedToGoals(userId)) > 0) {
+      throw new AppError("VALIDATION", PIGGY_MESSAGES.assignedToGoals);
+    }
     // Money still set apart virtually must be released before changing the way of saving or turning it off.
     const keepsVirtual = data.piggyEnabled && kind === "virtual";
     if (!keepsVirtual) {
@@ -191,7 +233,8 @@ export function createPiggyService(db: Database) {
     await assertVirtual(userId);
 
     return db.transaction(async (tx) => {
-      if (data.amountCents > (await virtualBalance(userId, tx))) {
+      // Only what is free can be released: what goals hold stays set apart.
+      if (data.amountCents > Math.max(await free(userId, tx), 0)) {
         throw new AppError("VALIDATION", PIGGY_MESSAGES.notEnoughInPiggy, { amountCents: PIGGY_MESSAGES.notEnoughInPiggy });
       }
       const [row] = await tx
@@ -242,7 +285,7 @@ export function createPiggyService(db: Database) {
     return rows.map((row) => row.accountId);
   }
 
-  return { get, save, reserve, reserveVirtual, release, movements, virtualBalance, availableNow, isActivePiggy, incomeAccountIds };
+  return { get, save, reserve, reserveVirtual, release, movements, virtualBalance, availableNow, assignedToGoals, free, overview, isActivePiggy, incomeAccountIds };
 }
 
 export const piggyService = createPiggyService(defaultDb);

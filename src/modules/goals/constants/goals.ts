@@ -11,3 +11,9 @@ export const REMOVE_CONTRIBUTION_BELOW_ZERO_MESSAGE =
   "Quitar este aporte dejaría la meta por debajo de 0: elimina antes los retiros posteriores.";
 
 export const GOALS_DISCLAIMER = "Las metas no mueven tu dinero: anota aquí lo que vas apartando.";
+
+export const FROM_PIGGY_MESSAGES = {
+  piggyOff: "Activa la Alcancía para aportar desde ella.",
+  notEnoughFree: "El importe supera lo que tienes libre en la Alcancía.",
+  givesBackTooMuch: "No puedes devolver a la Alcancía más de lo que aportaste desde ella a esta meta.",
+} as const;

@@ -59,6 +59,6 @@ describe("forms", () => {
     const withdraw = contributionFormSchema.parse({ kind: "withdraw", amount: "150", date: "2026-12-05", note: "Taxi" });
 
     expect(toContributionInput(add).amountCents).toBe(15000);
-    expect(toContributionInput(withdraw)).toEqual({ amountCents: -15000, date: "2026-12-05", note: "Taxi" });
+    expect(toContributionInput(withdraw)).toEqual({ amountCents: -15000, fromPiggy: false, date: "2026-12-05", note: "Taxi" });
   });
 });

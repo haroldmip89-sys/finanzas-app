@@ -20,6 +20,7 @@ function goal(overrides: Partial<GoalItem> = {}): GoalItem {
     remainingCents: 150000,
     monthNetCents: 0,
     contributionCount: 0,
+    fromPiggyCents: 0,
     pace: { kind: "monthly", cents: 25000, months: 6 },
     ...overrides,
   };

@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { accounts, categories, transactions } from "@/db/schema";
+import { accounts, categories, goalContributions, transactions } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
 import type { Database } from "@/db/types";
 import { AppError } from "@/lib/errors";
 
 import type { GoalInput } from "../schemas/goal.schema";
+import { createPiggyService } from "@/modules/piggy/services/piggy.service";
+
 import { createGoalsService } from "./goals.service";
 
 type TestDb = Awaited<ReturnType<typeof createTestDb>>;
@@ -30,10 +32,12 @@ async function expectAppError(promise: Promise<unknown>, code: string) {
 describe("goals service", () => {
   let t: TestDb;
   let service: ReturnType<typeof createGoalsService>;
+  let piggy: ReturnType<typeof createPiggyService>;
 
   beforeAll(async () => {
     t = await createTestDb();
     service = createGoalsService(t.db as unknown as Database);
+    piggy = createPiggyService(t.db as unknown as Database);
   });
 
   afterAll(async () => {
@@ -42,7 +46,7 @@ describe("goals service", () => {
 
   beforeEach(async () => {
     await t.client.exec(
-      "TRUNCATE goal_contributions, goals, avoided_purchases, budgets, transactions, transfers, categories, accounts RESTART IDENTITY CASCADE",
+      "TRUNCATE piggy_movements, user_settings, goal_contributions, goals, avoided_purchases, budgets, transactions, transfers, categories, accounts RESTART IDENTITY CASCADE",
     );
   });
 
@@ -346,5 +350,140 @@ describe("goals service", () => {
     await service.archive(USER_A, goal.id);
 
     expect(await count()).toBe(before);
+  });
+
+  describe("contributing from the piggy bank (spec 028b)", () => {
+    // The virtual piggy bank with 100000 reserved, on an account with enough money.
+    async function virtualPiggy(reserved = 100000) {
+      await t.db.insert(accounts).values({ userId: USER_A, name: "BCP", type: "bank", initialBalanceCents: 500000 });
+      await piggy.save(USER_A, { piggyEnabled: true, piggyKind: "virtual", piggyAccountId: null, closingEnabled: false }, NOW);
+      if (reserved > 0) await piggy.reserveVirtual(USER_A, { amountCents: reserved }, NOW);
+    }
+
+    const fromPiggy = (goalId: string, amountCents: number, userId = USER_A) =>
+      service.addContribution(userId, goalId, { amountCents, fromPiggy: true, date: "2026-12-05", note: null }, NOW);
+
+    it("assigns money that the Alcancía has free, without changing its total or the money available", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      const availableBefore = await piggy.availableNow(USER_A);
+
+      await fromPiggy(goal.id, 30000);
+
+      expect(await piggy.overview(USER_A)).toEqual({ totalCents: 100000, assignedCents: 30000, freeCents: 70000 });
+      expect(await piggy.availableNow(USER_A)).toBe(availableBefore);
+      const [item] = (await service.list(USER_A, NOW)).items;
+      expect(item).toMatchObject({ progressCents: 30000, fromPiggyCents: 30000 });
+    });
+
+    it("never assigns more than what is free, and a normal contribution has no cap", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      await fromPiggy(goal.id, 90000);
+
+      await expectAppError(fromPiggy(goal.id, 10001), "VALIDATION");
+      await fromPiggy(goal.id, 10000);
+      await add(goal.id, 900000);
+
+      expect((await piggy.overview(USER_A)).freeCents).toBe(0);
+      expect((await service.list(USER_A, NOW)).items[0]).toMatchObject({ progressCents: 1000000, fromPiggyCents: 100000 });
+    });
+
+    it("needs the Alcancía to be on", async () => {
+      const goal = await newGoal();
+
+      await expectAppError(fromPiggy(goal.id, 100), "VALIDATION");
+      expect(await t.db.select().from(goalContributions)).toHaveLength(0);
+    });
+
+    it("works with an Alcancía that is an account: the balance of the account is the total", async () => {
+      const [savings] = await t.db.insert(accounts).values({ userId: USER_A, name: "Ahorros", type: "bank", initialBalanceCents: 80000 }).returning();
+      await piggy.save(USER_A, { piggyEnabled: true, piggyAccountId: savings.id, closingEnabled: false }, NOW);
+      const goal = await newGoal();
+
+      await fromPiggy(goal.id, 50000);
+      await expectAppError(fromPiggy(goal.id, 30001), "VALIDATION");
+
+      expect(await piggy.overview(USER_A)).toEqual({ totalCents: 80000, assignedCents: 50000, freeCents: 30000 });
+    });
+
+    it("gives back to the Alcancía with a withdrawal, never more than the goal got from it", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      await fromPiggy(goal.id, 40000);
+      await add(goal.id, 20000);
+
+      await expectAppError(fromPiggy(goal.id, -40001), "VALIDATION");
+      await fromPiggy(goal.id, -15000);
+
+      expect(await piggy.overview(USER_A)).toMatchObject({ assignedCents: 25000, freeCents: 75000 });
+      // A withdrawal that is not from the Alcancía does not touch it.
+      await service.addContribution(USER_A, goal.id, { amountCents: -10000, date: "2026-12-05", note: null }, NOW);
+      expect((await piggy.overview(USER_A)).assignedCents).toBe(25000);
+    });
+
+    it("only the free part can be released: what a goal holds stays set apart", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      await fromPiggy(goal.id, 70000);
+
+      await expectAppError(piggy.release(USER_A, { amountCents: 30001 }, NOW), "VALIDATION");
+      await piggy.release(USER_A, { amountCents: 30000 }, NOW);
+
+      expect(await piggy.overview(USER_A)).toEqual({ totalCents: 70000, assignedCents: 70000, freeCents: 0 });
+    });
+
+    it("editing and deleting an assigned contribution respects the free part and the goal's own balance", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      const first = await fromPiggy(goal.id, 40000);
+
+      await service.updateContribution(USER_A, first.id, { amountCents: 60000, date: "2026-12-05", note: null }, NOW);
+      expect((await piggy.overview(USER_A)).assignedCents).toBe(60000);
+      await expectAppError(service.updateContribution(USER_A, first.id, { amountCents: 100001, date: "2026-12-05", note: null }, NOW), "VALIDATION");
+      // The source does not change when editing.
+      await service.updateContribution(USER_A, first.id, { amountCents: 50000, fromPiggy: false, date: "2026-12-05", note: null }, NOW);
+      expect((await t.db.select().from(goalContributions))[0].fromPiggy).toBe(true);
+
+      await service.removeContribution(USER_A, first.id);
+      expect((await piggy.overview(USER_A)).assignedCents).toBe(0);
+    });
+
+    it("archiving the goal gives back what it held, and bringing it back does not assign it again", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      await fromPiggy(goal.id, 40000);
+
+      await service.archive(USER_A, goal.id);
+      expect(await piggy.overview(USER_A)).toMatchObject({ assignedCents: 0, freeCents: 100000 });
+
+      await service.unarchive(USER_A, goal.id);
+      expect(await piggy.overview(USER_A)).toMatchObject({ assignedCents: 0 });
+      expect((await service.list(USER_A, NOW)).items[0]).toMatchObject({ progressCents: 40000, fromPiggyCents: 0 });
+    });
+
+    it("the Alcancía cannot be turned off or changed while goals hold money from it", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      await fromPiggy(goal.id, 20000);
+
+      const off = await expectAppError(piggy.save(USER_A, { piggyEnabled: false, piggyAccountId: null, closingEnabled: false }, NOW), "VALIDATION");
+      expect(off.message).toMatch(/metas/);
+      // Staying as it is (only changing the history) is fine.
+      await piggy.save(USER_A, { piggyEnabled: true, piggyKind: "virtual", piggyAccountId: null, closingEnabled: true }, NOW);
+
+      await service.removeContribution(USER_A, (await t.db.select().from(goalContributions))[0].id);
+      await piggy.release(USER_A, { amountCents: 100000 }, NOW);
+      await piggy.save(USER_A, { piggyEnabled: false, piggyAccountId: null, closingEnabled: false }, NOW);
+    });
+
+    it("keeps each person apart", async () => {
+      await virtualPiggy();
+      const goal = await newGoal();
+      await fromPiggy(goal.id, 30000);
+
+      expect(await piggy.overview(USER_B)).toEqual({ totalCents: 0, assignedCents: 0, freeCents: 0 });
+      await expectAppError(fromPiggy(goal.id, 100, USER_B), "NOT_FOUND");
+    });
   });
 });

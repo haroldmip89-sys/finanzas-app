@@ -15,7 +15,7 @@ import type { AccountWithBalance } from "@/modules/accounts/types/account.types"
 import { computeAvailableMoney } from "@/modules/available-money/available-money";
 
 import { KIND_TEXTS, PIGGY_TEXTS } from "../constants/piggy";
-import { usePiggySettings, useVirtualBalance } from "../hooks/use-piggy";
+import { usePiggyOverview, usePiggySettings, useVirtualBalance } from "../hooks/use-piggy";
 import { PiggyMovementsDialog } from "./piggy-movements-dialog";
 import { ReserveDialog, type ReserveDialogMode } from "./reserve-dialog";
 
@@ -28,6 +28,35 @@ function FloatingLabel() {
     <span className="absolute -top-3 left-5 z-10 rounded-full bg-gold px-3 py-0.5 text-xs font-bold tracking-wide text-gold-foreground shadow-sm">
       {PIGGY_TEXTS.badge}
     </span>
+  );
+}
+
+/** "En metas" and "Libre": only when goals hold something from the piggy bank. */
+function GoalsLines() {
+  const { overview } = usePiggyOverview();
+  const { hidden } = useBalanceVisibility();
+  if (!overview || overview.assignedCents <= 0) return null;
+  const show = (cents: number) => (hidden ? MASKED_AMOUNT : formatPen(Math.max(cents, 0)));
+
+  return (
+    <>
+      <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-[13px]">
+        <div className="flex gap-1">
+          <dt className="text-muted-foreground">{KIND_TEXTS.inGoals}</dt>
+          <dd className="font-semibold">{show(overview.assignedCents)}</dd>
+        </div>
+        <div className="flex gap-1">
+          <dt className="text-muted-foreground">{KIND_TEXTS.free}</dt>
+          <dd className="font-semibold">{show(overview.freeCents)}</dd>
+        </div>
+      </dl>
+      {overview.freeCents < 0 && (
+        <p role="note" className="flex items-center gap-2 rounded-xl bg-background/60 p-2 text-[13px]">
+          <Mascot pose="worried" size={32} />
+          {KIND_TEXTS.overAssigned}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -61,6 +90,7 @@ function AccountPiggyCard({ accountId, onEdit, onCalibrate }: PiggyAccountCardPr
         <p className="text-[26px] leading-8 font-extrabold tracking-tight break-words">
           {hidden ? MASKED_AMOUNT : formatPen(account.balanceCents)}
         </p>
+        <GoalsLines />
         <Button type="button" onClick={() => setOpen(true)} className="fx-shine mt-1">
           {PIGGY_TEXTS.reserve}
         </Button>
@@ -103,6 +133,7 @@ function VirtualPiggyCard() {
             </span>
           </span>
         </button>
+        <GoalsLines />
         <div className="flex flex-wrap gap-2">
           <Button type="button" onClick={() => setMode("reserve")} className="fx-shine">
             {PIGGY_TEXTS.reserve}

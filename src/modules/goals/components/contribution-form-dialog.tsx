@@ -16,9 +16,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatPen } from "@/lib/money";
 
 import { GOAL_NOTE_MAX } from "../constants/goals";
-import { CONTRIBUTION_FORM_TEXTS } from "../constants/goals-texts";
+import { CONTRIBUTION_FORM_TEXTS, SOURCE_TEXTS } from "../constants/goals-texts";
 import { useContributionForm } from "../hooks/use-contribution-form";
 import type { GoalContribution, GoalItem } from "../types/goal.types";
 import { SAVING_LABEL } from "@/lib/ui-texts";
@@ -30,9 +31,9 @@ type ContributionFormProps = {
 };
 
 function ContributionForm({ goal, contribution, onClose }: ContributionFormProps) {
-  const c = useContributionForm({ goalId: goal.id, contribution, onSuccess: onClose });
+  const c = useContributionForm({ goal, contribution, onSuccess: onClose });
   const { errors } = c.form.formState;
-  const kind = c.form.watch("kind");
+  const kind = c.kind;
 
   return (
     <form onSubmit={c.onSubmit} noValidate className="space-y-4">
@@ -58,6 +59,26 @@ function ContributionForm({ goal, contribution, onClose }: ContributionFormProps
           </TabsTrigger>
         </TabsList>
       </Tabs>
+
+      {c.canChoose && (
+        <FormField
+          label={SOURCE_TEXTS.label}
+          htmlFor="contribution-source"
+          hint={`${kind === "withdraw" ? SOURCE_TEXTS.heldHint : SOURCE_TEXTS.freeHint}: ${formatPen(kind === "withdraw" ? c.heldCents : c.freeCents)}`}
+        >
+          <Tabs value={c.fromPiggy ? "piggy" : "manual"} onValueChange={(v) => c.chooseSource(v === "piggy")}>
+            <TabsList className="w-full" aria-label={SOURCE_TEXTS.label}>
+              <TabsTrigger value="piggy" className="flex-1">
+                {kind === "withdraw" ? SOURCE_TEXTS.fromPiggyWithdraw : SOURCE_TEXTS.fromPiggyAdd}
+              </TabsTrigger>
+              <TabsTrigger value="manual" className="flex-1">
+                {kind === "withdraw" ? SOURCE_TEXTS.manualWithdraw : SOURCE_TEXTS.manualAdd}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </FormField>
+      )}
+      {c.keepsSource && <p className="text-[13px] text-muted-foreground">{SOURCE_TEXTS.fixedNote}</p>}
 
       <FormField label={CONTRIBUTION_FORM_TEXTS.amountLabel} htmlFor="contribution-amount" error={errors.amount?.message}>
         <Controller

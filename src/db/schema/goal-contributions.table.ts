@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   date,
   foreignKey,
@@ -26,6 +27,8 @@ export const goalContributions = pgTable(
     // Cents of PEN; never 0. Negative = withdrawal.
     amountCents: bigint("amount_cents", { mode: "number" }).notNull(),
     date: date("date", { mode: "string" }).notNull(),
+    // Assigned from the piggy bank (spec 028b): the money stays set apart, now for this goal.
+    fromPiggy: boolean("from_piggy").notNull().default(false),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

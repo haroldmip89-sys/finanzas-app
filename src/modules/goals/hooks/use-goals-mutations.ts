@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { unwrapResult } from "@/lib/action-result";
+import { piggyKey } from "@/lib/query-keys";
 
 import {
   addContributionAction,
@@ -19,7 +20,8 @@ import { goalsKey } from "./use-goals";
 
 function useInvalidateGoals() {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: goalsKey });
+  // What goals hold from the piggy bank changes its free part, so it is refreshed too.
+  return () => Promise.all([client.invalidateQueries({ queryKey: goalsKey }), client.invalidateQueries({ queryKey: piggyKey })]);
 }
 
 export function useSaveGoal() {

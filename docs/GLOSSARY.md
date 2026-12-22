@@ -76,6 +76,10 @@ La cuenta Alcancía queda fuera del dinero disponible. **Disponible sin reservar
 
 La Alcancía puede ser una **cuenta aparte** o una **reserva virtual**. En la virtual, **Reservar** y **Liberar** no mueven dinero entre cuentas: anotan un importe apartado, que se calcula sumando sus movimientos (reservado − liberado) y se descuenta del dinero disponible. El cierre del período puede reservar en cualquiera de los dos modos. Para cambiar de modo o apagar la Alcancía hay que liberar antes lo apartado.
 
+## Metas respaldadas por la Alcancía (spec 028b)
+
+Un aporte a una meta puede salir de la Alcancía: el dinero sigue apartado y solo se **asigna** a la meta, así que no cambia el total de la Alcancía ni el dinero disponible. Lo **libre** es el total de la Alcancía menos lo asignado a metas; solo eso se puede aportar a una meta desde la Alcancía o liberar. Los aportes normales siguen sin límite.
+
 ## 2. Cómo se relacionan los conceptos
 
 - **Saldo de cuentas** describe dónde está el dinero (o la deuda).

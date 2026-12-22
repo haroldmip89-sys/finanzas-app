@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { GOALS_TEXTS } from "../constants/goals-texts";
+import { GOALS_TEXTS, SOURCE_TEXTS } from "../constants/goals-texts";
 import { describePace } from "../goal-pace-text";
 import type { GoalItem } from "../types/goal.types";
 
@@ -61,6 +61,11 @@ export function GoalCard({
           <span className="block text-[13px] text-muted-foreground">
             {show(goal.progressCents)} de {show(goal.targetCents)} · {goal.percent} %
           </span>
+          {goal.fromPiggyCents > 0 && (
+            <span className="block text-[13px] text-muted-foreground">
+              {SOURCE_TEXTS.fromPiggy}: {show(goal.fromPiggyCents)}
+            </span>
+          )}
         </button>
         {achieved && <Badge variant="secondary">{GOALS_TEXTS.statusAchieved}</Badge>}
         {archived && <Badge variant="secondary">{GOALS_TEXTS.statusArchived}</Badge>}
