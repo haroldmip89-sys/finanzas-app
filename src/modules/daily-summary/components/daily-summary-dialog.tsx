@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountPicker } from "@/components/shared/account-picker";
 import Link from "next/link";
 
 import { CategoryAmountRow } from "@/components/shared/category-amount-row";
@@ -16,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPen } from "@/lib/money";
 
 import { SUMMARY_TEXT, dayMovementsReminder } from "../constants/daily-summary";
@@ -116,20 +116,12 @@ function DailySummaryForm({ onClose }: SummaryFormProps) {
         )}
       </div>
 
-      <Tabs className="min-w-0" value={s.activeAccountId ?? ""} onValueChange={(value) => s.selectAccount(String(value))}>
-        <TabsList aria-label={SUMMARY_TEXT.accountsLabel} className="w-full justify-start overflow-x-auto">
-          {s.accounts.map((account) => (
-            <TabsTrigger
-              key={account.id}
-              value={account.id}
-              // The chosen account is painted in the violet of the brand so it stands out.
-              className="flex-none px-4 data-active:bg-primary data-active:text-primary-foreground dark:data-active:text-primary-foreground"
-            >
-              {account.name}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <AccountPicker
+        label={SUMMARY_TEXT.accountsLabel}
+        value={s.activeAccountId ?? ""}
+        options={s.accounts.map((account) => ({ id: account.id, name: account.name, color: account.color }))}
+        onChange={s.selectAccount}
+      />
 
       {section("expense", SUMMARY_TEXT.expenses)}
       {section("income", SUMMARY_TEXT.incomes)}

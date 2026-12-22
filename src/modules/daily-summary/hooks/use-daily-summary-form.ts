@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { errorMessage } from "@/lib/action-result";
 import { todayInLima } from "@/lib/dates";
 import { formatPen } from "@/lib/money";
-import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
+import { useAccountsByUse } from "@/modules/accounts/hooks/use-accounts-by-use";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 import { useFrequentCategories } from "@/modules/transactions/hooks/use-frequent-categories";
 import { useTransactions } from "@/modules/transactions/hooks/use-transactions";
@@ -21,7 +21,7 @@ type Section = "expense" | "income";
 
 /** State and actions of the "Resumen del día" sheet. */
 export function useDailySummaryForm({ onSuccess }: { onSuccess: () => void }) {
-  const accounts = useAccounts(false);
+  const accounts = useAccountsByUse();
   const categories = useCategories(false);
   const frequentExpenses = useFrequentCategories("expense");
   const frequentIncomes = useFrequentCategories("income");

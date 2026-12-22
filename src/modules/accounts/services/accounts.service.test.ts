@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { categories, transactions, transfers } from "@/db/schema";
+import { accounts, categories, transactions, transfers } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
 import type { Database } from "@/db/types";
 import { AppError } from "@/lib/errors";
@@ -553,6 +553,75 @@ describe("accounts service", () => {
       await service.create(USER_A, { ...cash, name: "Reemplazo" });
 
       await expectAppError(service.unarchive(USER_A, first.id), "LIMIT_REACHED");
+    });
+  });
+
+  describe("colour", () => {
+    it("is violet by default and can be chosen and changed", async () => {
+      const plain = await service.create(USER_A, cash);
+      expect(plain.color).toBe("violet");
+
+      const blue = await service.create(USER_A, { ...cash, name: "BCP", color: "blue" });
+      expect(blue.color).toBe("blue");
+      const changed = await service.update(USER_A, blue.id, { ...cash, name: "BCP", color: "red" });
+      expect(changed.color).toBe("red");
+      expect((await service.list(USER_A)).find((a) => a.id === blue.id)?.color).toBe("red");
+    });
+
+    it("the database rejects a colour that is not in the palette", async () => {
+      await expect(
+        t.db.insert(accounts).values({ userId: USER_A, name: "X", type: "cash", color: "brown" }),
+      ).rejects.toThrow();
+    });
+  });
+
+  describe("usage (to order the pickers)", () => {
+    const NOW = new Date("2026-12-10T15:00:00Z");
+
+    async function seedExpense(accountId: string, date: string) {
+      const [category] = await t.db
+        .insert(categories)
+        .values({ userId: USER_A, name: `Cat ${date}${Math.random()}`, kind: "expense", icon: "tag" })
+        .returning();
+      await t.db.insert(transactions).values({
+        userId: USER_A,
+        accountId,
+        categoryId: category.id,
+        type: "expense",
+        amountCents: 100,
+        date,
+      });
+    }
+
+    it("puts the most used first, counting movements and transfers on either side, and the unused ones by name", async () => {
+      const a = await service.create(USER_A, { ...cash, name: "A (poco)" });
+      const b = await service.create(USER_A, { ...cash, name: "B (mucho)" });
+      const c = await service.create(USER_A, { ...cash, name: "C (sin uso)" });
+      const d = await service.create(USER_A, { ...cash, name: "D (sin uso)" });
+      await seedExpense(b.id, "2026-12-01");
+      await seedExpense(b.id, "2026-12-02");
+      await seedExpense(b.id, "2026-12-05");
+      await seedExpense(a.id, "2026-12-03");
+      // A transfer counts for both accounts: a gets one more, c gets one.
+      await t.db.insert(transfers).values({ userId: USER_A, fromAccountId: a.id, toAccountId: c.id, amountCents: 50, date: "2026-12-04" });
+
+      const usage = await service.usage(USER_A, NOW);
+
+      expect(usage.map((u) => u.accountId)).toEqual([b.id, a.id, c.id, d.id]);
+      expect(usage.map((u) => u.uses)).toEqual([3, 2, 1, 0]);
+    });
+
+    it("only counts the last 90 days, leaves out archived accounts and never mixes users", async () => {
+      const old = await service.create(USER_A, { ...cash, name: "Vieja" });
+      const archived = await service.create(USER_A, { ...cash, name: "Archivada" });
+      await seedExpense(old.id, "2026-01-15");
+      await service.archive(USER_A, archived.id);
+      await service.create(USER_B, { ...cash, name: "De otro" });
+
+      const usage = await service.usage(USER_A, NOW);
+
+      expect(usage.map((u) => u.accountId)).toEqual([old.id]);
+      expect(usage[0].uses).toBe(0);
     });
   });
 });

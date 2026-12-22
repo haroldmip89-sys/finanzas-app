@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const batch = vi.hoisted(() => ({ createEntryBatchAction: vi.fn() }));
-const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
+const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
 const cat = vi.hoisted(() => ({ listCategoriesAction: vi.fn() }));
 const tx = vi.hoisted(() => ({ listFrequentCategoriesAction: vi.fn(), listTransactionsAction: vi.fn() }));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -36,8 +36,8 @@ const categories = [
 ];
 
 const accounts = [
-  { id: BCP, name: "BCP", type: "bank", archivedAt: null, balanceCents: 0 },
-  { id: YAPE, name: "Yape", type: "wallet", archivedAt: null, balanceCents: 0 },
+  { id: BCP, name: "BCP", type: "bank", color: "blue", archivedAt: null, balanceCents: 0 },
+  { id: YAPE, name: "Yape", type: "wallet", color: "pink", archivedAt: null, balanceCents: 0 },
 ];
 
 function ok<T>(data: T) {
@@ -83,6 +83,7 @@ describe("DailySummaryDialog", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-15T15:00:00Z"));
     acc.listAccountsAction.mockResolvedValue(ok(accounts));
+    acc.accountUsageAction.mockResolvedValue(ok([]));
     cat.listCategoriesAction.mockResolvedValue(ok(categories));
     // Most used first: Transporte, then Comida.
     tx.listFrequentCategoriesAction.mockImplementation(async (type: string) =>
@@ -103,15 +104,15 @@ describe("DailySummaryDialog", () => {
   async function open() {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const utils = renderDialog();
-    await screen.findByRole("tab", { name: "BCP" });
+    await screen.findByRole("radio", { name: "BCP" });
     return { user, ...utils };
   }
 
-  it("shows a tab per account, with Gastos first and Ingresos below, and today's date", async () => {
+  it("shows a button per account, with Gastos first and Ingresos below, and today's date", async () => {
     await open();
 
-    expect(screen.getByRole("tab", { name: "BCP" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Yape" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "BCP" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Yape" })).toBeInTheDocument();
     const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(["Gastos", "Ingresos"]);
     expect(screen.getByLabelText("Fecha")).toHaveValue("2026-11-15");
@@ -145,10 +146,10 @@ describe("DailySummaryDialog", () => {
     const { user } = await open();
 
     await user.type(amountBox("Comida"), "18.50");
-    await user.click(screen.getByRole("tab", { name: "Yape" }));
+    await user.click(screen.getByRole("radio", { name: "Yape" }));
     expect(amountBox("Comida")).toHaveValue("");
     await user.type(amountBox("Comida"), "5");
-    await user.click(screen.getByRole("tab", { name: "BCP" }));
+    await user.click(screen.getByRole("radio", { name: "BCP" }));
 
     expect(amountBox("Comida")).toHaveValue("18.50");
   });
@@ -158,7 +159,7 @@ describe("DailySummaryDialog", () => {
 
     await user.type(amountBox("Comida"), "18.50");
     await user.type(amountBox("Sueldo"), "100");
-    await user.click(screen.getByRole("tab", { name: "Yape" }));
+    await user.click(screen.getByRole("radio", { name: "Yape" }));
     await user.type(amountBox("Transporte"), "5");
 
     const totals = screen.getByLabelText("Total del resumen");
@@ -187,7 +188,7 @@ describe("DailySummaryDialog", () => {
 
     await user.type(amountBox("Comida"), "18.50");
     await user.type(amountBox("Sueldo"), "100");
-    await user.click(screen.getByRole("tab", { name: "Yape" }));
+    await user.click(screen.getByRole("radio", { name: "Yape" }));
     await user.type(amountBox("Transporte"), "5");
     await user.click(screen.getByRole("button", { name: "Guardar resumen" }));
 
@@ -316,30 +317,31 @@ describe("DailySummaryDialog", () => {
     expect(await screen.findByText(/No pudimos cargar tus cuentas y categorías/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByRole("tab", { name: "BCP" })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "BCP" })).toBeInTheDocument();
   });
 
   describe("the account selector", () => {
-    it("paints the chosen account in the violet of the brand and the others in a neutral tone", async () => {
+    it("paints the chosen account with the colour of that account and the others in a neutral tone", async () => {
       const user = userEvent.setup();
       renderDialog();
 
-      const bcp = await screen.findByRole("tab", { name: "BCP" });
-      const yape = screen.getByRole("tab", { name: "Yape" });
-      expect(bcp.className).toContain("data-active:bg-primary");
-      expect(bcp.className).toContain("data-active:text-primary-foreground");
-      expect(bcp).toHaveAttribute("aria-selected", "true");
+      const bcp = await screen.findByRole("radio", { name: "BCP" });
+      const yape = screen.getByRole("radio", { name: "Yape" });
+      expect(bcp).toHaveAttribute("aria-checked", "true");
+      expect(bcp).toHaveClass("bg-account-blue", "text-account-blue-foreground");
+      expect(yape).not.toHaveClass("bg-account-pink");
 
       await user.click(yape);
-      expect(yape).toHaveAttribute("aria-selected", "true");
-      expect(bcp).toHaveAttribute("aria-selected", "false");
+      expect(yape).toHaveAttribute("aria-checked", "true");
+      expect(yape).toHaveClass("bg-account-pink", "text-account-pink-foreground");
+      expect(bcp).toHaveAttribute("aria-checked", "false");
     });
   });
 
   describe("the reminder of what the day already has", () => {
     it("says nothing when the day has no movements", async () => {
       renderDialog();
-      await screen.findByRole("tab", { name: "BCP" });
+      await screen.findByRole("radio", { name: "BCP" });
 
       expect(screen.queryByText(/Ya registraste/)).not.toBeInTheDocument();
     });
@@ -364,7 +366,7 @@ describe("DailySummaryDialog", () => {
       );
       const user = userEvent.setup();
       renderDialog();
-      await screen.findByRole("tab", { name: "BCP" });
+      await screen.findByRole("radio", { name: "BCP" });
 
       const date = screen.getByLabelText("Fecha");
       await user.clear(date);
@@ -372,6 +374,17 @@ describe("DailySummaryDialog", () => {
 
       expect(await screen.findByText("Ya registraste 2 movimientos este día. Revísalos para no repetir gastos.")).toBeInTheDocument();
       expect(tx.listTransactionsAction).toHaveBeenCalledWith(expect.objectContaining({ from: "2026-11-10", to: "2026-11-10" }));
+    });
+  });
+
+  describe("the accounts are ordered by use", () => {
+    it("puts the most used account first and starts with it", async () => {
+      acc.accountUsageAction.mockResolvedValue(ok([{ accountId: YAPE, uses: 8 }, { accountId: BCP, uses: 1 }]));
+      renderDialog();
+
+      const group = await screen.findByRole("radiogroup", { name: "Cuentas" });
+      await waitFor(() => expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Yape", "BCP"]));
+      expect(within(group).getByRole("radio", { name: "Yape" })).toHaveAttribute("aria-checked", "true");
     });
   });
 });

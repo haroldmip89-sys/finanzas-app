@@ -295,14 +295,15 @@ describe("useTransactionForm", () => {
       expect(result.current.showChips).toBe(false);
     });
 
-    it("never shows chips when editing", async () => {
+    it("shows the same tiles when editing, with the current category among them", async () => {
       const { result } = renderHook(
         () => useTransactionForm({ transaction: existing, onSuccess: vi.fn() }),
         { wrapper },
       );
       await waitFor(() => expect(result.current.isLoadingOptions).toBe(false));
 
-      expect(result.current.showChips).toBe(false);
+      expect(result.current.showChips).toBe(true);
+      expect(result.current.frequentCategories.map((c) => c.id)).toContain(existing.categoryId);
     });
 
     it("remembers the account and shows a toast with the amount after saving", async () => {

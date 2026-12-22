@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const cal = vi.hoisted(() => ({ calibrateAccountAction: vi.fn() }));
-const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn() }));
+const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
 const tx = vi.hoisted(() => ({ listTransactionsAction: vi.fn() }));
 vi.mock("../actions/calibration.actions", () => cal);
 vi.mock("@/modules/accounts/actions/accounts.actions", () => acc);
@@ -21,7 +21,7 @@ const accounts = [
   { id: CARD, name: "Visa", type: "card", archivedAt: null, initialBalanceCents: 0, balanceCents: -35000 },
 ];
 
-function renderDialog(accountId: string) {
+function renderDialog(accountId?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -34,6 +34,7 @@ describe("CalibrationDialog negative balances", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     acc.listAccountsAction.mockResolvedValue({ ok: true, data: accounts });
+    acc.accountUsageAction.mockResolvedValue({ ok: true, data: [{ accountId: CARD, uses: 5 }] });
     tx.listTransactionsAction.mockResolvedValue({ ok: true, data: { items: [], totals: {} } });
     cal.calibrateAccountAction.mockResolvedValue({
       ok: true,
@@ -90,5 +91,22 @@ describe("CalibrationDialog negative balances", () => {
     await waitFor(() =>
       expect(cal.calibrateAccountAction).toHaveBeenLastCalledWith(expect.objectContaining({ realBalanceCents: 20000 })),
     );
+  });
+
+  it("without a fixed account, offers the accounts as buttons (the most used first) in their colours", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    const group = await screen.findByRole("radiogroup", { name: "Cuenta" });
+    await waitFor(() => expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Visa", "BBVA"]));
+    await user.click(within(group).getByRole("radio", { name: "BBVA" }));
+    expect(within(group).getByRole("radio", { name: "BBVA" })).toHaveClass("bg-account-violet");
+  });
+
+  it("with a fixed account, shows its name and no picker", async () => {
+    renderDialog(BANK);
+
+    expect(await screen.findByText("BBVA")).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "Cuenta" })).not.toBeInTheDocument();
   });
 });

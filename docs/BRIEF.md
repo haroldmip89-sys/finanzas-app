@@ -219,7 +219,9 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 20 | 025 | Páginas públicas de privacidad y condiciones (`/privacy`, `/terms`) | P1 | Hecha |
 | 21 | 026 | Eliminar mi cuenta desde Ajustes (datos en Neon y usuario en Clerk) | P1 | Hecha (falta tu revisión con una cuenta de prueba) |
 | 22 | 027 | Día de inicio del período (solo la tarjeta Balance del período), recordatorio y selector violeta en el resumen del día, saldos negativos con casilla, Tarjeta de crédito, límite de meses de presupuestos y barra de totales | P1 | Hecha (migración 0010 aplicada; falta tu revisión con sesión) |
-| 23 | 028 | Alcancía respaldada por cuenta real, cierre del balance del período e historial/notificación de balance; Opción C documentada como modalidad futura | P1 | Especificada; pendiente de implementación |
+| 23 | 028a | Alcancía respaldada por cuenta real, con dos modos a elegir (A simple y B con historial de cierres), cierre del período y campana | P1 | Aprobada; pendiente de implementación |
+| 24 | 028b | Metas de ahorro respaldadas por la Alcancía (asignaciones; migrar aportes y retiros de la spec 019) | P2 | Pendiente (después de la 028a) |
+| 25 | 029 | Color de las cuentas (migración 0012), selector de cuenta con botones (más usadas primero) en todos los formularios, categorías con botones al editar y texto de ayuda en Nueva cuenta | P1 | Hecha (migración 0012 sin aplicar; falta tu revisión con sesión) |
 
 Cambios respecto al v0.2: se añade 006b, que el v0.2 pide (navegación) pero no numera; las tarjetas pasan a una **versión ligera** (007a-1: sin fechas, límite ni cuotas, porque el usuario no quiere registrar ese detalle) y las cuotas (007a-2) quedan pospuestas; la spec 009a (dinero disponible) se construye **antes** que el dashboard, porque este lo muestra primero; y la compra consciente recibe el id 010c, porque el v0.2 no le asigna uno.
 
@@ -240,7 +242,7 @@ Dinero disponible simplificado (009a): **dinero líquido − deuda total de tarj
 
 4. **Período de planificación:** hoy es el mes calendario. Falta decidir si el usuario puede elegir el día de inicio (por ejemplo el día de cobro) o una fecha de próximo ingreso.
 8. **Configuraciones de usuario nuevas:** primer día de la semana, ocultar saldo por defecto en la cuenta, cuenta predeterminada, colchón mínimo y exportar o borrar datos (ideas, sin spec).
-9. **Alcancía y cierre de período (028):** decisiones de producto aprobadas y documentadas; implementación pendiente. La función será opcional y, si se activa, exigirá una cuenta real como Alcancía. La Opción C queda como alternativa futura.
+9. **Alcancía y cierre de período (028):** decisiones de producto aprobadas y documentadas; implementación pendiente. La función será opcional y, si se activa, exigirá una cuenta real como Alcancía. La Opción C de entonces pasó a llamarse modo B y se elige por configuración (spec 028a).
 
 ## 12. Fuera del MVP
 

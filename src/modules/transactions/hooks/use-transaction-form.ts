@@ -9,7 +9,7 @@ import { centsToPen, formatPen, penToCents } from "@/lib/money";
 import { useLastAccount } from "@/hooks/use-last-account";
 import { useZodForm } from "@/hooks/use-zod-form";
 import type { ExpensePrefill } from "@/modules/quick-add/hooks/use-quick-add";
-import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
+import { useAccountsByUse } from "@/modules/accounts/hooks/use-accounts-by-use";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 
 import {
@@ -18,6 +18,7 @@ import {
   type TransactionFormValues,
 } from "../schemas/transaction.schema";
 import type {
+  FrequentCategory,
   TransactionListItem,
   TransactionType,
 } from "../types/transaction.types";
@@ -67,7 +68,7 @@ export function useTransactionForm({
   onSuccess,
 }: Options) {
   const save = useSaveTransaction();
-  const accountsQuery = useAccounts(false);
+  const accountsQuery = useAccountsByUse();
   const categoriesQuery = useCategories(false);
   const { lastAccountId, saveLastAccount } = useLastAccount();
   // A prefilled category may not be among the frequent ones: show the full select then.
@@ -95,6 +96,7 @@ export function useTransactionForm({
   const accountOptions: SelectOption[] = (accountsQuery.data ?? []).map((a) => ({
     id: a.id,
     name: a.name,
+    color: a.color,
   }));
   if (transaction && !accountOptions.some((a) => a.id === transaction.accountId)) {
     accountOptions.push({ id: transaction.accountId, name: transaction.accountName });
@@ -116,7 +118,21 @@ export function useTransactionForm({
     });
   }
 
-  const frequentCategories = frequentQuery.data ?? [];
+  // The tiles: the most used categories and, when editing, the current one too, so it shows as chosen
+  // even if it is not among the most used.
+  const frequentCategories: FrequentCategory[] = [...(frequentQuery.data ?? [])];
+  if (
+    transaction &&
+    transaction.type === type &&
+    !frequentCategories.some((c) => c.id === transaction.categoryId)
+  ) {
+    frequentCategories.push({
+      id: transaction.categoryId,
+      name: transaction.categoryName,
+      icon: transaction.categoryIcon,
+      uses: 0,
+    });
+  }
 
   const submit = (addAnother: boolean) =>
     form.handleSubmit(async (values) => {
@@ -162,8 +178,8 @@ export function useTransactionForm({
     accountOptions,
     categoryOptions,
     frequentCategories,
-    // Chips are for quick creation; editing keeps the full select.
-    showChips: !transaction && !showAllCategories && frequentCategories.length > 0,
+    // The same tiles when creating and when editing; "Más…" opens the full select.
+    showChips: !showAllCategories && frequentCategories.length > 0,
     showAllCategories: () => setShowAllCategories(true),
     isLoadingOptions: accountsQuery.isPending || categoriesQuery.isPending,
     hasNoAccounts: !accountsQuery.isPending && accountOptions.length === 0,

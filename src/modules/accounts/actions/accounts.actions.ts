@@ -10,7 +10,7 @@ import {
   listAccountsSchema,
 } from "../schemas/account.schema";
 import { accountsService } from "../services/accounts.service";
-import type { Account, AccountWithBalance } from "../types/account.types";
+import type { Account, AccountUsage, AccountWithBalance } from "../types/account.types";
 
 export async function listAccountsAction(
   input?: unknown,
@@ -19,6 +19,13 @@ export async function listAccountsAction(
     const userId = await requireUserId();
     const { includeArchived } = listAccountsSchema.parse(input ?? {});
     return accountsService.list(userId, { includeArchived });
+  });
+}
+
+export async function accountUsageAction(): Promise<ActionResult<AccountUsage[]>> {
+  return runAction(async () => {
+    const userId = await requireUserId();
+    return accountsService.usage(userId);
   });
 }
 

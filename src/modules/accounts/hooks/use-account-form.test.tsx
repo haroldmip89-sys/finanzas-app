@@ -28,6 +28,7 @@ const existing: Account = {
   type: "bank",
   initialBalanceCents: 15050,
   includeInAvailable: true,
+  color: "violet",
   archivedAt: null,
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -64,6 +65,7 @@ describe("useAccountForm", () => {
       type: "cash",
       initialBalanceCents: 0,
       includeInAvailable: true,
+      color: "violet",
     });
   });
 
@@ -85,6 +87,7 @@ describe("useAccountForm", () => {
       type: "cash",
       initialBalanceCents: 1250,
       includeInAvailable: true,
+      color: "violet",
     });
     expect(onSuccess).toHaveBeenCalled();
   });
@@ -104,6 +107,7 @@ describe("useAccountForm", () => {
       initialBalance: "150.50",
       negative: false,
       includeInAvailable: true,
+      color: "violet",
     });
 
     await act(async () => {
@@ -115,6 +119,7 @@ describe("useAccountForm", () => {
       type: "bank",
       initialBalanceCents: 15050,
       includeInAvailable: true,
+      color: "violet",
     });
     expect(onSuccess).toHaveBeenCalled();
   });
@@ -187,6 +192,7 @@ describe("useAccountForm", () => {
         type: "card",
         initialBalanceCents: -35050,
         includeInAvailable: true,
+        color: "violet",
       });
     });
 

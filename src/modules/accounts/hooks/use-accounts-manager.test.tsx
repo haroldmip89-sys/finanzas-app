@@ -25,6 +25,7 @@ const account: AccountWithBalance = {
   type: "bank",
   initialBalanceCents: 1000,
   includeInAvailable: true,
+  color: "violet",
   balanceCents: 1000,
   archivedAt: null,
   createdAt: new Date(),

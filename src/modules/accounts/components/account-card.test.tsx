@@ -12,6 +12,7 @@ const base: AccountWithBalance = {
   type: "bank",
   initialBalanceCents: 10000,
   includeInAvailable: true,
+  color: "violet",
   balanceCents: 82000,
   archivedAt: null,
   createdAt: new Date(),
@@ -106,5 +107,25 @@ describe("AccountCard", () => {
       expect(items).not.toContain("Calibrar saldo");
       expect(items).toContain("Desarchivar");
     });
+  });
+
+  it("colours the icon of the account with its reference colour, violet when it has none valid", () => {
+    const { container, unmount } = (() => {
+      const r = render(
+        <ul>
+          <AccountCard account={{ ...base, color: "green" }} onEdit={vi.fn()} onCalibrate={vi.fn()} onPay={vi.fn()} onToggleArchived={vi.fn()} onDelete={vi.fn()} />
+        </ul>,
+      );
+      return r;
+    })();
+    expect(container.querySelector("span.bg-account-green")).toBeInTheDocument();
+    unmount();
+
+    const other = render(
+      <ul>
+        <AccountCard account={{ ...base, color: "brown" }} onEdit={vi.fn()} onCalibrate={vi.fn()} onPay={vi.fn()} onToggleArchived={vi.fn()} onDelete={vi.fn()} />
+      </ul>,
+    );
+    expect(other.container.querySelector("span.bg-account-violet")).toBeInTheDocument();
   });
 });

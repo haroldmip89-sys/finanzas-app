@@ -1,0 +1,2 @@
+ALTER TABLE "accounts" ADD COLUMN "color" text DEFAULT 'violet' NOT NULL;--> statement-breakpoint
+ALTER TABLE "accounts" ADD CONSTRAINT "accounts_color_allowed" CHECK ("accounts"."color" in ('violet', 'blue', 'teal', 'green', 'amber', 'orange', 'red', 'pink'));

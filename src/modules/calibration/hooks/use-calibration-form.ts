@@ -7,7 +7,7 @@ import { ActionFailure, errorMessage } from "@/lib/action-result";
 import { composeSignedAmount, formatPen } from "@/lib/money";
 import { useZodForm } from "@/hooks/use-zod-form";
 import type { SelectOption } from "@/components/shared/entity-select";
-import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
+import { useAccountsByUse } from "@/modules/accounts/hooks/use-accounts-by-use";
 
 import { isCreditAccount } from "@/modules/accounts/account-kind";
 import { describeDebt } from "@/modules/accounts/card-summary";
@@ -28,7 +28,7 @@ type Options = {
 
 export function useCalibrationForm({ accountId, onSuccess }: Options) {
   const calibrate = useCalibrateAccount();
-  const accountsQuery = useAccounts(false);
+  const accountsQuery = useAccountsByUse();
   const defaults: CalibrationFormValues = { accountId: accountId ?? "", realBalance: "", negative: false };
   const { form, applyServerError, submitError } = useZodForm(calibrationFormSchema, defaults);
 
@@ -47,7 +47,7 @@ export function useCalibrationForm({ accountId, onSuccess }: Options) {
     }
   }, [accountId, accountsQuery.data, form]);
 
-  const accountOptions: SelectOption[] = accounts.map((a) => ({ id: a.id, name: a.name }));
+  const accountOptions: SelectOption[] = accounts.map((a) => ({ id: a.id, name: a.name, color: a.color }));
   const currentBalanceCents = selected ? selected.balanceCents : null;
   const isCard = selected ? isCreditAccount(selected.type) : false;
   const preview = getCalibrationPreview(currentBalanceCents, realBalance, { isCard });

@@ -5,6 +5,7 @@ import { formatPen } from "@/lib/money";
 
 import { isCreditAccount } from "../account-kind";
 import { describeDebt } from "../card-summary";
+import { accountColorStyle } from "@/lib/account-color-styles";
 import { ACCOUNT_TYPE_META } from "../constants/account-types";
 import type { AccountWithBalance } from "../types/account.types";
 
@@ -38,6 +39,7 @@ export function AccountCard({
   onDelete,
 }: AccountCardProps) {
   const meta = ACCOUNT_TYPE_META[account.type];
+  const color = accountColorStyle(account.color);
   const archived = account.archivedAt !== null;
   const isCard = isCreditAccount(account.type);
 
@@ -56,6 +58,7 @@ export function AccountCard({
   return (
     <ResourceCard
       icon={meta.icon}
+      iconClassName={`${color.bg} ${color.onBg}`}
       title={account.name}
       subtitle={
         isCard ? "Tarjeta de crédito" : `${meta.label} · Inicial ${hidden ? MASKED_AMOUNT : formatPen(account.initialBalanceCents)}`

@@ -2,6 +2,7 @@
 
 import { ActionFailure, errorMessage } from "@/lib/action-result";
 import { useZodForm } from "@/hooks/use-zod-form";
+import { DEFAULT_ACCOUNT_COLOR, isAccountColor } from "@/lib/account-colors";
 import { splitSignedAmount } from "@/lib/money";
 
 import { isCreditAccount } from "../account-kind";
@@ -24,6 +25,7 @@ function defaultsFor(account?: Account): AccountFormValues {
     type: account?.type ?? "cash",
     initialBalance: balance.amount,
     negative: balance.negative,
+    color: account && isAccountColor(account.color) ? account.color : DEFAULT_ACCOUNT_COLOR,
     includeInAvailable: account?.includeInAvailable ?? true,
   };
 }

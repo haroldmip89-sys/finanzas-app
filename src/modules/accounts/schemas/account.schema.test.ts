@@ -69,13 +69,13 @@ describe("toAccountInput", () => {
   it("treats an empty balance as 0", () => {
     expect(
       toAccountInput({ name: "Caja", type: "cash", initialBalance: "" }),
-    ).toEqual({ name: "Caja", type: "cash", initialBalanceCents: 0, includeInAvailable: undefined });
+    ).toEqual({ name: "Caja", type: "cash", initialBalanceCents: 0, includeInAvailable: undefined, color: "violet" });
   });
 
   it("converts the PEN string to cents", () => {
     expect(
       toAccountInput({ name: "Caja", type: "cash", initialBalance: "12.50" }),
-    ).toEqual({ name: "Caja", type: "cash", initialBalanceCents: 1250 });
+    ).toEqual({ name: "Caja", type: "cash", initialBalanceCents: 1250, color: "violet" });
   });
 });
 
@@ -83,7 +83,7 @@ describe("card debt in positive", () => {
   it("stores a typed debt of a card as a negative balance", () => {
     expect(
       toAccountInput({ name: "Visa", type: "card", initialBalance: "350.50" }),
-    ).toEqual({ name: "Visa", type: "card", initialBalanceCents: -35050, includeInAvailable: true });
+    ).toEqual({ name: "Visa", type: "card", initialBalanceCents: -35050, includeInAvailable: true, color: "violet" });
   });
 
   it("keeps the sign as typed for other accounts", () => {
@@ -148,5 +148,26 @@ describe("includeInAvailable (reserve toggle)", () => {
       toAccountInput({ name: "Visa", type: "card", initialBalance: "", includeInAvailable: false })
         .includeInAvailable,
     ).toBe(true);
+  });
+});
+
+describe("account colour", () => {
+  const base = { name: "BCP", type: "bank" as const, initialBalanceCents: 0 };
+
+  it("is violet when it is not given and accepts every colour of the palette", () => {
+    expect(accountInputSchema.parse(base).color).toBe("violet");
+    for (const color of ["violet", "blue", "teal", "green", "amber", "orange", "red", "pink"]) {
+      expect(accountInputSchema.parse({ ...base, color }).color).toBe(color);
+    }
+  });
+
+  it("rejects a colour that is not in the palette", () => {
+    expect(accountInputSchema.safeParse({ ...base, color: "#ff0000" }).success).toBe(false);
+    expect(accountInputSchema.safeParse({ ...base, color: "brown" }).success).toBe(false);
+  });
+
+  it("goes from the form to the server contract, violet by default", () => {
+    expect(toAccountInput({ name: "BCP", type: "bank", initialBalance: "", color: "blue" }).color).toBe("blue");
+    expect(toAccountInput({ name: "BCP", type: "bank", initialBalance: "" }).color).toBe("violet");
   });
 });

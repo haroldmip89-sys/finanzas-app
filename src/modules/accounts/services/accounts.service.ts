@@ -3,7 +3,7 @@ import { and, asc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import { db as defaultDb } from "@/db/client";
 import { accounts, categories, transactions } from "@/db/schema";
 import type { Database } from "@/db/types";
-import { currentMonthRange, previousMonthRange } from "@/lib/dates";
+import { addDays, currentMonthRange, previousMonthRange, todayInLima } from "@/lib/dates";
 import {
   AppError,
   PG_UNIQUE_VIOLATION,
@@ -14,7 +14,8 @@ import {
 import { ACCOUNT_LIMIT_MESSAGE, MAX_ACCOUNTS_PER_USER } from "../constants/account-limits";
 import { accountInputSchema, type AccountInput } from "../schemas/account.schema";
 import { accountBalanceSql } from "./account-balance";
-import type { Account, AccountWithBalance } from "../types/account.types";
+import { ACCOUNT_USAGE_DAYS } from "../constants/account-usage";
+import type { Account, AccountUsage, AccountWithBalance } from "../types/account.types";
 
 const DUPLICATE_MESSAGE = "Ya tienes una cuenta con ese nombre.";
 const NOT_FOUND_MESSAGE = "La cuenta no existe.";
@@ -182,8 +183,34 @@ export function createAccountsService(db: Database) {
     };
   }
 
+  /**
+   * How much each active account was used in the last 90 days (movements and
+   * transfers, on either side), most used first and then by name: the order the
+   * pickers show them in. One query.
+   */
+  async function usage(userId: string, now: Date = new Date()): Promise<AccountUsage[]> {
+    const since = addDays(todayInLima(now), -ACCOUNT_USAGE_DAYS);
+    const uses = sql<number>`(
+      (select count(*) from "transactions"
+        where "transactions"."account_id" = "accounts"."id"
+          and "transactions"."user_id" = "accounts"."user_id"
+          and "transactions"."date" >= ${since}::date)
+      + (select count(*) from "transfers"
+        where ("transfers"."from_account_id" = "accounts"."id" or "transfers"."to_account_id" = "accounts"."id")
+          and "transfers"."user_id" = "accounts"."user_id"
+          and "transfers"."date" >= ${since}::date)
+    )::int`;
+
+    return db
+      .select({ accountId: accounts.id, uses })
+      .from(accounts)
+      .where(and(eq(accounts.userId, userId), sql`${accounts.archivedAt} IS NULL`))
+      .orderBy(sql`2 desc`, asc(accounts.name));
+  }
+
   return {
     list,
+    usage,
     cardSpending,
     create,
     update,

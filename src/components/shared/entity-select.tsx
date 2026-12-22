@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export type SelectOption = { id: string; name: string };
+export type SelectOption = { id: string; name: string; /** Account colour key, for the account pickers. */ color?: string };
 
 type EntitySelectProps = {
   id: string;

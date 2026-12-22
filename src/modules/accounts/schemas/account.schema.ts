@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ACCOUNT_COLOR_KEYS, DEFAULT_ACCOUNT_COLOR } from "@/lib/account-colors";
 import { centsToPen, composeSignedAmount, penToCents } from "@/lib/money";
 import { AMOUNT_INVALID_MESSAGE, AMOUNT_OUT_OF_RANGE_MESSAGE, ID_INVALID_MESSAGE, MAX_CENTS } from "@/lib/validation";
 
@@ -13,6 +14,8 @@ const name = z
 
 const type = z.enum(ACCOUNT_TYPES, { error: "Elige un tipo de cuenta" });
 
+const color = z.enum(ACCOUNT_COLOR_KEYS, { error: "Elige un color" });
+
 /** Server contract: the balance travels as integer cents of PEN. */
 export const accountInputSchema = z.object({
   name,
@@ -24,6 +27,8 @@ export const accountInputSchema = z.object({
     .max(MAX_CENTS, AMOUNT_OUT_OF_RANGE_MESSAGE),
   // false = reserve (not counted as available money). Cards ignore it.
   includeInAvailable: z.boolean().optional(),
+  // Reference colour; violet when it is not given.
+  color: color.default(DEFAULT_ACCOUNT_COLOR),
 });
 
 /** Form contract: the user types the balance in PEN ("12.50"). */
@@ -39,6 +44,7 @@ export const accountFormSchema = z.object({
       "Ingresa un monto válido, ej. 120.50",
     ),
   includeInAvailable: z.boolean().optional(),
+  color: color.optional(),
   // The sign comes from a checkbox, so the amount is typed with the numeric keyboard.
   negative: z.boolean().optional(),
 });
@@ -49,7 +55,8 @@ export const listAccountsSchema = z.object({
   includeArchived: z.boolean().default(false),
 });
 
-export type AccountInput = z.infer<typeof accountInputSchema>;
+/** What the server accepts; the colour may be left out (it is violet then). */
+export type AccountInput = z.input<typeof accountInputSchema>;
 export type AccountFormValues = z.infer<typeof accountFormSchema>;
 
 /**
@@ -70,6 +77,7 @@ export function toAccountInput(values: AccountFormValues): AccountInput {
     initialBalanceCents: signedBalance(values.type, typed),
     // A card is debt, never available money: it always counts as "included".
     includeInAvailable: values.type === "card" ? true : values.includeInAvailable,
+    color: values.color ?? DEFAULT_ACCOUNT_COLOR,
   };
 }
 

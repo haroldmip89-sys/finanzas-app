@@ -53,6 +53,22 @@
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-account-violet: var(--account-violet);
+  --color-account-violet-foreground: var(--account-violet-foreground);
+  --color-account-blue: var(--account-blue);
+  --color-account-blue-foreground: var(--account-blue-foreground);
+  --color-account-teal: var(--account-teal);
+  --color-account-teal-foreground: var(--account-teal-foreground);
+  --color-account-green: var(--account-green);
+  --color-account-green-foreground: var(--account-green-foreground);
+  --color-account-amber: var(--account-amber);
+  --color-account-amber-foreground: var(--account-amber-foreground);
+  --color-account-orange: var(--account-orange);
+  --color-account-orange-foreground: var(--account-orange-foreground);
+  --color-account-red: var(--account-red);
+  --color-account-red-foreground: var(--account-red-foreground);
+  --color-account-pink: var(--account-pink);
+  --color-account-pink-foreground: var(--account-pink-foreground);
   --color-surface-pink-from: var(--surface-pink-from);
   --color-surface-pink-to: var(--surface-pink-to);
   --color-surface-money-from: var(--surface-money-from);
@@ -101,6 +117,23 @@
   --info: oklch(0.515 0.12 240);                 /* #006fa5 · 5.53:1 (marca «Estimado») */
   --info-foreground: oklch(0.985 0.008 240);
   /* Fondos con degradado de las tarjetas de Inicio (texto oscuro encima, contraste > 7:1) */
+  /* Colores de referencia de las cuentas (texto sobre el color con contraste > 4.5:1) */
+  --account-violet: oklch(0.50 0.175 285);
+  --account-violet-foreground: oklch(0.985 0.008 285);
+  --account-blue: oklch(0.50 0.14 250);
+  --account-blue-foreground: oklch(0.985 0.008 250);
+  --account-teal: oklch(0.50 0.09 190);
+  --account-teal-foreground: oklch(0.985 0.008 190);
+  --account-green: oklch(0.50 0.12 150);
+  --account-green-foreground: oklch(0.985 0.008 150);
+  --account-amber: oklch(0.62 0.13 75);
+  --account-amber-foreground: oklch(0.2 0.03 75);
+  --account-orange: oklch(0.54 0.15 45);
+  --account-orange-foreground: oklch(0.985 0.008 45);
+  --account-red: oklch(0.52 0.19 25);
+  --account-red-foreground: oklch(0.985 0.008 25);
+  --account-pink: oklch(0.52 0.17 350);
+  --account-pink-foreground: oklch(0.985 0.008 350);
   --surface-pink-from: oklch(0.955 0.04 355);
   --surface-pink-to: oklch(0.905 0.07 350);
   --surface-money-from: oklch(0.95 0.04 285);
@@ -154,6 +187,23 @@
   --success-foreground: oklch(0.19 0.04 150);
   --info: oklch(0.78 0.095 235);                 /* #78c1ec · 9.05:1 */
   --info-foreground: oklch(0.19 0.04 235);
+  /* Colores de referencia de las cuentas (texto sobre el color con contraste > 4.5:1) */
+  --account-violet: oklch(0.745 0.135 285);
+  --account-violet-foreground: oklch(0.19 0.045 285);
+  --account-blue: oklch(0.74 0.12 250);
+  --account-blue-foreground: oklch(0.19 0.045 250);
+  --account-teal: oklch(0.76 0.10 190);
+  --account-teal-foreground: oklch(0.19 0.045 190);
+  --account-green: oklch(0.78 0.13 150);
+  --account-green-foreground: oklch(0.19 0.045 150);
+  --account-amber: oklch(0.82 0.125 85);
+  --account-amber-foreground: oklch(0.19 0.045 75);
+  --account-orange: oklch(0.75 0.13 50);
+  --account-orange-foreground: oklch(0.19 0.045 45);
+  --account-red: oklch(0.72 0.16 25);
+  --account-red-foreground: oklch(0.19 0.045 25);
+  --account-pink: oklch(0.76 0.12 352);
+  --account-pink-foreground: oklch(0.19 0.045 350);
   --surface-pink-from: oklch(0.36 0.11 355);
   --surface-pink-to: oklch(0.28 0.085 345);
   --surface-money-from: oklch(0.30 0.085 285);

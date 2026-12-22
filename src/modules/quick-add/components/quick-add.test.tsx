@@ -260,7 +260,7 @@ describe("quick add", () => {
       await user.click(await screen.findByRole("menuitem", { name: /Resumen del día/ }));
 
       expect(await screen.findByRole("heading", { name: "Resumen del día" })).toBeInTheDocument();
-      expect(await screen.findByRole("tab", { name: "BBVA" })).toBeInTheDocument();
+      expect(await screen.findByRole("radio", { name: "BBVA" })).toBeInTheDocument();
     });
 
     it("does not offer 'Evaluar una compra' when the mindful purchase is off", async () => {

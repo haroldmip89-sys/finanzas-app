@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Controller } from "react-hook-form";
 
 import { EmptyState } from "@/components/shared/empty-state";
-import { EntitySelect } from "@/components/shared/entity-select";
+import { AccountPicker } from "@/components/shared/account-picker";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
 import { LARGE_AMOUNT_INPUT_CLASS, MoneyInput } from "@/components/shared/money-input";
@@ -107,11 +107,10 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
           control={t.form.control}
           name="fromAccountId"
           render={({ field }) => (
-            <EntitySelect
-              id="tr-from"
+            <AccountPicker
+              label="Cuenta de origen"
               value={field.value}
               options={t.fromOptions}
-              placeholder="Cuenta de origen"
               onChange={t.changeFrom}
             />
           )}
@@ -129,11 +128,10 @@ function TransferForm({ transfer, payCardId, onClose }: TransferFormProps) {
             control={t.form.control}
             name="toAccountId"
             render={({ field }) => (
-              <EntitySelect
-                id="tr-to"
+              <AccountPicker
+                label="Cuenta de destino"
                 value={field.value}
                 options={t.toOptions}
-                placeholder="Cuenta de destino"
                 onChange={field.onChange}
               />
             )}

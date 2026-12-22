@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Controller } from "react-hook-form";
 
 import { EmptyState } from "@/components/shared/empty-state";
-import { EntitySelect } from "@/components/shared/entity-select";
+import { AccountPicker } from "@/components/shared/account-picker";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
 import { MoneyInput } from "@/components/shared/money-input";
@@ -103,11 +103,10 @@ function CalibrationForm({ accountId, onClose }: CalibrationFormProps) {
             control={c.form.control}
             name="accountId"
             render={({ field }) => (
-              <EntitySelect
-                id="cal-account"
+              <AccountPicker
+                label="Cuenta"
                 value={field.value}
                 options={c.accountOptions}
-                placeholder="Elige una cuenta"
                 onChange={field.onChange}
               />
             )}

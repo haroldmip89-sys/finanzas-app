@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Controller } from "react-hook-form";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { AccountPicker } from "@/components/shared/account-picker";
 import { EntitySelect } from "@/components/shared/entity-select";
 import { ErrorMessage } from "@/components/shared/error-message";
 import { FormField } from "@/components/shared/form-field";
@@ -119,11 +120,10 @@ function TransactionForm({ transaction, defaultType, prefill, onClose }: Transac
           control={t.form.control}
           name="accountId"
           render={({ field }) => (
-            <EntitySelect
-              id="tx-account"
+            <AccountPicker
+              label="Cuenta"
               value={field.value}
               options={t.accountOptions}
-              placeholder="Elige una cuenta"
               onChange={field.onChange}
             />
           )}

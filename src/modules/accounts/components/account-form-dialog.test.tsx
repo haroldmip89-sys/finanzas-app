@@ -122,4 +122,40 @@ describe("AccountFormDialog negative balances", () => {
     renderDialog(existing("card", 5000) as never);
     expect(screen.getByRole("checkbox", { name: "Tengo saldo a favor" })).toBeChecked();
   });
+
+  describe("colour and name hint", () => {
+    it("shows the hint in the name field", () => {
+      renderDialog();
+
+      expect(screen.getByLabelText("Nombre")).toHaveAttribute("placeholder", "Nombre de tu banco o billetera: ejemplo BCP");
+    });
+
+    it("starts with violet chosen and saves the colour that is picked", async () => {
+      const user = userEvent.setup();
+      renderDialog();
+      expect(screen.getByRole("radio", { name: "Violeta" })).toHaveAttribute("aria-checked", "true");
+
+      await user.type(screen.getByLabelText("Nombre"), "BCP");
+      await user.click(screen.getByRole("radio", { name: "Azul" }));
+      await user.click(screen.getByRole("button", { name: /Guardar|Crear/ }));
+
+      await waitFor(() => expect(acc.createAccountAction).toHaveBeenCalledWith(expect.objectContaining({ color: "blue" })));
+    });
+
+    it("saves violet when the colour is left as it was", async () => {
+      const user = userEvent.setup();
+      renderDialog();
+
+      await user.type(screen.getByLabelText("Nombre"), "BCP");
+      await user.click(screen.getByRole("button", { name: /Guardar|Crear/ }));
+
+      await waitFor(() => expect(acc.createAccountAction).toHaveBeenCalledWith(expect.objectContaining({ color: "violet" })));
+    });
+
+    it("opens an account with its colour chosen", () => {
+      renderDialog({ ...existing("bank", 0), color: "teal" } as never);
+
+      expect(screen.getByRole("radio", { name: "Turquesa" })).toHaveAttribute("aria-checked", "true");
+    });
+  });
 });

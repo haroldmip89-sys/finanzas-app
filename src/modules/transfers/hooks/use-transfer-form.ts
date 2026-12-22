@@ -10,7 +10,7 @@ import { useZodForm } from "@/hooks/use-zod-form";
 import type { SelectOption } from "@/components/shared/entity-select";
 import { isLiquidAccount } from "@/modules/accounts/account-kind";
 import { getDebtCents } from "@/modules/accounts/card-summary";
-import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
+import { useAccountsByUse } from "@/modules/accounts/hooks/use-accounts-by-use";
 
 import {
   toTransferInput,
@@ -48,7 +48,7 @@ type Options = {
 
 export function useTransferForm({ transfer, payCardId, onSuccess }: Options) {
   const save = useSaveTransfer();
-  const accountsQuery = useAccounts(false);
+  const accountsQuery = useAccountsByUse();
   const { form, applyServerError, submitError } = useZodForm(
     transferFormSchema,
     defaultsFor(transfer, payCardId),
@@ -72,6 +72,7 @@ export function useTransferForm({ transfer, payCardId, onSuccess }: Options) {
   const activeOptions: SelectOption[] = (accountsQuery.data ?? []).map((a) => ({
     id: a.id,
     name: a.name,
+    color: a.color,
   }));
   const withCurrent = (current: SelectOption | undefined) =>
     current && !activeOptions.some((a) => a.id === current.id)
@@ -81,14 +82,14 @@ export function useTransferForm({ transfer, payCardId, onSuccess }: Options) {
   // A card is paid from liquid accounts only, and the destination is the card.
   const liquidOptions: SelectOption[] = accounts
     .filter((a) => isLiquidAccount(a.type))
-    .map((a) => ({ id: a.id, name: a.name }));
+    .map((a) => ({ id: a.id, name: a.name, color: a.color }));
   const fromOptions = payCardId
     ? liquidOptions
     : withCurrent(transfer && { id: transfer.fromAccountId, name: transfer.fromAccountName });
   // The destination cannot be the origin.
   const toOptions = payCardId
     ? card
-      ? [{ id: card.id, name: card.name }]
+      ? [{ id: card.id, name: card.name, color: card.color }]
       : []
     : withCurrent(transfer && { id: transfer.toAccountId, name: transfer.toAccountName }).filter(
         (a) => a.id !== fromAccountId,

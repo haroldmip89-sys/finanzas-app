@@ -27,7 +27,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
+import { DEFAULT_ACCOUNT_COLOR } from "@/lib/account-colors";
 import { ACCOUNT_FORM_TEXTS } from "../constants/account-form-texts";
+import { AccountColorPicker } from "./account-color-picker";
 import { ACCOUNT_TYPE_OPTIONS } from "../constants/account-types";
 import { useAccountForm } from "../hooks/use-account-form";
 import type { Account } from "../types/account.types";
@@ -54,6 +56,7 @@ function AccountForm({ account, onClose }: AccountFormProps) {
       <FormField label="Nombre" htmlFor="account-name" error={errors.name?.message}>
         <Input
           id="account-name"
+          placeholder={ACCOUNT_FORM_TEXTS.namePlaceholder}
           autoFocus
           autoComplete="off"
           aria-invalid={Boolean(errors.name)}
@@ -82,6 +85,20 @@ function AccountForm({ account, onClose }: AccountFormProps) {
                 ))}
               </SelectContent>
             </Select>
+          )}
+        />
+      </FormField>
+
+      <FormField
+        label={ACCOUNT_FORM_TEXTS.colorLabel}
+        htmlFor="account-color"
+        info={ACCOUNT_FORM_TEXTS.colorInfo}
+      >
+        <Controller
+          control={form.control}
+          name="color"
+          render={({ field }) => (
+            <AccountColorPicker value={field.value ?? DEFAULT_ACCOUNT_COLOR} onChange={field.onChange} />
           )}
         />
       </FormField>
