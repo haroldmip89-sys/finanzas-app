@@ -91,9 +91,11 @@ function AccountPiggyCard({ accountId, onEdit, onCalibrate }: PiggyAccountCardPr
           {hidden ? MASKED_AMOUNT : formatPen(account.balanceCents)}
         </p>
         <GoalsLines />
-        <Button type="button" onClick={() => setOpen(true)} className="fx-shine mt-1">
-          {PIGGY_TEXTS.reserve}
-        </Button>
+        <div className="mt-1 flex justify-center">
+          <Button type="button" onClick={() => setOpen(true)} className="fx-shine">
+            {PIGGY_TEXTS.reserve}
+          </Button>
+        </div>
       </div>
       <ActionsMenu actions={actions} label={`Acciones de ${account.name}`} />
       <ReserveDialog open={open} onClose={() => setOpen(false)} />
