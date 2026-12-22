@@ -108,11 +108,14 @@ describe("PiggyAccountCard", () => {
 
   it("shows the real balance of the account that is the piggy bank, with its drawing, and opens Reservar", async () => {
     const user = userEvent.setup();
-    const { container } = renderWith(<PiggyAccountCard />);
+    const { container } = renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
 
     const card = await screen.findByRole("region", { name: "Alcancía" });
+    // The label floats on the border; name and type of the account are still there.
+    expect(card).toHaveTextContent("Alcancía");
     expect(card).toHaveTextContent("Ahorros");
-    expect(card).toHaveTextContent("S/ 250.00");
+    expect(card).toHaveTextContent(/S\/\s250\.00/);
+    expect(card.className).toMatch(/fx-card-gold/);
     expect(container.querySelector("svg.piggy-art")).toBeInTheDocument();
 
     await user.click(within(card).getByRole("button", { name: "Reservar" }));
@@ -121,7 +124,7 @@ describe("PiggyAccountCard", () => {
 
   it("hides the amount when the person hides the balance", async () => {
     window.localStorage.setItem("yupi:hide-balance", "1");
-    renderWith(<PiggyAccountCard />);
+    renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
 
     const card = await screen.findByRole("region", { name: "Alcancía" });
     expect(card).toHaveTextContent("S/ ****.**");
@@ -130,9 +133,25 @@ describe("PiggyAccountCard", () => {
 
   it("shows nothing while the function is off", async () => {
     pg.getPiggySettingsAction.mockResolvedValue(ok(off));
-    renderWith(<PiggyAccountCard />);
+    renderWith(<PiggyAccountCard onEdit={vi.fn()} onCalibrate={vi.fn()} />);
 
     await waitFor(() => expect(pg.getPiggySettingsAction).toHaveBeenCalled());
     expect(screen.queryByRole("region", { name: "Alcancía" })).not.toBeInTheDocument();
+  });
+
+  it("has the menu with Editar and Calibrar saldo, and no way to archive or delete it", async () => {
+    const onEdit = vi.fn();
+    const onCalibrate = vi.fn();
+    const user = userEvent.setup();
+    renderWith(<PiggyAccountCard onEdit={onEdit} onCalibrate={onCalibrate} />);
+
+    const card = await screen.findByRole("region", { name: "Alcancía" });
+    await user.click(within(card).getByRole("button", { name: /Acciones de/ }));
+
+    expect(await screen.findByRole("menuitem", { name: "Editar" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Calibrar saldo" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Archivar|Eliminar/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Editar" }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
   });
 });

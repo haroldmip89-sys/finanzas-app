@@ -17,7 +17,7 @@ export type NavItem = {
 // Cada spec agrega aquí su destino cuando exista.
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard, matches: ["/weekly"] },
-  { href: "/transactions", label: "Movimientos", icon: Receipt, matches: ["/transfers"] },
+  { href: "/transactions", label: "Movimientos", icon: Receipt, matches: ["/transfers", "/closings"] },
   { href: "/accounts", label: "Ahorros", icon: PiggyBank, matches: ["/budgets", "/goals"] },
 ];
 
@@ -26,7 +26,7 @@ export const settingsItem: NavItem = {
   href: "/settings",
   label: "Ajustes",
   icon: Settings,
-  matches: ["/categories", "/avoided", "/mindful", "/guide", "/faq", "/period", "/piggy", "/closings", "/glossary"],
+  matches: ["/categories", "/avoided", "/mindful", "/guide", "/faq", "/period", "/piggy", "/glossary"],
 };
 
 // Barra inferior (móvil): Presupuestos es una pestaña de Ahorros.

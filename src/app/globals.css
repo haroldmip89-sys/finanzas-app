@@ -71,6 +71,10 @@
   --color-account-pink-foreground: var(--account-pink-foreground);
   --color-surface-pink-from: var(--surface-pink-from);
   --color-surface-pink-to: var(--surface-pink-to);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-surface-gold-from: var(--surface-gold-from);
+  --color-surface-gold-to: var(--surface-gold-to);
   --color-surface-money-from: var(--surface-money-from);
   --color-surface-money-to: var(--surface-money-to);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -136,6 +140,10 @@
   --account-pink-foreground: oklch(0.985 0.008 350);
   --surface-pink-from: oklch(0.955 0.04 355);
   --surface-pink-to: oklch(0.905 0.07 350);
+  --gold: oklch(0.76 0.15 85);
+  --gold-foreground: oklch(0.2 0.05 80);
+  --surface-gold-from: oklch(0.96 0.06 92);
+  --surface-gold-to: oklch(0.89 0.12 82);
   --surface-money-from: oklch(0.95 0.04 285);
   --surface-money-to: oklch(0.91 0.06 235);
 
@@ -206,6 +214,10 @@
   --account-pink-foreground: oklch(0.19 0.045 350);
   --surface-pink-from: oklch(0.36 0.11 355);
   --surface-pink-to: oklch(0.28 0.085 345);
+  --gold: oklch(0.82 0.14 88);
+  --gold-foreground: oklch(0.2 0.05 80);
+  --surface-gold-from: oklch(0.38 0.08 88);
+  --surface-gold-to: oklch(0.28 0.065 75);
   --surface-money-from: oklch(0.30 0.085 285);
   --surface-money-to: oklch(0.27 0.075 235);
 
@@ -396,6 +408,18 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   animation: fx-spin 9s linear infinite;
+}
+
+/* The same turning border, in gold (the piggy bank). */
+.fx-card-gold::before {
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--fx-angle),
+    color-mix(in oklab, var(--gold) 95%, transparent),
+    color-mix(in oklab, var(--gold) 25%, transparent) 30%,
+    color-mix(in oklab, var(--gold) 25%, transparent) 70%,
+    color-mix(in oklab, var(--gold) 95%, white 20%)
+  );
 }
 
 /* The children of the element come in one after another. */

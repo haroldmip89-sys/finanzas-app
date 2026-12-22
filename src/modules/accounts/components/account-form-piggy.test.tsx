@@ -7,7 +7,6 @@ const pg = vi.hoisted(() => ({ getPiggySettingsAction: vi.fn() }));
 vi.mock("../actions/accounts.actions", () => acc);
 vi.mock("@/modules/piggy/actions/piggy.actions", () => pg);
 
-import { AccountCard } from "./account-card";
 import { AccountFormDialog } from "./account-form-dialog";
 
 const account = (id: string) => ({
@@ -56,23 +55,5 @@ describe("the account that is the piggy bank", () => {
     await waitFor(() => expect(pg.getPiggySettingsAction).toHaveBeenCalled());
     expect(screen.getByRole("switch", { name: /Incluir en dinero disponible/ })).not.toHaveAttribute("data-disabled");
     expect(screen.queryByText(/queda fuera del dinero disponible/)).not.toBeInTheDocument();
-  });
-
-  it("is marked with a badge in the list of accounts", () => {
-    render(
-      <ul>
-        <AccountCard
-          account={{ ...account(ID), balanceCents: 1000 } as never}
-          isPiggy
-          onEdit={vi.fn()}
-          onCalibrate={vi.fn()}
-          onPay={vi.fn()}
-          onToggleArchived={vi.fn()}
-          onDelete={vi.fn()}
-        />
-      </ul>,
-    );
-
-    expect(screen.getByText("Alcancía")).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Info } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { BalanceVisibilityToggle } from "@/components/shared/balance-visibility-toggle";
@@ -53,14 +53,7 @@ export function AvailableMoneyPanel({ money, allocation, hidden, onToggleHidden 
     <section aria-label="Dinero disponible" className="fx-card rounded-3xl border border-border bg-gradient-to-br from-surface-money-from to-surface-money-to p-5 text-card-foreground select-none">
       <div className="flex items-center gap-2.5">
         <h2 className="min-w-0 truncate text-[15px] font-semibold text-muted-foreground">Dinero disponible</h2>
-        <InfoTip
-          label={`Más información sobre ${ESTIMATE_LABEL}`}
-          text={ESTIMATE_NOTE}
-          className="h-6 rounded-full border border-dashed border-info px-2.5 text-xs font-semibold text-info hover:text-info"
-        >
-          <Info aria-hidden="true" className="size-3.5" />
-          {ESTIMATE_LABEL}
-        </InfoTip>
+        <InfoTip label={`Más información sobre ${ESTIMATE_LABEL}`} text={ESTIMATE_NOTE} className="text-info hover:text-info" />
         <BalanceVisibilityToggle hidden={hidden} onToggle={onToggleHidden} className="-my-2 ml-auto" />
       </div>
 

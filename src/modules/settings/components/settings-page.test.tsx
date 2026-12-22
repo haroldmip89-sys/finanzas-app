@@ -70,7 +70,7 @@ describe("SettingsPage", () => {
     expect(within(card).getByRole("button", { name: "Cambiar tema" })).toBeInTheDocument();
   });
 
-  it("lists the Alcancía and the history of closings before the frequently asked questions", () => {
+  it("lists the Alcancía before the frequently asked questions, and the history of closings is a tab of Movimientos", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <SettingsPage />
@@ -79,8 +79,8 @@ describe("SettingsPage", () => {
 
     const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href")).filter((h) => h?.startsWith("/"));
     expect(hrefs).toContain("/piggy");
-    expect(hrefs).toContain("/closings");
-    expect(hrefs.indexOf("/closings")).toBeLessThan(hrefs.indexOf("/faq"));
+    expect(hrefs).not.toContain("/closings");
+    expect(hrefs.indexOf("/piggy")).toBeLessThan(hrefs.indexOf("/faq"));
     expect(hrefs.at(-1)).toBe("/glossary");
   });
 });

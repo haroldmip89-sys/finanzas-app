@@ -30,6 +30,10 @@ export function AccountsPage() {
   const { hidden, toggle } = useBalanceVisibility();
   const piggy = usePiggySettings();
 
+  // The piggy bank has its own gold card, so it does not repeat among the ordinary ones.
+  const piggyId = piggy.settings.piggyEnabled ? piggy.settings.piggyAccountId : null;
+  const regularAccounts = m.regularAccounts.filter((a) => a.id !== piggyId);
+
   const createButton = (
     <Button onClick={m.openCreate} className="fx-shine w-full sm:w-auto">
       <Plus data-icon="inline-start" />
@@ -42,7 +46,6 @@ export function AccountsPage() {
       key={account.id}
       account={account}
       hidden={hidden}
-      isPiggy={piggy.settings.piggyEnabled && piggy.settings.piggyAccountId === account.id}
       onEdit={m.openEdit}
       onCalibrate={(a) => quickAdd.open("calibrate", { accountId: a.id })}
       onPay={(a) => quickAdd.open("pay-card", { accountId: a.id })}
@@ -54,6 +57,7 @@ export function AccountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        pose="happy"
         title="Cuentas"
         description="Dónde guardas tu dinero."
         action={createButton}
@@ -89,7 +93,10 @@ export function AccountsPage() {
         />
       ) : (
         <div className="space-y-6">
-          <PiggyAccountCard />
+          <PiggyAccountCard
+            onEdit={m.openEdit}
+            onCalibrate={(a) => quickAdd.open("calibrate", { accountId: a.id })}
+          />
 
           <AccountsSummary
             liquidCents={m.liquidCents}
@@ -99,13 +106,13 @@ export function AccountsPage() {
             cardSpending={m.cardSpending}
           />
 
-          {m.regularAccounts.length > 0 && (
+          {regularAccounts.length > 0 && (
             <section aria-labelledby="accounts-heading" className="space-y-3">
               <h2 id="accounts-heading" className="text-lg font-semibold">
                 Cuentas
               </h2>
               <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {m.regularAccounts.map((account) => renderCard(account))}
+                {regularAccounts.map((account) => renderCard(account))}
               </ul>
             </section>
           )}

@@ -68,7 +68,7 @@ describe("AvailableMoneyCard", () => {
     renderCard();
 
     expect(await screen.findByText(/S\/\s1,660\.70/)).toBeInTheDocument();
-    expect(screen.getByText("Estimado")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Más información sobre Estimado" })).toBeInTheDocument();
     expect(await screen.findByText(/Sin asignar a presupuestos/)).toBeInTheDocument();
     expect(screen.getByText(/hasta el 30 nov 2026/)).toBeInTheDocument();
     expect(screen.getByText(/≈ S\/\s103\.79/)).toBeInTheDocument();
@@ -147,7 +147,7 @@ describe("AvailableMoneyCard", () => {
     });
     renderCard();
 
-    expect(await screen.findByText("Estimado")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Más información sobre Estimado" })).toBeInTheDocument();
     expect(await screen.findByText(/Hasta el 30 nov 2026/)).toBeInTheDocument();
     expect(screen.queryByText(/promedio diario/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Sin asignar/)).not.toBeInTheDocument();
@@ -179,7 +179,7 @@ describe("AvailableMoneyCard", () => {
     acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 1000 })] });
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByText("Estimado")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Más información sobre Estimado" })).toBeInTheDocument();
   });
   describe("hiding the balance", () => {
     it("starts visible and offers to hide it", async () => {
@@ -206,8 +206,8 @@ describe("AvailableMoneyCard", () => {
       expect(screen.getByRole("button", { name: "Mostrar saldo" })).toBeInTheDocument();
       expect(container.textContent).not.toMatch(/\d[\d,]*\.\d{2}/);
       expect(container.textContent).toContain("S/ ****.**");
-      // The estimate label and the section titles stay.
-      expect(screen.getByText("Estimado")).toBeInTheDocument();
+      // The estimate icon and the section titles stay.
+      expect(screen.getByRole("button", { name: "Más información sobre Estimado" })).toBeInTheDocument();
       expect(screen.getByText("Disponible")).toBeInTheDocument();
     });
 
@@ -262,15 +262,16 @@ describe("AvailableMoneyCard", () => {
       expect(screen.getByText(/S\/\s1,234\.56/)).toBeInTheDocument();
     });
   });
-  describe("the Estimado label", () => {
+  describe("the info icon of the estimate", () => {
     const NOTE = /Es una estimación/;
 
-    it("opens a floating note when clicked and closes it when clicked again", async () => {
+    it("shows only the icon, without the word, and opens a floating note when clicked and closes it when clicked again", async () => {
       acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
       const user = userEvent.setup();
       renderCard();
-      const label = await screen.findByRole("button", { name: "Estimado" });
+      const label = await screen.findByRole("button", { name: "Más información sobre Estimado" });
 
+      expect(screen.queryByText("Estimado")).not.toBeInTheDocument();
       expect(label).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
 
@@ -287,7 +288,7 @@ describe("AvailableMoneyCard", () => {
       const user = userEvent.setup();
       renderCard();
 
-      await user.hover(await screen.findByRole("button", { name: "Estimado" }));
+      await user.hover(await screen.findByRole("button", { name: "Más información sobre Estimado" }));
 
       expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
     });
@@ -296,7 +297,7 @@ describe("AvailableMoneyCard", () => {
       acc.listAccountsAction.mockResolvedValue({ ok: true, data: [account({ balanceCents: 100000 })] });
       const user = userEvent.setup();
       renderCard();
-      (await screen.findByRole("button", { name: "Estimado" })).focus();
+      (await screen.findByRole("button", { name: "Más información sobre Estimado" })).focus();
 
       await user.keyboard("{Enter}");
 

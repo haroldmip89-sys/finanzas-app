@@ -1,4 +1,4 @@
-import { BookOpen, CalendarRange, CircleHelp, Compass, History, PiggyBank, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarRange, CircleHelp, Compass, PiggyBank, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -44,12 +44,6 @@ export const settingsItems: SettingsItem[] = [
     title: "Alcancía",
     description: "Aparta dinero real en una cuenta.",
     icon: PiggyBank,
-  },
-  {
-    href: "/closings",
-    title: "Historial de cierres",
-    description: "El balance de cada período.",
-    icon: History,
   },
   {
     href: "/faq",

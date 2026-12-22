@@ -57,4 +57,13 @@ describe("MovementsTabs", () => {
       screen.getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page"),
     ).toHaveLength(1);
   });
+
+  it("has the history of closings as a third tab, active on /closings", () => {
+    pathname.value = "/closings";
+    render(<MovementsTabs />);
+
+    expect(screen.getByRole("link", { name: "Cierres" })).toHaveAttribute("href", "/closings");
+    expect(screen.getByRole("link", { name: "Cierres" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Transacciones" })).not.toHaveAttribute("aria-current");
+  });
 });

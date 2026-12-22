@@ -171,3 +171,7 @@ El modo no es un campo: sale de dos interruptores independientes. Así se puede 
 - El cálculo de totales de ingresos y gastos se extrajo a `aggregateTransactions` (`transactions/services/transaction-totals.ts`), usada por la lista de movimientos y por el cierre.
 - El botón de tema se movió a Ajustes → Apariencia; la campana ocupa su lugar (móvil y escritorio) y solo aparece con el historial activo.
 - Spec 030: la campana se ve siempre; sin el historial invita a activarlo (antes, ese lugar quedaba libre).
+- El historial de cierres (`/closings`) pasó a ser una pestaña de Movimientos (Transacciones, Transferencias, Cierres) y salió de la lista de Ajustes. La Alcancía se ve en Ahorros → Cuentas; su configuración sigue en Ajustes → Alcancía.
+- Cuentas lleva un cerdito feliz en la cabecera.
+- La cuenta Alcancía tiene su propia tarjeta dorada en Ahorros → Cuentas (degradado dorado, borde dorado animado, etiqueta "Alcancía" flotando sobre el borde, nombre, tipo, saldo y Reservar) y ya no se repite entre las cuentas normales. Menú: solo Editar y Calibrar saldo.
+- La palabra "Estimado" salió de la tarjeta de dinero disponible: queda solo el icono de información con su globo.

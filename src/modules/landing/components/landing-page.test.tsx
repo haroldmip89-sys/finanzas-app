@@ -57,11 +57,11 @@ describe("LandingPage", () => {
       expect(within(section()).getByText("Cifras de ejemplo, no son datos reales.")).toBeInTheDocument();
     });
 
-    it("has the Estimado bubble that opens on click, like the app", async () => {
+    it("has the info icon of the estimate that opens a bubble on click, like the app", async () => {
       const user = userEvent.setup();
       render(<LandingPage />);
 
-      await user.click(within(section()).getByRole("button", { name: "Estimado" }));
+      await user.click(within(section()).getByRole("button", { name: "Más información sobre Estimado" }));
 
       expect(await screen.findByText(/Es una estimación/)).toBeInTheDocument();
     });

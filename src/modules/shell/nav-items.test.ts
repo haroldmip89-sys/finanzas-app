@@ -32,6 +32,7 @@ describe("isItemActive", () => {
   it("is active on its extra routes", () => {
     expect(isItemActive("/transfers", movements)).toBe(true);
     expect(isItemActive("/transfers/anything", movements)).toBe(true);
+    expect(isItemActive("/closings", movements)).toBe(true);
   });
 
   it("keeps Ahorros active on the goals page", () => {
