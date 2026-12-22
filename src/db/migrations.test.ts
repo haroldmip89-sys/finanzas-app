@@ -28,6 +28,7 @@ describe("migrations", () => {
       "categories",
       "entry_batches",
       "faq_entries",
+      "glossary_terms",
       "goal_contributions",
       "goals",
       "period_closings",

@@ -1,4 +1,4 @@
-import { CalendarRange, CircleHelp, Compass, History, PiggyBank, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarRange, CircleHelp, Compass, History, PiggyBank, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -56,5 +56,11 @@ export const settingsItems: SettingsItem[] = [
     title: "Preguntas frecuentes",
     description: "Cómo funciona Yupi!, en pocas líneas.",
     icon: CircleHelp,
+  },
+  {
+    href: "/glossary",
+    title: "Glosario",
+    description: "Qué significa cada palabra.",
+    icon: BookOpen,
   },
 ];

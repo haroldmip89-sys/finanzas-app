@@ -99,6 +99,13 @@
       "when": 1797913125543,
       "tag": "0013_piggy_and_period_closings",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797915483844,
+      "tag": "0014_glossary_terms",
+      "breakpoints": true
     }
   ]
 }

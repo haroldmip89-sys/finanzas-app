@@ -15,7 +15,8 @@ describe("settingsItems", () => {
     expect(new Set(settingsItems.map((i) => i.href)).size).toBe(settingsItems.length);
   });
 
-  it("puts the frequently asked questions last", () => {
-    expect(settingsItems.at(-1)?.href).toBe("/faq");
+  it("puts the glossary last, right after the frequently asked questions", () => {
+    expect(settingsItems.at(-1)?.href).toBe("/glossary");
+    expect(settingsItems.at(-2)?.href).toBe("/faq");
   });
 });

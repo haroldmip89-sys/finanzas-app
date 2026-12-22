@@ -82,4 +82,6 @@ export const BELL_TEXTS = {
   dismissNote: "Quitar un aviso solo lo saca de aquí: el cierre sigue en el historial.",
   history: "Ver historial",
   unread: "Hay avisos sin ver",
+  off: "Activa el historial de cierres para recibir el balance de cada período.",
+  offLink: "Ir a Alcancía",
 } as const;

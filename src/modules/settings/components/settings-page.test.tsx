@@ -10,7 +10,7 @@ vi.mock("@/modules/account-deletion/actions/account-deletion.actions", () => ({ 
 import { SettingsPage } from "./settings-page";
 
 describe("SettingsPage", () => {
-  it("puts the danger zone with Eliminar mi cuenta after all the options, and the FAQ last among them", () => {
+  it("puts the danger zone with Eliminar mi cuenta after all the options, and the glossary last, after the FAQ", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <SettingsPage />
@@ -21,7 +21,8 @@ describe("SettingsPage", () => {
       .getAllByRole("link")
       .map((l) => l.getAttribute("href"))
       .filter((href) => href?.startsWith("/"));
-    expect(links.at(-1)).toBe("/faq");
+    expect(links.at(-1)).toBe("/glossary");
+    expect(links.at(-2)).toBe("/faq");
 
     const zone = screen.getByRole("region", { name: "Zona de peligro" });
     const lastLink = screen.getAllByRole("link").at(-1)!;
@@ -80,6 +81,6 @@ describe("SettingsPage", () => {
     expect(hrefs).toContain("/piggy");
     expect(hrefs).toContain("/closings");
     expect(hrefs.indexOf("/closings")).toBeLessThan(hrefs.indexOf("/faq"));
-    expect(hrefs.at(-1)).toBe("/faq");
+    expect(hrefs.at(-1)).toBe("/glossary");
   });
 });

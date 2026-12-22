@@ -71,12 +71,16 @@ describe("NotificationsBell", () => {
     cl.dismissAllClosingsAction.mockResolvedValue(ok(null));
   });
 
-  it("is not shown while the history of closings is off, and asks for no notices", async () => {
+  it("is always there: while the history is off it invites to turn it on, and asks for no notices", async () => {
     pg.getPiggySettingsAction.mockResolvedValue(ok(settings(false)));
     renderBell();
 
-    await waitFor(() => expect(pg.getPiggySettingsAction).toHaveBeenCalled());
-    expect(screen.queryByRole("button", { name: /Notificaciones/ })).not.toBeInTheDocument();
+    const bell = await screen.findByRole("button", { name: /Notificaciones/ });
+    await userEvent.click(bell);
+
+    expect(await screen.findByText(/Activa el historial de cierres/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ir a Alcancía" })).toHaveAttribute("href", "/piggy");
+    expect(screen.queryByRole("link", { name: /Ver historial/ })).not.toBeInTheDocument();
     expect(cl.closingNoticesAction).not.toHaveBeenCalled();
   });
 

@@ -26,8 +26,8 @@ export function useNotificationsBell() {
   const lastId = items[0]?.id ?? null;
 
   return {
-    // Without the history the bell is not shown at all and its place stays free.
-    visible: settings.closingEnabled,
+    // The bell is always there; without the history it invites to turn it on.
+    isOn: settings.closingEnabled,
     items,
     hasUnseen: (notices.data?.unseenCount ?? 0) > 0,
     open: (item: ClosingItem) => {

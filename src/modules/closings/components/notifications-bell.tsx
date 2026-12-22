@@ -16,13 +16,11 @@ import { ClosingDetailDialog } from "./closing-detail-dialog";
 
 /**
  * The bell: the notices of the period closings. Taking a notice off only hides it here;
- * the closing stays in the history. It takes the place of the theme button, and only exists
- * while the history of closings is on.
+ * the closing stays in the history. It takes the place of the theme button and is always there:
+ * while the history of closings is off, it invites to turn it on.
  */
 export function NotificationsBell() {
   const b = useNotificationsBell();
-  if (!b.visible) return null;
-
   return (
     <>
       <Popover>
@@ -36,7 +34,17 @@ export function NotificationsBell() {
         <PopoverContent side="bottom" align="end" className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-3">
           <p className="text-[15px] font-semibold">{BELL_TEXTS.title}</p>
 
-          {b.items.length === 0 ? (
+          {!b.isOn ? (
+            <div className="flex items-center gap-3 rounded-2xl bg-muted p-3">
+              <Mascot pose="sleeping" size={48} />
+              <div className="min-w-0 space-y-1">
+                <p className="text-sm text-muted-foreground">{BELL_TEXTS.off}</p>
+                <Link href="/piggy" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+                  {BELL_TEXTS.offLink}
+                </Link>
+              </div>
+            </div>
+          ) : b.items.length === 0 ? (
             <div className="flex items-center gap-3 rounded-2xl bg-muted p-3">
               <Mascot pose="sleeping" size={48} />
               <p className="text-sm text-muted-foreground">{BELL_TEXTS.empty}</p>
@@ -75,17 +83,21 @@ export function NotificationsBell() {
             </ul>
           )}
 
-          <p className="text-xs text-muted-foreground">{BELL_TEXTS.dismissNote}</p>
-          <div className="flex items-center justify-between gap-2">
-            <Link href="/closings" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
-              {BELL_TEXTS.history}
-            </Link>
-            {b.items.length > 0 && (
-              <Button type="button" variant="ghost" size="sm" onClick={b.dismissAll}>
-                {BELL_TEXTS.dismissAll}
-              </Button>
-            )}
-          </div>
+          {b.isOn && (
+            <>
+              <p className="text-xs text-muted-foreground">{BELL_TEXTS.dismissNote}</p>
+              <div className="flex items-center justify-between gap-2">
+                <Link href="/closings" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+                  {BELL_TEXTS.history}
+                </Link>
+                {b.items.length > 0 && (
+                  <Button type="button" variant="ghost" size="sm" onClick={b.dismissAll}>
+                    {BELL_TEXTS.dismissAll}
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
         </PopoverContent>
       </Popover>
       <ClosingDetailDialog closing={b.detail} canUndo={b.canUndoDetail} onClose={b.closeDetail} />

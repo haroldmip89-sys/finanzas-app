@@ -8,5 +8,3 @@ export const FAQ_TEXTS = {
   listLabel: "Preguntas y respuestas",
 } as const;
 
-/** Size (px) of the pig next to each question. */
-export const FAQ_MASCOT_SIZE = 32;

@@ -5,6 +5,7 @@ export { budgets } from "./budgets.table";
 export { categories } from "./categories.table";
 export { entryBatches } from "./entry-batches.table";
 export { faqEntries } from "./faq-entries.table";
+export { glossaryTerms } from "./glossary-terms.table";
 export { goalContributions } from "./goal-contributions.table";
 export { goals } from "./goals.table";
 export { periodClosings } from "./period-closings.table";

@@ -44,6 +44,7 @@ export function TransactionsPage() {
         onChange={m.setFilter}
         onReset={m.resetFilters}
         isFiltered={m.isFiltered}
+        total={m.filterTotal}
         accountOptions={m.accountOptions}
         categoryOptions={m.categoryOptions}
       />

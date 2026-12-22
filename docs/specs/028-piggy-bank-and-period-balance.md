@@ -170,3 +170,4 @@ El modo no es un campo: sale de dos interruptores independientes. Así se puede 
 - La **llave foránea compuesta** de `period_closings.transfer_id` obligó a añadir una restricción única `(id, user_id)` en `transfers` (en la misma migración, antes de la llave).
 - El cálculo de totales de ingresos y gastos se extrajo a `aggregateTransactions` (`transactions/services/transaction-totals.ts`), usada por la lista de movimientos y por el cierre.
 - El botón de tema se movió a Ajustes → Apariencia; la campana ocupa su lugar (móvil y escritorio) y solo aparece con el historial activo.
+- Spec 030: la campana se ve siempre; sin el historial invita a activarlo (antes, ese lugar quedaba libre).

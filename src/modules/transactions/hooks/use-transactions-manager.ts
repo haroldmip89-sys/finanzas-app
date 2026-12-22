@@ -6,6 +6,7 @@ import { errorMessage } from "@/lib/action-result";
 import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import { useCategories } from "@/modules/categories/hooks/use-categories";
 
+import { describeFilterTotal } from "../filter-total";
 import { groupByDay } from "../transactions-grouping";
 import type { TransactionListItem } from "../types/transaction.types";
 import { useDeleteTransaction } from "./use-transaction-mutations";
@@ -47,6 +48,8 @@ export function useTransactionsManager() {
     setFilter: filters.setFilter,
     resetFilters: filters.reset,
     isFiltered: !filters.isDefault,
+    // Shown next to the title of the filters, and only while something is filtered.
+    filterTotal: !filters.isDefault && page ? describeFilterTotal(filters.filters.type, page.totals) : null,
     accountOptions,
     categoryOptions,
 

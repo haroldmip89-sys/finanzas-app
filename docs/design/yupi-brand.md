@@ -28,6 +28,11 @@ Cada pregunta frecuente lleva la pose que dice su columna `pose` en la tabla `fa
 
 Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px a la derecha de los títulos de diálogo (el único tamaño pequeño que se anima, con `animated`; así el título no se mueve y la X de cerrar queda donde está). El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
 
+## Glosario y acordeón con cerdito
+
+- `PigAccordion` (compartido): título con un cerdito animado de 32 px a la izquierda, una respuesta abierta a la vez. Lo usan Preguntas frecuentes (`cool` en la cabecera) y el Glosario (`thinking` en la cabecera); cada término lleva la pose de la tabla.
+- **Total de los filtros:** una línea corta junto al título "Filtros", en `text-foreground`, solo con filtros activos; no cambia la altura del contenedor.
+
 ## Alcancía
 
 - **Ilustración** (`PiggyBankArt`, SVG decorativo): una alcancía rosa con degradados, con una moneda que cae por la ranura (animada desde 40 px, quieta con `prefers-reduced-motion`). Va en la página de la Alcancía y en su tarjeta de Ahorros → Cuentas.
