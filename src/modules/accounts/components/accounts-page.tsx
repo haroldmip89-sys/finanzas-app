@@ -13,6 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useBalanceVisibility } from "@/hooks/use-balance-visibility";
 
+import { PiggyAccountCard } from "@/modules/piggy/components/piggy-account-card";
+import { usePiggySettings } from "@/modules/piggy/hooks/use-piggy";
 import { useQuickAdd } from "@/modules/quick-add/hooks/use-quick-add";
 
 import { useAccountsManager } from "../hooks/use-accounts-manager";
@@ -26,6 +28,7 @@ export function AccountsPage() {
   const m = useAccountsManager();
   const quickAdd = useQuickAdd();
   const { hidden, toggle } = useBalanceVisibility();
+  const piggy = usePiggySettings();
 
   const createButton = (
     <Button onClick={m.openCreate} className="fx-shine w-full sm:w-auto">
@@ -39,6 +42,7 @@ export function AccountsPage() {
       key={account.id}
       account={account}
       hidden={hidden}
+      isPiggy={piggy.settings.piggyEnabled && piggy.settings.piggyAccountId === account.id}
       onEdit={m.openEdit}
       onCalibrate={(a) => quickAdd.open("calibrate", { accountId: a.id })}
       onPay={(a) => quickAdd.open("pay-card", { accountId: a.id })}
@@ -85,6 +89,8 @@ export function AccountsPage() {
         />
       ) : (
         <div className="space-y-6">
+          <PiggyAccountCard />
+
           <AccountsSummary
             liquidCents={m.liquidCents}
             debtCents={m.debtCents}

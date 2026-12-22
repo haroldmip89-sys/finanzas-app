@@ -1,9 +1,9 @@
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { YupiWordmark } from "@/components/shared/yupi-wordmark";
 import { HOME_PATH } from "@/lib/routes";
+import { NotificationsBell } from "@/modules/closings/components/notifications-bell";
 import { QuickAddNewButton } from "@/modules/quick-add/components/quick-add-new-button";
 
 import { navItems, settingsItem } from "../nav-items";
@@ -53,7 +53,7 @@ export function AppSidebar() {
       </div>
       <div className="mt-2 flex flex-col items-center gap-3 border-t border-sidebar-border pt-3 lg:flex-row lg:justify-between lg:px-1">
         <UserButton />
-        <ThemeToggle />
+        <NotificationsBell />
       </div>
     </aside>
   );

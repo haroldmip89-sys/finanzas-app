@@ -12,6 +12,7 @@ import {
   entryBatches,
   goalContributions,
   goals,
+  periodClosings,
   transactions,
   transfers,
   userSettings,
@@ -48,6 +49,15 @@ async function seed(t: TestDb, userId: string) {
   await t.db.insert(goalContributions).values({ userId, goalId: goal.id, amountCents: 10000, date: "2026-12-01" });
   await t.db.insert(entryBatches).values({ userId, idempotencyKey: crypto.randomUUID() });
   await t.db.insert(userSettings).values({ userId });
+  await t.db.insert(periodClosings).values({
+    userId,
+    periodFrom: "2026-11-01",
+    periodTo: "2026-11-30",
+    startDay: 1,
+    incomeCents: 100000,
+    expenseCents: 60000,
+    balanceCents: 40000,
+  });
 }
 
 async function rowsOf(t: TestDb, userId: string) {
@@ -80,7 +90,7 @@ describe("account deletion service", () => {
     vi.clearAllMocks();
     deleteIdentity.mockResolvedValue(undefined);
     await t.client.exec(
-      "TRUNCATE transactions, transfers, budgets, avoided_purchases, goal_contributions, entry_batches, goals, accounts, categories, user_settings RESTART IDENTITY CASCADE",
+      "TRUNCATE period_closings, transactions, transfers, budgets, avoided_purchases, goal_contributions, entry_batches, goals, accounts, categories, user_settings RESTART IDENTITY CASCADE",
     );
   });
 

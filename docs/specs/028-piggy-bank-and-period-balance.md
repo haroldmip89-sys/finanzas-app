@@ -1,6 +1,6 @@
 # Alcancía y cierre del período (028a)
 
-Estado: aprobada
+Estado: hecha (migración 0013 sin aplicar a Neon; falta tu revisión con sesión)
 
 **Relacionado:** `docs/GLOSSARY.md`, `docs/BRIEF.md`, specs 005, 007, 009a, 019, 026 y 027, `docs/refactor-nextjs-neon.md`.
 
@@ -163,3 +163,10 @@ El modo no es un campo: sale de dos interruptores independientes. Así se puede 
   3. **Campana:** un punto discreto, sin número.
   4. **Botón de tema:** solo en Ajustes → Apariencia (más la bienvenida y el inicio de sesión, que no tienen Ajustes).
 - El modo con historial se llama **B** (antes "Opción C").
+
+## Notas de la implementación
+
+- **Solo se puede deshacer el último cierre** (el más reciente que no esté deshecho). Así la línea de tiempo no deja huecos y los períodos pendientes se calculan sin ambigüedad.
+- La **llave foránea compuesta** de `period_closings.transfer_id` obligó a añadir una restricción única `(id, user_id)` en `transfers` (en la misma migración, antes de la llave).
+- El cálculo de totales de ingresos y gastos se extrajo a `aggregateTransactions` (`transactions/services/transaction-totals.ts`), usada por la lista de movimientos y por el cierre.
+- El botón de tema se movió a Ajustes → Apariencia; la campana ocupa su lugar (móvil y escritorio) y solo aparece con el historial activo.

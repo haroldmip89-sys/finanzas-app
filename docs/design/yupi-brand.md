@@ -28,6 +28,11 @@ Cada pregunta frecuente lleva la pose que dice su columna `pose` en la tabla `fa
 
 Tamaños: 96 px en estados vacíos, 40 px en globos y avisos, 32 px en cabeceras de página (solo desde 640 px) y 28 px a la derecha de los títulos de diálogo (el único tamaño pequeño que se anima, con `animated`; así el título no se mueve y la X de cerrar queda donde está). El cerdito es siempre decorativo y nunca tapa una cifra ni un botón.
 
+## Alcancía
+
+- **Ilustración** (`PiggyBankArt`, SVG decorativo): una alcancía rosa con degradados, con una moneda que cae por la ranura (animada desde 40 px, quieta con `prefers-reduced-motion`). Va en la página de la Alcancía y en su tarjeta de Ahorros → Cuentas.
+- **Cerditos:** con dinero (`rich`) en la cabecera de `/piggy` y en Reservar; celebrando en un cierre con balance positivo; pensando en uno con balance cero o negativo (tono calmado); durmiendo en la campana vacía.
+
 ## Colores de las cuentas
 
 Cada cuenta tiene un color de referencia (spec 029), una clave de una paleta fija de 8: violeta (por defecto, el de la marca), azul, turquesa, verde, ámbar, naranja, rojo y rosa. Son tokens `--account-*` y `--account-*-foreground` en `globals.css`, con valores para tema claro y oscuro y contraste de texto mayor a 4.5:1. Se ven en los botones de cuenta de todos los formularios (el seleccionado se pinta con el color; los demás llevan un punto), en las muestras del formulario de cuenta y en el icono de la lista de Cuentas. Las cuentas más usadas en los últimos 90 días salen primero.

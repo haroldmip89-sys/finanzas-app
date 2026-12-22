@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { DeleteAccountSection } from "@/modules/account-deletion/components/delete-account-section";
 
 import { settingsItems } from "../settings-items";
+import { AppearanceCard } from "./appearance-card";
 import { ContactSection } from "./contact-section";
 import { InstallAppCard } from "./install-app-card";
 import { PoweredBySection } from "./powered-by-section";
@@ -14,6 +15,7 @@ export function SettingsPage() {
     <div className="space-y-6">
       <PageHeader title="Ajustes" description="Configura tu aplicación." />
       <InstallAppCard />
+      <AppearanceCard />
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {settingsItems.map(({ href, title, description, icon: Icon }) => (
           <li key={href} className="min-w-0">

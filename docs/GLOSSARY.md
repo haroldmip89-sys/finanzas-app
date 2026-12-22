@@ -62,6 +62,16 @@ Operación para corregir el saldo registrado de una cuenta y hacerlo coincidir c
 ### Saldo inicial
 Importe con el que una cuenta comienza su historial dentro de Yupi!. Es el punto de partida para calcular el saldo de la cuenta; no es un ingreso del período.
 
+## Modos de la Alcancía (spec 028a)
+
+Dos interruptores independientes en Ajustes → Alcancía:
+
+- **Usar Alcancía** (modo A): una cuenta real hace de Alcancía y el botón **Reservar** mueve dinero real a ella con una transferencia.
+- **Guardar el historial de cierres** (modo B, junto con el anterior): al terminar cada período se cierra con confirmación, se guarda su resultado y se avisa en la campana.
+- Solo el historial, sin Alcancía: el cierre muestra el resumen sin ofrecer transferir.
+
+La cuenta Alcancía queda fuera del dinero disponible. **Disponible sin reservar** no se guarda: es el balance positivo menos lo reservado.
+
 ## 2. Cómo se relacionan los conceptos
 
 - **Saldo de cuentas** describe dónde está el dinero (o la deuda).

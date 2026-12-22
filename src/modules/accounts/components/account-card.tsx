@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { PIGGY_TEXTS } from "@/modules/piggy/constants/piggy";
 import { ResourceCard, type ResourceAction } from "@/components/shared/resource-card";
 import { MASKED_AMOUNT } from "@/lib/balance-privacy";
 import { formatPen } from "@/lib/money";
@@ -13,6 +14,8 @@ type AccountCardProps = {
   account: AccountWithBalance;
   /** Replaces every amount with asterisks. */
   hidden?: boolean;
+  /** The account that holds the saving (the piggy bank). */
+  isPiggy?: boolean;
   onEdit: (account: AccountWithBalance) => void;
   onCalibrate: (account: AccountWithBalance) => void;
   /** Pays the card: only used for credit cards. */
@@ -32,6 +35,7 @@ function DebtValue({ balanceCents, hidden }: { balanceCents: number; hidden: boo
 export function AccountCard({
   account,
   hidden = false,
+  isPiggy = false,
   onEdit,
   onCalibrate,
   onPay,
@@ -72,7 +76,7 @@ export function AccountCard({
           formatPen(account.balanceCents)
         )
       }
-      badge={archived ? <Badge variant="secondary">Archivada</Badge> : undefined}
+      badge={archived ? <Badge variant="secondary">Archivada</Badge> : isPiggy ? <Badge variant="secondary">{PIGGY_TEXTS.badge}</Badge> : undefined}
       archived={archived}
       actions={actions}
       menuLabel={`Acciones de ${account.name}`}

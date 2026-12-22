@@ -1,4 +1,4 @@
-import { CalendarRange, CircleHelp, Compass, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
+import { CalendarRange, CircleHelp, Compass, History, PiggyBank, Lightbulb, ShieldCheck, Tags, type LucideIcon } from "lucide-react";
 
 export type SettingsItem = {
   href: string;
@@ -38,6 +38,18 @@ export const settingsItems: SettingsItem[] = [
     title: "Período del balance",
     description: "El día desde el que cuenta tu balance.",
     icon: CalendarRange,
+  },
+  {
+    href: "/piggy",
+    title: "Alcancía",
+    description: "Aparta dinero real en una cuenta.",
+    icon: PiggyBank,
+  },
+  {
+    href: "/closings",
+    title: "Historial de cierres",
+    description: "El balance de cada período.",
+    icon: History,
   },
   {
     href: "/faq",

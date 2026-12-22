@@ -26,7 +26,7 @@ export const settingsItem: NavItem = {
   href: "/settings",
   label: "Ajustes",
   icon: Settings,
-  matches: ["/categories", "/avoided", "/mindful", "/guide", "/faq", "/period"],
+  matches: ["/categories", "/avoided", "/mindful", "/guide", "/faq", "/period", "/piggy", "/closings"],
 };
 
 // Barra inferior (móvil): Presupuestos es una pestaña de Ahorros.

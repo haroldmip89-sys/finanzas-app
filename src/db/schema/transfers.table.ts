@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -54,6 +55,8 @@ export const transfers = pgTable(
       "transfers_note_length",
       sql`${t.note} IS NULL OR char_length(${t.note}) <= 280`,
     ),
+    // Target of the composite FK from period_closings (ownership invariant).
+    unique("transfers_id_user_unique").on(t.id, t.userId),
     index("transfers_user_date_idx").on(t.userId, t.date.desc()),
     index("transfers_user_from_idx").on(t.userId, t.fromAccountId),
     index("transfers_user_to_idx").on(t.userId, t.toAccountId),

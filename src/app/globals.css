@@ -723,3 +723,34 @@
   box-shadow: 0 -4px 10px -5px color-mix(in oklab, var(--primary) 75%, transparent);
   animation: fx-bar-glow 6s ease-in-out infinite;
 }
+
+/* The coin of the piggy bank drops through the slot (the reduced-motion rule above stops it). */
+@keyframes piggy-coin {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(18px);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.piggy-art [data-part] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.piggy-art [data-part="coin"] {
+  animation: piggy-coin 2.8s ease-in infinite;
+}
+.piggy-art [data-part="body"] {
+  transform-origin: center bottom;
+  animation: mascot-breathe 3.6s ease-in-out infinite;
+}

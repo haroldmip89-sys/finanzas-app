@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./install-app-card", () => ({ InstallAppCard: () => null }));
+vi.mock("@/components/shared/theme-toggle", () => ({ ThemeToggle: () => <button type="button">Cambiar tema</button> }));
 vi.mock("@clerk/nextjs", () => ({ useClerk: () => ({ signOut: vi.fn() }) }));
 vi.mock("@/modules/account-deletion/actions/account-deletion.actions", () => ({ deleteAccountAction: vi.fn() }));
 
@@ -55,5 +56,30 @@ describe("SettingsPage", () => {
     const zone = screen.getByRole("region", { name: "Zona de peligro" });
     const powered = screen.getByRole("region", { name: "Hecho con Claude Code" });
     expect(Boolean(zone.compareDocumentPosition(powered) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+
+  it("has the theme button in an Apariencia card, since the bars no longer have it", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SettingsPage />
+      </QueryClientProvider>,
+    );
+
+    const card = screen.getByRole("region", { name: "Apariencia" });
+    expect(within(card).getByRole("button", { name: "Cambiar tema" })).toBeInTheDocument();
+  });
+
+  it("lists the Alcancía and the history of closings before the frequently asked questions", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SettingsPage />
+      </QueryClientProvider>,
+    );
+
+    const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href")).filter((h) => h?.startsWith("/"));
+    expect(hrefs).toContain("/piggy");
+    expect(hrefs).toContain("/closings");
+    expect(hrefs.indexOf("/closings")).toBeLessThan(hrefs.indexOf("/faq"));
+    expect(hrefs.at(-1)).toBe("/faq");
   });
 });

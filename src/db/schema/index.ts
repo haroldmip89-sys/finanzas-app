@@ -7,6 +7,7 @@ export { entryBatches } from "./entry-batches.table";
 export { faqEntries } from "./faq-entries.table";
 export { goalContributions } from "./goal-contributions.table";
 export { goals } from "./goals.table";
+export { periodClosings } from "./period-closings.table";
 export { transactions } from "./transactions.table";
 export { transfers } from "./transfers.table";
 export { userSettings } from "./user-settings.table";

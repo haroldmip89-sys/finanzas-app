@@ -9,3 +9,9 @@ export const avoidedKey = ["avoided-purchases"] as const;
 
 /** Goals are not financial: they only refresh themselves (list and contribution history). */
 export const goalsKey = ["goals"] as const;
+
+/** The piggy bank settings (spec 028a): changing them refreshes the accounts too. */
+export const piggyKey = ["piggy"] as const;
+
+/** Period closings and the bell: a closing can move money, so it refreshes accounts and transfers. */
+export const closingsKey = ["closings"] as const;

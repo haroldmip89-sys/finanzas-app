@@ -10,6 +10,7 @@ import {
   entryBatches,
   goalContributions,
   goals,
+  periodClosings,
   transactions,
   transfers,
   userSettings,
@@ -25,6 +26,7 @@ import { IDENTITY_FAILED_MESSAGE } from "../constants/account-deletion";
  * that no table with a `user_id` column is missing here.
  */
 export const USER_DATA_TABLES = [
+  periodClosings,
   transactions,
   transfers,
   budgets,
@@ -32,9 +34,9 @@ export const USER_DATA_TABLES = [
   goalContributions,
   entryBatches,
   goals,
+  userSettings,
   accounts,
   categories,
-  userSettings,
 ] as const;
 
 type DeleteIdentity = (userId: string) => Promise<void>;

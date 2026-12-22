@@ -1,0 +1,138 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const pg = vi.hoisted(() => ({ getPiggySettingsAction: vi.fn(), savePiggySettingsAction: vi.fn(), reservePiggyAction: vi.fn() }));
+const acc = vi.hoisted(() => ({ listAccountsAction: vi.fn(), accountUsageAction: vi.fn() }));
+const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("../actions/piggy.actions", () => pg);
+vi.mock("@/modules/accounts/actions/accounts.actions", () => acc);
+vi.mock("sonner", () => ({ toast: toastMock }));
+
+import { PiggyAccountCard } from "./piggy-account-card";
+import { ReserveDialog } from "./reserve-dialog";
+
+const ok = <T,>(data: T) => ({ ok: true as const, data });
+const aid = (n: number) => `11111111-1111-4111-8111-11111111111${n}`;
+const accounts = [
+  { id: aid(1), name: "BCP", type: "bank", color: "blue", archivedAt: null, balanceCents: 100000, includeInAvailable: true, initialBalanceCents: 0 },
+  { id: aid(2), name: "Ahorros", type: "bank", color: "green", archivedAt: null, balanceCents: 25000, includeInAvailable: false, initialBalanceCents: 0 },
+  { id: aid(3), name: "Visa", type: "card", color: "red", archivedAt: null, balanceCents: -5000, includeInAvailable: true, initialBalanceCents: 0 },
+];
+const off = { piggyEnabled: false, piggyAccountId: null, closingEnabled: false, closingEnabledAt: null };
+const on = { piggyEnabled: true, piggyAccountId: aid(2), closingEnabled: true, closingEnabledAt: "2026-10-01" };
+
+function renderWith(node: React.ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+}
+
+describe("ReserveDialog", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    pg.getPiggySettingsAction.mockResolvedValue(ok(on));
+    pg.reservePiggyAction.mockResolvedValue(ok({ id: "t1" }));
+    acc.listAccountsAction.mockResolvedValue(ok(accounts));
+    acc.accountUsageAction.mockResolvedValue(ok([]));
+  });
+
+  it("offers the accounts that can send the money: not the piggy bank, not a card", async () => {
+    renderWith(<ReserveDialog open onClose={vi.fn()} />);
+
+    const group = await screen.findByRole("radiogroup", { name: "Desde la cuenta" });
+
+    await waitFor(() => expect(within(group).getAllByRole("radio").map((r) => r.textContent)).toEqual(["BCP"]));
+    expect(screen.getByRole("heading", { name: "Reservar en la Alcancía" })).toBeInTheDocument();
+  });
+
+  it("reserves the amount from the chosen account and closes", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWith(<ReserveDialog open onClose={onClose} />);
+
+    await user.type(await screen.findByLabelText(/Importe/), "250.50");
+    await user.click(screen.getByRole("button", { name: "Reservar" }));
+
+    await waitFor(() => expect(pg.reservePiggyAction).toHaveBeenCalledWith({ sourceAccountId: aid(1), amountCents: 25050 }));
+    expect(toastMock.success).toHaveBeenCalledWith(expect.stringMatching(/Reservado en tu Alcancía · S\/\s250\.50/));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("does not let the amount go over the balance of the account, and tells why", async () => {
+    const user = userEvent.setup();
+    renderWith(<ReserveDialog open onClose={vi.fn()} />);
+
+    await user.type(await screen.findByLabelText(/Importe/), "1500");
+
+    expect(await screen.findByText("El importe supera el saldo de la cuenta.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reservar" })).toBeDisabled();
+  });
+
+  it("is disabled until there is an amount", async () => {
+    renderWith(<ReserveDialog open onClose={vi.fn()} />);
+
+    expect(await screen.findByRole("button", { name: "Reservar" })).toBeDisabled();
+  });
+
+  it("keeps the dialog open and shows the error when the server refuses", async () => {
+    pg.reservePiggyAction.mockResolvedValue({ ok: false, error: { code: "VALIDATION", message: "La cuenta de origen no tiene saldo suficiente para reservar ese importe." } });
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWith(<ReserveDialog open onClose={onClose} />);
+    await user.type(await screen.findByLabelText(/Importe/), "10");
+
+    await user.click(screen.getByRole("button", { name: "Reservar" }));
+
+    expect(await screen.findByText(/no tiene saldo suficiente/)).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("says so when there is no other account to reserve from", async () => {
+    acc.listAccountsAction.mockResolvedValue(ok([accounts[1]]));
+    renderWith(<ReserveDialog open onClose={vi.fn()} />);
+
+    expect(await screen.findByText("Necesitas otra cuenta con saldo para reservar.")).toBeInTheDocument();
+  });
+});
+
+describe("PiggyAccountCard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    pg.getPiggySettingsAction.mockResolvedValue(ok(on));
+    acc.listAccountsAction.mockResolvedValue(ok(accounts));
+    acc.accountUsageAction.mockResolvedValue(ok([]));
+  });
+
+  it("shows the real balance of the account that is the piggy bank, with its drawing, and opens Reservar", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWith(<PiggyAccountCard />);
+
+    const card = await screen.findByRole("region", { name: "Alcancía" });
+    expect(card).toHaveTextContent("Ahorros");
+    expect(card).toHaveTextContent("S/ 250.00");
+    expect(container.querySelector("svg.piggy-art")).toBeInTheDocument();
+
+    await user.click(within(card).getByRole("button", { name: "Reservar" }));
+    expect(await screen.findByRole("heading", { name: "Reservar en la Alcancía" })).toBeInTheDocument();
+  });
+
+  it("hides the amount when the person hides the balance", async () => {
+    window.localStorage.setItem("yupi:hide-balance", "1");
+    renderWith(<PiggyAccountCard />);
+
+    const card = await screen.findByRole("region", { name: "Alcancía" });
+    expect(card).toHaveTextContent("S/ ****.**");
+    expect(card).not.toHaveTextContent("250.00");
+  });
+
+  it("shows nothing while the function is off", async () => {
+    pg.getPiggySettingsAction.mockResolvedValue(ok(off));
+    renderWith(<PiggyAccountCard />);
+
+    await waitFor(() => expect(pg.getPiggySettingsAction).toHaveBeenCalled());
+    expect(screen.queryByRole("region", { name: "Alcancía" })).not.toBeInTheDocument();
+  });
+});

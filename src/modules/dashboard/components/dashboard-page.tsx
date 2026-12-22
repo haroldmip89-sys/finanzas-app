@@ -1,6 +1,7 @@
 import { ReminderCard } from "@/modules/mindful-purchase/components/reminder-card";
 import { AvoidedSummaryCard } from "@/modules/avoided-purchases/components/avoided-summary-card";
 import { AvailableMoneyCard } from "@/modules/available-money/components/available-money-card";
+import { PendingClosingCard } from "@/modules/closings/components/pending-closing-card";
 import { GetStartedCard } from "@/modules/getting-started/components/get-started-card";
 import { QuickActions } from "@/modules/quick-add/components/quick-actions";
 import { WeeklyHomeCard } from "@/modules/weekly-summary/components/weekly-home-card";
@@ -18,6 +19,7 @@ export function DashboardPage() {
       <GetStartedCard />
       <AvailableMoneyCard />
       <ReminderCard />
+      <PendingClosingCard />
       <QuickActions />
       <div className="grid gap-4 lg:grid-cols-2">
         <SpendingSummary />

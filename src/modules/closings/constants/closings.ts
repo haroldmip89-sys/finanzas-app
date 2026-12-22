@@ -1,0 +1,85 @@
+/** The most pending periods offered at once (a person who never opens the app is not flooded). */
+export const MAX_PENDING_PERIODS = 24;
+
+/** The most notices the bell shows. */
+export const BELL_LIMIT = 20;
+
+export const CLOSING_MESSAGES = {
+  notEnabled: "Activa el historial de cierres para cerrar períodos.",
+  nothingToClose: "No hay períodos por cerrar.",
+  oldestFirst: "Cierra primero el período más antiguo.",
+  reserveTooBig: "El importe a reservar no puede superar el balance positivo del período.",
+  reserveNeedsPiggy: "Activa la Alcancía para reservar dinero.",
+  sourceInvalid: "Elige otra cuenta de origen: activa, que no sea una tarjeta de crédito ni la Alcancía.",
+  notEnoughBalance: "La cuenta de origen no tiene saldo suficiente para reservar ese importe.",
+  notFound: "El cierre no existe.",
+  onlyLastCanBeUndone: "Solo se puede deshacer el último cierre.",
+  transferLocked: "Esta transferencia viene de un cierre del período. Para revertirla, deshaz el cierre.",
+} as const;
+
+export const CLOSING_TRANSFER_NOTE = "Reserva del cierre del período";
+
+export const CLOSING_TEXTS = {
+  cardTitle: "Cierra tu período",
+  cardMore: (count: number) => (count === 1 ? "Hay 1 período más por cerrar." : `Hay ${count} períodos más por cerrar.`),
+  cardButton: "Revisar y cerrar",
+  dialogTitle: "Cierre del período",
+  dialogDescription: "Revisa tu balance y decide cuánto reservar. No se mueve nada sin tu confirmación.",
+  income: "Ingresos",
+  expense: "Gastos",
+  balance: "Balance del período",
+  reserve: "Reservado en la Alcancía",
+  unreserved: "Disponible sin reservar",
+  sourceLabel: "Reservar desde",
+  amountLabel: "Importe a reservar (S/)",
+  amountHint: "Déjalo vacío para no reservar. Hasta tu balance positivo.",
+  noPositive: "Este período no dejó balance positivo, así que no hay nada que reservar. Puedes guardar el cierre igual: no pasa nada.",
+  noPiggy: "Activa la Alcancía en Ajustes si quieres reservar parte del balance.",
+  tooMuchBalance: "No puedes reservar más que tu balance positivo.",
+  tooMuchSource: "La cuenta no tiene saldo suficiente.",
+  confirm: "Cerrar período",
+  confirming: "Cerrando...",
+  closed: "Período cerrado",
+  historyTitle: "Historial de cierres",
+  historyDescription: "El balance de cada período que cerraste.",
+  historyEmptyTitle: "Aún no hay cierres",
+  historyEmptyDescription: "Cuando cierres un período, lo verás aquí.",
+  historyOffTitle: "El historial está apagado",
+  historyOffDescription: "Actívalo en Ajustes → Alcancía para guardar el balance de cada período.",
+  totalsTitle: "Resumen",
+  totalPositive: "Balance positivo generado",
+  totalReserved: "Reservado",
+  totalUnreserved: "Sin reservar",
+  totalDeficit: "Períodos con déficit",
+  columnPeriod: "Período",
+  columnBalance: "Balance",
+  columnReserved: "Ahorrado",
+  columnUnreserved: "Sin reservar",
+  reverted: "Deshecho",
+  detailTitle: "Detalle del cierre",
+  period: "Período",
+  status: "Estado",
+  statusClosed: "Cerrado",
+  statusReverted: "Deshecho",
+  from: "Desde la cuenta",
+  piggy: "Hacia la Alcancía",
+  undo: "Deshacer cierre",
+  undoTitle: "Deshacer el cierre",
+  undoDescription: "Se borra la transferencia a la Alcancía y el cierre queda marcado como deshecho; sigue en el historial. Después podrás cerrar ese período de nuevo.",
+  undoConfirm: "Deshacer",
+  undone: "Cierre deshecho",
+  onlyLast: "Solo se puede deshacer el último cierre.",
+  loadError: "No pudimos cargar tus cierres. Tus datos están a salvo.",
+} as const;
+
+export const BELL_TEXTS = {
+  label: "Notificaciones",
+  title: "Notificaciones",
+  empty: "No tienes avisos nuevos.",
+  noticeTitle: (periodTo: string) => `Cierre del período al ${periodTo}`,
+  dismiss: "Quitar de la campana",
+  dismissAll: "Quitar todos",
+  dismissNote: "Quitar un aviso solo lo saca de aquí: el cierre sigue en el historial.",
+  history: "Ver historial",
+  unread: "Hay avisos sin ver",
+} as const;

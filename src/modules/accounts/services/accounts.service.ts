@@ -1,7 +1,7 @@
 import { and, asc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 
 import { db as defaultDb } from "@/db/client";
-import { accounts, categories, transactions } from "@/db/schema";
+import { accounts, categories, transactions, userSettings } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { addDays, currentMonthRange, previousMonthRange, todayInLima } from "@/lib/dates";
 import {
@@ -10,6 +10,8 @@ import {
   isInUseError,
   pgErrorCode,
 } from "@/lib/errors";
+
+import { PIGGY_MESSAGES } from "@/modules/piggy/constants/piggy";
 
 import { ACCOUNT_LIMIT_MESSAGE, MAX_ACCOUNTS_PER_USER } from "../constants/account-limits";
 import { accountInputSchema, type AccountInput } from "../schemas/account.schema";
@@ -67,6 +69,15 @@ export function createAccountsService(db: Database) {
     }
   }
 
+  /** The account that holds the saving cannot be archived or deleted while the piggy bank is on. */
+  async function isActivePiggy(userId: string, id: string): Promise<boolean> {
+    const [row] = await db
+      .select({ id: userSettings.userId })
+      .from(userSettings)
+      .where(and(eq(userSettings.userId, userId), eq(userSettings.piggyEnabled, true), eq(userSettings.piggyAccountId, id)));
+    return Boolean(row);
+  }
+
   function mapWriteError(error: unknown): never {
     if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
       throw new AppError("CONFLICT", DUPLICATE_MESSAGE, { name: DUPLICATE_MESSAGE });
@@ -99,6 +110,8 @@ export function createAccountsService(db: Database) {
     const [current] = await db.select({ id: accounts.id }).from(accounts).where(owned(userId, id));
     if (!current) throw new AppError("NOT_FOUND", NOT_FOUND_MESSAGE);
     await assertNameFree(userId, data.name, id);
+    // The piggy bank stays out of the available money, whatever the form says.
+    if (await isActivePiggy(userId, id)) data.includeInAvailable = false;
 
     try {
       const [row] = await db
@@ -119,6 +132,7 @@ export function createAccountsService(db: Database) {
   ): Promise<Account> {
     // Restoring an account counts as adding one.
     if (!archived) await assertBelowLimit(userId);
+    if (archived && (await isActivePiggy(userId, id))) throw new AppError("CONFLICT", PIGGY_MESSAGES.cannotArchive);
     const [row] = await db
       .update(accounts)
       .set({ archivedAt: archived ? new Date() : null })
@@ -129,6 +143,7 @@ export function createAccountsService(db: Database) {
   }
 
   async function remove(userId: string, id: string): Promise<void> {
+    if (await isActivePiggy(userId, id)) throw new AppError("CONFLICT", PIGGY_MESSAGES.cannotDelete);
     try {
       const rows = await db
         .delete(accounts)

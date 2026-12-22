@@ -6,6 +6,7 @@ import type { Database } from "@/db/types";
 import { addDays, todayInLima } from "@/lib/dates";
 import { AppError, type FieldErrors } from "@/lib/errors";
 
+import { aggregateTransactions } from "./transaction-totals";
 import {
   transactionFiltersSchema,
   transactionInputSchema,
@@ -157,16 +158,7 @@ export function createTransactionsService(db: Database) {
       .limit(f.pageSize)
       .offset((f.page - 1) * f.pageSize);
 
-    const [aggregate] = await db
-      .select({
-        total: sql<number>`count(*)::int`,
-        // Balance adjustments are not income or expense: they are left out of the totals.
-        incomeCents: sql<number>`coalesce(sum(case when ${transactions.type} = 'income' and ${categories.systemKey} is null then ${transactions.amountCents} else 0 end), 0)::float8`,
-        expenseCents: sql<number>`coalesce(sum(case when ${transactions.type} = 'expense' and ${categories.systemKey} is null then ${transactions.amountCents} else 0 end), 0)::float8`,
-      })
-      .from(transactions)
-      .innerJoin(categories, eq(categories.id, transactions.categoryId))
-      .where(where);
+    const aggregate = await aggregateTransactions(db, where);
 
     return {
       items,

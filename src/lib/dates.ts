@@ -139,9 +139,13 @@ export const PERIOD_START_DAY_MAX = 28;
  * the next start. With start day 1 it is the calendar month.
  */
 export function periodRange(startDay: number, now: Date = new Date()): { from: string; to: string } {
-  const today = todayInLima(now);
-  const [year, month, day] = today.split("-").map(Number);
-  const startKey = day >= startDay ? `${year}-${pad(month)}` : addMonths(`${year}-${pad(month)}`, -1);
+  return periodRangeFor(startDay, todayInLima(now));
+}
+
+/** The period that contains a given "YYYY-MM-DD" day, for a start day. */
+export function periodRangeFor(startDay: number, day: string): { from: string; to: string } {
+  const [year, month, dayOfMonth] = day.split("-").map(Number);
+  const startKey = dayOfMonth >= startDay ? `${year}-${pad(month)}` : addMonths(`${year}-${pad(month)}`, -1);
   const from = `${startKey}-${pad(startDay)}`;
   const nextStart = `${addMonths(startKey, 1)}-${pad(startDay)}`;
   return { from, to: addDays(nextStart, -1) };

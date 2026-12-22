@@ -2,9 +2,11 @@ import { and, desc, eq, gte, lte, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db as defaultDb } from "@/db/client";
-import { accounts, transfers } from "@/db/schema";
+import { accounts, periodClosings, transfers } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { AppError, type FieldErrors } from "@/lib/errors";
+
+import { CLOSING_MESSAGES } from "@/modules/closings/constants/closings";
 
 import {
   transferFiltersSchema,
@@ -53,6 +55,16 @@ export function createTransfersService(db: Database) {
     }
   }
 
+  /** A transfer made by a period closing is changed only by undoing the closing. */
+  async function assertNotFromClosing(userId: string, id: string) {
+    const [row] = await db
+      .select({ id: periodClosings.id })
+      .from(periodClosings)
+      .where(and(eq(periodClosings.userId, userId), eq(periodClosings.transferId, id)))
+      .limit(1);
+    if (row) throw new AppError("IN_USE", CLOSING_MESSAGES.transferLocked);
+  }
+
   async function create(userId: string, input: TransferInput): Promise<Transfer> {
     const data = transferInputSchema.parse(input);
     await assertAccounts(userId, data);
@@ -68,6 +80,7 @@ export function createTransfersService(db: Database) {
     const data = transferInputSchema.parse(input);
     const [current] = await db.select().from(transfers).where(owned(userId, id));
     if (!current) throw new AppError("NOT_FOUND", NOT_FOUND_MESSAGE);
+    await assertNotFromClosing(userId, id);
     await assertAccounts(userId, data, current);
 
     const [row] = await db
@@ -79,6 +92,7 @@ export function createTransfersService(db: Database) {
   }
 
   async function remove(userId: string, id: string): Promise<void> {
+    await assertNotFromClosing(userId, id);
     const rows = await db
       .delete(transfers)
       .where(owned(userId, id))

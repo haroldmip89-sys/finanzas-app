@@ -219,7 +219,7 @@ La numeración conserva los identificadores del v0.2 y añade letras para lo nue
 | 20 | 025 | Páginas públicas de privacidad y condiciones (`/privacy`, `/terms`) | P1 | Hecha |
 | 21 | 026 | Eliminar mi cuenta desde Ajustes (datos en Neon y usuario en Clerk) | P1 | Hecha (falta tu revisión con una cuenta de prueba) |
 | 22 | 027 | Día de inicio del período (solo la tarjeta Balance del período), recordatorio y selector violeta en el resumen del día, saldos negativos con casilla, Tarjeta de crédito, límite de meses de presupuestos y barra de totales | P1 | Hecha (migración 0010 aplicada; falta tu revisión con sesión) |
-| 23 | 028a | Alcancía respaldada por cuenta real, con dos modos a elegir (A simple y B con historial de cierres), cierre del período y campana | P1 | Aprobada; pendiente de implementación |
+| 23 | 028a | Alcancía respaldada por cuenta real, con dos modos a elegir (A simple y B con historial de cierres), cierre del período y campana | P1 | Hecha (migración 0013 sin aplicar; falta tu revisión con sesión) |
 | 24 | 028b | Metas de ahorro respaldadas por la Alcancía (asignaciones; migrar aportes y retiros de la spec 019) | P2 | Pendiente (después de la 028a) |
 | 25 | 029 | Color de las cuentas (migración 0012), selector de cuenta con botones (más usadas primero) en todos los formularios, categorías con botones al editar y texto de ayuda en Nueva cuenta | P1 | Hecha (migración 0012 sin aplicar; falta tu revisión con sesión) |
 

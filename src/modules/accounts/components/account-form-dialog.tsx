@@ -1,5 +1,7 @@
 "use client";
 
+import { PIGGY_TEXTS } from "@/modules/piggy/constants/piggy";
+import { usePiggySettings } from "@/modules/piggy/hooks/use-piggy";
 import { NegativeBalanceCheckbox } from "@/components/shared/negative-balance-checkbox";
 import { Controller } from "react-hook-form";
 
@@ -38,6 +40,9 @@ import { SAVING_LABEL } from "@/lib/ui-texts";
 type AccountFormProps = { account?: Account; onClose: () => void };
 
 function AccountForm({ account, onClose }: AccountFormProps) {
+  const piggy = usePiggySettings();
+  // The piggy bank stays out of the available money, so its switch is locked.
+  const isPiggy = Boolean(account) && piggy.settings.piggyEnabled && piggy.settings.piggyAccountId === account?.id;
   const { form, isCard, onSubmit, submitError, isPending, isEditing } = useAccountForm({
     account,
     onSuccess: onClose,
@@ -147,6 +152,7 @@ function AccountForm({ account, onClose }: AccountFormProps) {
                 text={ACCOUNT_FORM_TEXTS.includeInfo}
               />
             </div>
+            {isPiggy && <p className="text-[13px] text-muted-foreground">{PIGGY_TEXTS.lockedInclude}</p>}
           </div>
           <Controller
             control={form.control}
@@ -154,7 +160,8 @@ function AccountForm({ account, onClose }: AccountFormProps) {
             render={({ field }) => (
               <Switch
                 id="account-include"
-                checked={field.value}
+                checked={isPiggy ? false : field.value}
+                disabled={isPiggy}
                 onCheckedChange={field.onChange}
               />
             )}
