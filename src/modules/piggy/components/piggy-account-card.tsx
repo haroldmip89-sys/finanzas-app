@@ -134,7 +134,7 @@ function VirtualPiggyCard() {
           </span>
         </button>
         <GoalsLines />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           <Button type="button" onClick={() => setMode("reserve")} className="fx-shine">
             {PIGGY_TEXTS.reserve}
           </Button>
