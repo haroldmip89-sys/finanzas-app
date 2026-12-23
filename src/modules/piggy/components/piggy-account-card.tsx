@@ -11,10 +11,10 @@ import { formatPen } from "@/lib/money";
 import { ACCOUNT_TYPE_META } from "@/modules/accounts/constants/account-types";
 import { useAccounts } from "@/modules/accounts/hooks/use-accounts";
 import type { AccountWithBalance } from "@/modules/accounts/types/account.types";
-import { computeAvailableMoney } from "@/modules/available-money/available-money";
 
 import { KIND_TEXTS, PIGGY_TEXTS } from "../constants/piggy";
 import { usePiggyOverview, usePiggySettings, useVirtualBalance } from "../hooks/use-piggy";
+import { useVirtualOverLiquid } from "../hooks/use-virtual-over-liquid";
 import { PiggyActions } from "./piggy-actions";
 import { PiggyMovementsDialog } from "./piggy-movements-dialog";
 import { ReserveDialog, type ReserveDialogMode } from "./reserve-dialog";
@@ -101,15 +101,11 @@ function AccountPiggyCard({ accountId, onEdit, onCalibrate }: PiggyAccountCardPr
 
 /** The virtual piggy bank: no account, only what is set apart, with Reservar and Liberar. */
 function VirtualPiggyCard() {
-  const accounts = useAccounts(false);
   const balance = useVirtualBalance();
+  const overLiquid = useVirtualOverLiquid();
   const { hidden } = useBalanceVisibility();
   const [mode, setMode] = useState<ReserveDialogMode | null>(null);
   const [showMovements, setShowMovements] = useState(false);
-
-  // What is set apart is more than the money that is left in the accounts: worth a note.
-  const money = accounts.data ? computeAvailableMoney(accounts.data, new Date(), balance) : null;
-  const overLiquid = money !== null && balance > money.liquidCents - money.reservedCents;
 
   return (
     <section aria-label={PIGGY_TEXTS.title} className={CARD_CLASS}>
